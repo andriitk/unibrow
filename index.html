@@ -1310,16 +1310,22 @@ This request would exceed your rate limit.</div></div>
   <div class="wrap">
     <h2 class="center">Questions, answered.</h2>
     <div class="faq">
+      <details><summary>What does Connect change on my machine?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>It adds Unibrow’s hooks to <code>~/.claude/settings.json</code> and nothing else. The file as it was is saved beside it as <code>settings.json.before-unibrow</code>. Disconnect from Claude Code in the menu removes exactly those hooks.</p></details>
       <details><summary>Is my code sent anywhere?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>No. Unibrow has no analytics and no account, and makes no network requests on its own. Hook data goes over a private local socket to the app on the same Mac and stays in memory. The only time it goes online is when you choose Check for Updates, which asks GitHub for the latest release.</p></details>
-      <details><summary>Does it need special permissions?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>No. It never reads your project files, so macOS never asks about Documents or Desktop. Accessibility is only for the optional Exact Window Focus, which raises the exact window of a session.</p></details>
+        <p>No. Unibrow has no account and no analytics. Requests go over a private local socket to the app on the same machine and stay in memory. The only thing the app asks the network for is a newer version of itself, from GitHub: once a day, and when you choose Check for Updates.</p></details>
       <details><summary>Does it slow Claude Code down?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>No. Hooks that only report events run in the background and finish in milliseconds.</p></details>
+        <p>No. Hooks that only report events run in the background and finish in milliseconds. A risky shell command waits at most 0.3 s more while Unibrow looks up what it would touch.</p></details>
+      <details><summary>Does it need special permissions?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>No. The app never reads your project files, so macOS never asks about Documents or Desktop. Accessibility is needed only if you turn on the optional Exact Window Focus, which raises a session’s own window.</p></details>
       <details><summary>Where does it work?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>Wherever Claude Code runs on your Mac. Not in cloud sessions or over SSH, where Claude Code runs on another machine.</p></details>
+        <p>Wherever Claude Code runs on your machine: any terminal (Terminal, iTerm2, Ghostty, Warp, tmux), the terminals inside Cursor, VS Code and JetBrains IDEs, and the Claude desktop app. Not in cloud sessions or over SSH, where Claude Code runs on another machine. MacBooks with or without a notch, and external displays.</p></details>
+      <details><summary>Why didn’t a prompt show up?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>Claude Code reads its hooks when a session starts, so restart the sessions that were open before you chose Connect. In auto and bypass permission modes Claude Code rarely asks at all, so there is less to show.</p></details>
       <details><summary>Can I use it only in some projects?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
         <p>No. Connect covers every project of your user. To keep prompts in the terminal for a while, choose Pause in the menu.</p></details>
+      <details><summary>How do I remove it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>Choose Uninstall Unibrow… in the menu. It disconnects from Claude Code, moves the app and its folder to the Trash and removes its settings. If you installed with Homebrew, finish with <code>brew uninstall --cask unibrow</code>.</p></details>
       <details><summary>How much does it cost?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
         <p>Nothing. Unibrow is free and open source under the MIT license.</p></details>
     </div>
