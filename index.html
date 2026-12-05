@@ -1176,7 +1176,7 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
           <div class="ex-wings"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg>Claude Code<span class="count">1</span></div>
           <div class="proj"><svg class="icon"><use href="#i-folder"/></svg>aurora-web</div>
           <div class="req">
-            <div class="req-h"><svg class="mascot" width="28" height="21" viewBox="0 0 28 21"><use href="#m-question"/></svg><b>Claude asks</b>
+            <div class="req-h"><svg class="mascot" width="28" height="21" viewBox="0 0 28 21"><use href="#m-question"/></svg><b>Claude Code asks</b>
               <span class="sp"></span><span class="app">Ghostty <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">now</span></div>
             <div><span class="chip">Charts</span></div>
             <div class="q">Which chart library should the dashboard use?</div>
@@ -1590,7 +1590,7 @@ This request would exceed your rate limit.</div></div>
         <button type="button" class="a a-ok" data-act="allow">${it.plan ? 'Approve' : 'Allow'}</button>
       </div></div>`,
 
-    question: it => `<div class="req">${head({ ...it, icon: 'i-question', title: 'Claude asks' }, 'question')}
+    question: it => `<div class="req">${head({ ...it, icon: 'i-question', title: 'Claude Code asks' }, 'question')}
       <div>${chip(it.header)}</div>
       <div class="q" id="q-${it.id}">${esc(it.question)}</div>
       <div class="opts" role="group" aria-labelledby="q-${it.id}">
@@ -1813,7 +1813,7 @@ This request would exceed your rate limit.</div></div>
       else if (refocus) wings.focus();
     }, 2100);
   }
-  const TERM_SAYS = { work: 'Claude is working', wait: 'Claude is waiting for your answer, the same one as in the notch', stop: 'Claude’s turn has stopped', done: 'Claude has finished' };
+  const TERM_SAYS = { work: 'Claude Code is working', wait: 'Claude Code is waiting for your answer, the same one as in the notch', stop: 'The turn has stopped', done: 'Claude Code has finished' };
   document.querySelectorAll('.win[data-term]').forEach(el => el.addEventListener('click', () => {
     const t = terms[el.dataset.term];
     spotlight(t.project);
@@ -1919,9 +1919,9 @@ This request would exceed your rate limit.</div></div>
     update();
     showPeek(it.kind === 'alert' ? { slot: it.fail ? 'error' : 'ask', title: it.project, body: it.headline }
       : it.kind === 'form' ? { slot: 'ask', title: `${it.project} · ${it.server}`, body: it.message }
-      : it.kind === 'question' ? { slot: 'question', title: `${it.project} · Claude asks`, body: it.question }
+      : it.kind === 'question' ? { slot: 'question', title: `${it.project} · Claude Code asks`, body: it.question }
       : { slot: 'ask', title: `${it.project} · ${it.title}`, body: it.headline, code: true, html: true });
-    if (paused()) say(`New in the notch: ${it.kind === 'alert' ? it.headline : (it.title || it.server || 'Claude asks')} in ${it.project}`);
+    if (paused()) say(`New in the notch: ${it.kind === 'alert' ? it.headline : (it.title || it.server || 'Claude Code asks')} in ${it.project}`);
     if (queue.length === 1) scheduleAuto();
   }
 
@@ -2031,11 +2031,11 @@ This request would exceed your rate limit.</div></div>
     pauseBtn.querySelector('span').textContent = userPaused ? 'Play' : 'Pause';
     pauseBtn.querySelector('use').setAttribute('href', userPaused ? '#i-play' : '#i-pause');
     pauseBtn.hidden = reduce;
-    statusEl.textContent = menu.paused ? 'Paused from the menu: the real app now asks in the terminal. Untick Pause to go on.'
+    statusEl.textContent = menu.paused ? 'Paused from the menu: the real app would now ask in the terminal. Untick Pause to go on.'
       : reduce ? 'Reduced motion is on, so nothing plays by itself. Every button works.'
       : userPaused ? 'Paused. Click anything in the notch yourself, or press Play.'
       : paused() ? 'Paused while you try it. Every button works.'
-      : 'Plays by itself. Hover the notch to try it yourself.';
+      : 'Plays by itself. Hover or tap the notch to try it yourself.';
   }
 
   // Elapsed time on every card, like the app's 1-second timeline.
@@ -2107,12 +2107,12 @@ This request would exceed your rate limit.</div></div>
         break;
       }
       case 'allow': if (fresh) tAnswer(term, td.yes);
-        resolve(slot, it.plan ? 'Approve: Claude starts working on the plan.' : 'Allow: Claude Code runs it, this once.'); break;
+        resolve(slot, it.plan ? 'Approve: Claude Code starts working on the plan.' : 'Allow: Claude Code runs it, this once.'); break;
       case 'always': if (fresh) tAnswer(term, td.yes);
-        resolve(slot, 'Always: allowed, and Claude Code won’t ask again for this kind of call.'); break;
+        resolve(slot, 'Always: allowed, and Claude Code won’t ask again for this kind of action.'); break;
       case 'deny': if (fresh) it.plan ? tAnswer(term, [['', '  ⎿ Plan rejected: keep planning']])
           : tAnswer(term, [['', '  ⎿ Denied'], ['', '  ⎿ Interrupted · What should Claude do instead?']], 'stop');
-        resolve(slot, it.plan ? 'Keep Planning: the plan is rejected and Claude keeps planning.' : 'Deny: the call is refused and Claude’s turn stops, as in the terminal.'); break;
+        resolve(slot, it.plan ? 'Keep Planning: the plan is rejected and Claude Code keeps planning.' : 'Deny: the request is refused and the turn stops, as in the terminal.'); break;
       case 'opt':
         slot.querySelectorAll('[data-act=opt]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
         q('.other', slot).hidden = true; q('[data-act=other]', slot).hidden = false;
@@ -2171,7 +2171,7 @@ This request would exceed your rate limit.</div></div>
     const c = e.target.closest('.chip, .proj');
     if (!c) return;
     narrate(c.classList.contains('proj') ? 'A project’s requests are listed together under its name.'
-      : c.classList.contains('warn') ? `“${c.textContent.trim()}” is a warning about this call, not a button.`
+      : c.classList.contains('warn') ? `“${c.textContent.trim()}” is a warning about this request, not a button.`
       : `“${c.textContent.trim()}” is a label, not a button: it tells you which session is asking.`);
   });
   panel.addEventListener('click', e => {
