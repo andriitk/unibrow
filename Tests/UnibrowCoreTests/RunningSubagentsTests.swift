@@ -217,12 +217,12 @@ struct RunningSubagentsTests {
         var agents = RunningSubagents()
         #expect(agents.badge(sessionID: "s1") == nil)
         agents.handle(.subagentStart, payload: Self.payload(agent: "a", type: "Explore"))
-        #expect(agents.badge(sessionID: "s1") == RunningSubagents.Badge(text: "1 agent", help: "1 subagent running: Explore"))
+        #expect(agents.badge(sessionID: "s1") == RunningSubagents.Badge(text: "1 agent running", help: "1 subagent running: Explore"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "b", type: "Explore"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "c", type: "evil\u{202E}name"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "d"))
         let badge = try #require(agents.badge(sessionID: "s1"))
-        #expect(badge.text == "4 agents")
+        #expect(badge.text == "4 agents running")
         #expect(badge.help == "4 subagents running: Explore ×2, agent, evil\\u{202E}name")
     }
 }

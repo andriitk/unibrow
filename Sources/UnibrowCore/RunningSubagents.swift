@@ -103,7 +103,7 @@ public struct RunningSubagents: Sendable, Equatable {
         }.joined(separator: ", ")
         let noun = agents.count == 1 ? "subagent" : "subagents"
         return Badge(
-            text: agents.count == 1 ? "1 agent" : "\(agents.count) agents",
+            text: agents.count == 1 ? "1 agent running" : "\(agents.count) agents running",
             help: "\(agents.count) \(noun) running: \(summary)"
         )
     }
