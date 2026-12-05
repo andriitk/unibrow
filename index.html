@@ -1297,8 +1297,10 @@ This request would exceed your rate limit.</div></div>
       <li><b>No auto-approve.</b> There is no mode that approves on its own. Every Allow is your click.</li>
       <li><b>Nothing hidden.</b> Long or multi-line commands are flagged, invisible and control characters are shown escaped, and a command that would run outside the sandbox says so.</li>
       <li><b>The terminal still works.</b> Answer in either place. Quit or pause Unibrow and Claude Code asks in the terminal as always.</li>
-      <li><b>Nothing leaves your Mac.</b> No analytics, no account, no requests on its own. Claude Code talks to it over a private local socket only your user can open.</li>
-      <li><b>Verified install.</b> The app comes from this project’s GitHub Releases, checked by SHA-256 and code signature.</li>
+      <li><b>Your requests stay on your machine.</b> No account, no analytics. Claude Code talks to Unibrow over a private local socket only your user can open. The only thing the app asks the network for is a newer version of itself, from GitHub: once a day, and when you choose Check for Updates.</li>
+      <li><b>Signed, notarized, verified updates.</b> The app is signed and notarized. An update is installed only if it matches its published checksum and is signed by the same developer; otherwise nothing changes.</li>
+      <li><b>Leaves when you say so.</b> Disconnect takes Unibrow’s hooks out of Claude Code’s settings. Uninstall Unibrow… in the menu removes the app and everything it keeps.</li>
+      <li><b>Open source.</b> MIT license. The code that reads your requests is <a href="https://github.com/andriitk/unibrow">on GitHub</a>.</li>
     </ul>
   </div>
 </section>
