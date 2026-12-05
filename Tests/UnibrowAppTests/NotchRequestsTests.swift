@@ -121,12 +121,12 @@ struct NotchRequestsTests {
         }
         #expect(subagents.count(sessionID: "s1") == 2)
         #expect(subagents.count(sessionID: "s2") == 1)
-        #expect(subagents.badge(sessionID: "s1")?.text == "2 agents")
+        #expect(subagents.badge(sessionID: "s1")?.text == "2 agents running")
 
         let stop = message(.subagentStop, agent: "a1")
         subagents.handle(stop.event, payload: HookPayload(raw: stop.payload))
         #expect(subagents.count(sessionID: "s1") == 1)
-        #expect(subagents.badge(sessionID: "s1")?.text == "1 agent")
+        #expect(subagents.badge(sessionID: "s1")?.text == "1 agent running")
 
         let end = HookMessage(event: .sessionEnd, payload: .object(["session_id": .string("s1")]))
         subagents.handle(end.event, payload: HookPayload(raw: end.payload))
