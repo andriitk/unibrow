@@ -17,6 +17,10 @@
 <meta property="og:image" content="https://getunibrow.app/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://getunibrow.app/assets/og.jpg">
+<script>
+/* Scroll reveal is an extra: only a browser that can do it, for a visitor who has not asked for less motion, gets the class. */
+try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
+</script>
 <style>
 /* Same tokens, header, buttons and footer as the main page (index.html). */
 :root {
@@ -209,6 +213,25 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
   .mail-txt { padding: 30px 20px 26px; text-align: left; }
   .way { padding: 22px 20px 22px; }
 }
+/* ---------- Scroll reveal: the same motion as the main page, lighter ----------
+   Everything is visible by default; the script at the end marks blocks below the screen with data-rv,
+   adds data-rv-in when one scrolls into view and removes both when it has arrived. Only opacity and transform move. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.rv .top :is(h1, .lede, .ways) { animation: rv-top .8s var(--ease-out) backwards; }
+  html.rv .top .lede { animation-delay: 70ms; }
+  html.rv .top .ways { animation-delay: 150ms; }
+  @keyframes rv-top { from { opacity: 0; transform: translateY(14px); } }
+
+  [data-rv] { opacity: 0; transform: translateY(18px); }
+  [data-rv="soft"] { transform: translateY(10px); }
+  [data-rv="mark"] { transform: translateY(28px); }
+  [data-rv][data-rv-in] {
+    opacity: 1; transform: none; will-change: opacity, transform;
+    transition: opacity .7s cubic-bezier(.3,0,.3,1) var(--rv-d, 0ms), transform .95s var(--ease-out) var(--rv-d, 0ms);
+  }
+  [data-rv="mark"][data-rv-in] { transition-duration: .9s, 1.2s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -341,6 +364,61 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
       setTimeout(() => { delete btn.dataset.done; label.textContent = 'Copy'; }, 1800);
     });
   });
+})();
+</script>
+<script>
+/* Scroll reveal: blocks below the screen fade and rise into place once, as they scroll into view.
+   What is on screen when the page loads is never hidden. See "Scroll reveal" in the styles. */
+(() => {
+  if (!document.documentElement.classList.contains('rv')) return;
+  const kinds = {
+    up: '.foot-brand, .foot-col',
+    soft: '.more, .foot-bar, .foot-legal',
+    mark: '.foot-mark'
+  };
+  const STEP = 80, MAX_STEPS = 5, SETTLE = 1500;
+  const pending = new Set(), below = innerHeight;
+  // One query, so the blocks are in page order: that is the order a row plays in.
+  document.querySelectorAll(Object.values(kinds).join(',')).forEach(el => {
+    if (el.getBoundingClientRect().top < below) return;
+    el.setAttribute('data-rv', Object.keys(kinds).find(k => el.matches(kinds[k]))); pending.add(el);
+  });
+  if (!pending.size) return;
+
+  // Arrived: the block is plain again, and when the last one is, nothing of this keeps running.
+  function done(el) {
+    if (!pending.delete(el)) return;
+    el.removeAttribute('data-rv'); el.removeAttribute('data-rv-in'); el.style.removeProperty('--rv-d');
+    if (!pending.size) { io.disconnect(); ioEnd.disconnect(); removeEventListener('hashchange', jump); document.removeEventListener('focusin', focus); }
+  }
+  // The area that counts reaches far above the screen: a block the visitor jumped past is shown without motion,
+  // one that enters from below plays, a step after the one before it in the same row.
+  function seen(entries, observer) {
+    let i = 0;
+    entries.forEach(e => {
+      const el = e.target;
+      if (!e.isIntersecting || !pending.has(el)) return;
+      observer.unobserve(el);
+      if (e.boundingClientRect.bottom < 0) return done(el);
+      const delay = Math.min(i++, MAX_STEPS) * STEP;
+      if (delay) el.style.setProperty('--rv-d', delay + 'ms');
+      el.setAttribute('data-rv-in', '');
+      setTimeout(done, delay + SETTLE, el);
+    });
+  }
+  // A block plays once its top is a little inside the screen. The wordmark is the last thing on the page and
+  // on a phone never gets that far in, so it plays as soon as it shows.
+  const io = new IntersectionObserver(seen, { rootMargin: '100000px 0px -8% 0px' });
+  const ioEnd = new IntersectionObserver(seen, { rootMargin: '100000px 0px 0px 0px' });
+  pending.forEach(el => (el.getAttribute('data-rv') === 'mark' ? ioEnd : io).observe(el));
+
+  // A link to a section shows that section at once; keyboard focus never lands in a block that is still hidden.
+  function show(node) { if (node) [...pending].forEach(el => { if (node.contains(el) || el.contains(node)) done(el); }); }
+  function jump() { try { show(document.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (e) {} }
+  function focus(e) { show(e.target); }
+  addEventListener('hashchange', jump);
+  document.addEventListener('focusin', focus);
+  jump();
 })();
 </script>
 <!-- Visit counts for this website only (Cloudflare Web Analytics, no cookies). The app has no analytics. -->
