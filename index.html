@@ -672,7 +672,10 @@ summary::-webkit-details-marker { display: none; }
 summary .icon { width: 18px; height: 18px; color: var(--text-3); transition: transform .3s var(--ease-out); }
 details[open] summary .icon { transform: rotate(45deg); }
 details p { margin: 0 0 24px; max-width: 40em; color: var(--text-2); font-size: 16px; }
-details code { font: 14px var(--mono); color: var(--text); overflow-wrap: anywhere; }
+details code, .ex-txt code, .steps code { font: 14px var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.ex-txt code, .steps code { white-space: nowrap; }
+.trust-list a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255,236,214,.3); text-underline-offset: 3px; }
+.trust-list a:hover { text-decoration-color: var(--brand); }
 
 /* Install: the closing block, where the header button lands. */
 .final { position: relative; margin-top: clamp(84px, 10.5vw, 150px); padding: clamp(72px, 9vw, 120px) 0 clamp(72px, 9vw, 112px); text-align: center; isolation: isolate; }
