@@ -20,6 +20,8 @@
 <script>
 /* Notch or island, picked before the first paint so the page never jumps. */
 try { const v = new URLSearchParams(location.search).get('cutout') || localStorage.getItem('unibrow.cutout'); if (v === 'notch' || v === 'island') document.documentElement.dataset.cutout = v; } catch (e) {}
+/* Scroll reveal is an extra: only a browser that can do it, for a visitor who has not asked for less motion, gets the class. */
+try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
 </script>
 <style>
 :root {
@@ -889,6 +891,37 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
 @keyframes m-question { 0% { transform: translateX(0px); } 14.783% { transform: translateX(-28px); } 29.855% { transform: translateX(0px); } 58.841% { transform: translateX(-56px); } 65.217% { transform: translateX(0px); } 70.435% { transform: translateX(-56px); } 76.812% { transform: translateX(0px); } 96.232% { transform: translateX(-84px); } 100% { transform: translateX(0px); } }
 /* /mascot motion */
 
+/* ---------- Scroll reveal ----------
+   Everything is visible by default. The script at the end of the page marks blocks that are still below the
+   screen with data-rv (the hidden start), adds data-rv-in when one scrolls into view, and removes both when it
+   has arrived, so a revealed block is again exactly what the rules above describe. Only opacity and transform
+   move: nothing changes size or place in the layout. Not on paper, not for reduced motion, not without the script. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The hero does not wait for a scroll: a short entrance at the first paint, the lid opening last. */
+  html.rv .hero :is(h1, .lede, .get, .facts, .stage-wrap) { animation: rv-hero .8s var(--ease-out) backwards; }
+  html.rv .hero .lede { animation-delay: 70ms; }
+  html.rv .hero .get { animation-delay: 140ms; }
+  html.rv .hero .facts { animation-delay: 200ms; }
+  html.rv .hero .stage-wrap { animation-delay: 260ms; }
+  @keyframes rv-hero { from { opacity: 0; transform: translateY(14px); } }
+
+  [data-rv] { opacity: 0; transform: translateY(18px); }
+  [data-rv="soft"] { transform: translateY(10px); }
+  [data-rv="media"] { transform: translateY(24px) scale(.985); }
+  [data-rv="mark"] { transform: translateY(28px); }
+  /* In a card the black panel hangs from the top edge like the notch: it comes down out of that edge as the card arrives. */
+  [data-rv="card"] :is(.sig-notch, .ex-island) { opacity: 0; transform: translateY(-12px); }
+  [data-rv][data-rv-in] {
+    opacity: 1; transform: none; will-change: opacity, transform;
+    transition: opacity .7s cubic-bezier(.3,0,.3,1) var(--rv-d, 0ms), transform .95s var(--ease-out) var(--rv-d, 0ms);
+  }
+  [data-rv="media"][data-rv-in], [data-rv="mark"][data-rv-in] { transition-duration: .9s, 1.2s; }
+  [data-rv="card"][data-rv-in] :is(.sig-notch, .ex-island) {
+    opacity: 1; transform: none;
+    transition: opacity .6s cubic-bezier(.3,0,.3,1) calc(var(--rv-d, 0ms) + 160ms), transform .9s var(--ease-out) calc(var(--rv-d, 0ms) + 160ms);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .lid { transform: none; }
@@ -1371,6 +1404,63 @@ This request would exceed your rate limit.</div></div>
   </div>
   <p class="foot-mark" aria-hidden="true">Unibrow</p>
 </footer>
+<script>
+/* Scroll reveal: blocks below the screen fade and rise into place once, as they scroll into view.
+   What is on screen when the page loads is never hidden. See "Scroll reveal" in the styles. */
+(() => {
+  if (!document.documentElement.classList.contains('rv')) return;
+  const kinds = {
+    up: '.problem .big, .sec h2, .sec .sub, .rest > div, .trust-list li, .faq details, .final h2, .final .sub, .final .get, .steps li, .cta-row, .foot-brand, .foot-col',
+    soft: '.vcap, .final .facts, .foot-bar, .foot-legal',
+    media: '.video, .final img',
+    card: '.sig, .ex',
+    mark: '.foot-mark'
+  };
+  const STEP = 80, MAX_STEPS = 5, SETTLE = 1500;
+  const pending = new Set(), below = innerHeight;
+  // One query, so the blocks are in page order: that is the order a row plays in.
+  document.querySelectorAll(Object.values(kinds).join(',')).forEach(el => {
+    if (el.getBoundingClientRect().top < below) return;
+    el.setAttribute('data-rv', Object.keys(kinds).find(k => el.matches(kinds[k]))); pending.add(el);
+  });
+  if (!pending.size) return;
+
+  // Arrived: the block is plain again, and when the last one is, nothing of this keeps running.
+  function done(el) {
+    if (!pending.delete(el)) return;
+    el.removeAttribute('data-rv'); el.removeAttribute('data-rv-in'); el.style.removeProperty('--rv-d');
+    if (!pending.size) { io.disconnect(); ioEnd.disconnect(); removeEventListener('hashchange', jump); document.removeEventListener('focusin', focus); }
+  }
+  // The area that counts reaches far above the screen: a block the visitor jumped past is shown without motion,
+  // one that enters from below plays, a step after the one before it in the same row.
+  function seen(entries, observer) {
+    let i = 0;
+    entries.forEach(e => {
+      const el = e.target;
+      if (!e.isIntersecting || !pending.has(el)) return;
+      observer.unobserve(el);
+      if (e.boundingClientRect.bottom < 0) return done(el);
+      const delay = Math.min(i++, MAX_STEPS) * STEP;
+      if (delay) el.style.setProperty('--rv-d', delay + 'ms');
+      el.setAttribute('data-rv-in', '');
+      setTimeout(done, delay + SETTLE, el);
+    });
+  }
+  // A block plays once its top is a little inside the screen. The wordmark is the last thing on the page and
+  // on a phone never gets that far in, so it plays as soon as it shows.
+  const io = new IntersectionObserver(seen, { rootMargin: '100000px 0px -8% 0px' });
+  const ioEnd = new IntersectionObserver(seen, { rootMargin: '100000px 0px 0px 0px' });
+  pending.forEach(el => (el.getAttribute('data-rv') === 'mark' ? ioEnd : io).observe(el));
+
+  // A link to a section shows that section at once; keyboard focus never lands in a block that is still hidden.
+  function show(node) { if (node) [...pending].forEach(el => { if (node.contains(el) || el.contains(node)) done(el); }); }
+  function jump() { try { show(document.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (e) {} }
+  function focus(e) { show(e.target); }
+  addEventListener('hashchange', jump);
+  document.addEventListener('focusin', focus);
+  jump();
+})();
+</script>
 <!-- The released version: a file of this site that a release rewrites. Nothing is asked from another server. -->
 <script src="assets/version.js"></script>
 <script>
