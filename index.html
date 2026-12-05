@@ -1115,30 +1115,30 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
   <div class="wrap">
     <div class="head">
       <h2>The one place on screen you always see.</h2>
-      <p class="sub">A number in the notch means Claude needs you. Hover to see what, and answer right there. The terminal keeps working exactly as before.</p>
+      <p class="sub">A number in the notch means Claude Code needs you. Hover to see what, and answer right there. The terminal keeps working exactly as before.</p>
     </div>
     <ul class="signals">
       <li class="sig">
         <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23"><use href="#m-ask"/></svg><span class="sig-badge">2</span></div></div>
-        <div class="sig-txt"><h3>An amber number</h3><p>Claude needs you: that many requests are waiting for an answer.</p></div>
+        <div class="sig-txt"><h3>An amber number</h3><p>Claude Code needs you. The number is how many requests are waiting.</p></div>
       </li>
       <li class="sig">
         <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-error"/></svg><span class="sig-badge fail">!</span></div></div>
-        <div class="sig-txt"><h3>A red mark</h3><p>A session stopped on an error.</p></div>
+        <div class="sig-txt"><h3>A red !</h3><p>A session stopped on an API error: sign-in, rate limit, billing.</p></div>
       </li>
       <li class="sig">
         <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-done"/></svg><span class="sig-badge done"><svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
-        <div class="sig-txt"><h3>A green check</h3><p>A session is done. No sound, no number.</p></div>
+        <div class="sig-txt"><h3>A green check</h3><p>A session finished and nothing in it is still running. No sound, no number.</p></div>
       </li>
       <li class="sig">
         <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="56" height="46" viewBox="0 0 28 23"><use href="#m-update"/></svg><span class="sig-badge upd"><svg viewBox="0 0 10 10"><circle cx="1.6" cy="5" r="1.25"/><circle cx="5" cy="5" r="1.25"/><circle cx="8.4" cy="5" r="1.25"/></svg></span></div></div>
-        <div class="sig-txt"><h3>Blue dots</h3><p>Claude replied, but background agents or tasks still run.</p></div>
+        <div class="sig-txt"><h3>Blue dots</h3><p>Claude Code replied, but background agents or tasks are still running. Nothing to do yet.</p></div>
       </li>
     </ul>
     <div class="video" id="demo">
       <video id="video" src="assets/demo.mp4" poster="assets/poster.jpg" muted playsinline loop preload="metadata" controls aria-label="Unibrow demo video, 50 seconds, with the app's own sounds"></video>
     </div>
-    <p class="vcap">The demo as a video: 50 seconds. Turn the sound on to hear the notch.</p>
+    <p class="vcap">The demo as a 50-second video. Turn the sound on to hear the alert sound.</p>
   </div>
 </section>
 
