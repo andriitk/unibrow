@@ -1146,7 +1146,7 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
 <section class="sec" id="features">
   <div class="wrap">
     <div class="head">
-      <h2>Everything Claude asks you. Nothing else.</h2>
+      <h2>Everything Claude Code asks you. Nothing else.</h2>
       <p class="sub">Requests from every session, grouped by project, each with the branch, session and app it came from.</p>
     </div>
 
@@ -1167,7 +1167,7 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
         </div>
         <div class="ex-txt">
           <h3>Permission requests</h3>
-          <p>The exact command, or a diff of the edit. Allow once, Always, or Deny, which stops Claude’s turn as in the terminal. Long or multi-line input and extra fields are flagged, and <em>Show full …</em> opens all of it.</p>
+          <p>You see the exact command, or a diff of the edit. Allow once, Always, or Deny, which stops the turn as in the terminal. Long or multi-line input is flagged, and <em>Show full …</em> opens all of it. For <code>git push --force</code>, <code>git reset --hard</code>, <code>rm -rf</code> and a few <code>gh</code> commands, an Impact line shows what would be touched.</p>
         </div>
       </article>
 
@@ -1227,7 +1227,7 @@ This request would exceed your rate limit.</div></div>
         </div>
         <div class="ex-txt">
           <h3>Session stopped</h3>
-          <p>A turn that ends on an API error shows up in red: rate limit, authentication, billing and more, with a hint for what to do next.</p>
+          <p>A turn that ends on an API error shows up in red: rate limit, sign-in, billing and more, with a hint for what to do next.</p>
         </div>
       </article>
 
@@ -1241,7 +1241,7 @@ This request would exceed your rate limit.</div></div>
         </div>
         <div class="ex-txt">
           <h3>Updates</h3>
-          <p>Claude replied, but background agents or tasks still run. A blue row says what is still working; the real Finished replaces it.</p>
+          <p>Claude Code replied, but background agents or tasks are still running. A blue row says what is still working, and turns into Finished when the work is done.</p>
         </div>
       </article>
 
@@ -1255,7 +1255,7 @@ This request would exceed your rate limit.</div></div>
         </div>
         <div class="ex-txt">
           <h3>Finished</h3>
-          <p>A quiet green row and a green ✓ when a session is done. No sound, no number.</p>
+          <p>A quiet green row and a green check when a session is done. No sound, no number.</p>
         </div>
       </article>
     </div>
@@ -1263,11 +1263,11 @@ This request would exceed your rate limit.</div></div>
     <div class="rest">
       <div>
         <h3>Jump to the session</h3>
-        <p>Click <b>Cursor ↗</b>, <b>Terminal ↗</b> or <b>PyCharm ↗</b> to land in the right window, even with ten open.</p>
+        <p>Click <b>Cursor ↗</b>, <b>Terminal ↗</b> or <b>PyCharm ↗</b> on a card to go to that session. IDEs open the right project window; for terminals, turn on Exact Window Focus.</p>
       </div>
       <div>
         <h3>MCP forms</h3>
-        <p>When an MCP server asks for input, fill in its form right there: text, choices, yes or no. Submit, Decline or Cancel. Links show the full URL with the real host highlighted.</p>
+        <p>When an MCP server asks for input, fill in its form in the notch: text, choices, yes or no. A sign-in link shows its full URL with the real host highlighted, and nothing opens by itself.</p>
       </div>
       <div>
         <h3>Background agents</h3>
@@ -1275,12 +1275,12 @@ This request would exceed your rate limit.</div></div>
       </div>
       <div class="wide">
         <h3>Works where Claude Code runs</h3>
-        <p>Any terminal, the terminals inside IDEs, and the Claude desktop app.</p>
-        <ul class="apps"><li>Terminal</li><li>iTerm2</li><li>Ghostty</li><li>Warp</li><li>tmux</li><li>Cursor</li><li>VS Code</li><li>JetBrains</li><li>Claude app</li></ul>
+        <p>Any terminal, the terminals inside IDEs, and the Claude desktop app. With a notch, without one, and on external displays.</p>
+        <ul class="apps"><li>Terminal</li><li>iTerm2</li><li>Ghostty</li><li>Warp</li><li>tmux</li><li>Cursor</li><li>VS Code</li><li>JetBrains</li><li>Claude desktop app</li></ul>
       </div>
       <div>
         <h3>Steps aside when you want</h3>
-        <p>Pause from the menu bar and every prompt goes back to the terminal. The eyebrow closes its eyes. Works with or without a notch, and on external displays.</p>
+        <p>Pause from the menu bar and every prompt goes back to the terminal. The eyebrow closes its eyes. Quit Unibrow and Claude Code asks in the terminal as always.</p>
       </div>
     </div>
   </div>
