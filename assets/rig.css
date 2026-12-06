@@ -165,7 +165,8 @@ html:not(.js) .hterm-setup { border-bottom: 0; }
 [data-cutout="island"] .island { --cw: clamp(66px, 9cqw, 120px); --gap: 5px; --ch: 24px; }
 [data-cutout="island"] .island[data-state="idle"] { --cw: clamp(40px, 4.4cqw, 60px); }
 [data-cutout="island"] .wings { padding-inline: calc((var(--w) - var(--cw)) / 2 + 6px); }
-[data-cutout="island"] .island.open .wings, [data-cutout="island"] .island.peeking .wings { padding-inline: 18px; }
+[data-cutout="island"] .island.open .wings { padding-inline: 18px; }
+[data-cutout="island"] .island.peeking .wings { padding-inline: calc((var(--w) - var(--pw)) / 2 + 12px); }
 [data-cutout="island"] .menubar { height: 34px; }
 [data-cutout="island"] .mb-menu { top: 35px; max-height: calc(100% - 43px); }
 /* Closed, the wing holds the mascot and the count only; the app's name appears when the card opens. */

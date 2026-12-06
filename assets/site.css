@@ -1370,3 +1370,8 @@ html:not(.js) .mascot use { animation: none; }
 .final { margin-top: clamp(36px, 4.5vw, 64px); }
 /* The steps follow a two-column block that ends on a short column: pull them up to the common rhythm. */
 #limits + #setup { margin-top: clamp(-72px, -4.6vw, -40px); }
+/* In the three small cards the buttons stay on one row, as in the real card; the long toggle gives way. */
+.ex-island .acts { flex-wrap: nowrap; }
+.ex-island .acts .sp { flex: 1 1 0; }
+.ex-island .acts .a { flex: none; white-space: nowrap; }
+.ex-island .acts .a:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
