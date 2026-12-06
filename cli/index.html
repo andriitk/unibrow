@@ -24,7 +24,7 @@
 /* Before the first paint, so the page never jumps: which host the demo shows (notch or island for the header too),
    and whether this browser gets the scroll reveal. */
 try { var q = new URLSearchParams(location.search), d = q.get('device') || localStorage.getItem('unibrow.device');
-  if (['macbook', 'island', 'imac', 'mini', 'studio', 'cli'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
+  if (['macbook', 'island', 'imac', 'headless'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
   document.documentElement.dataset.device = d; document.documentElement.dataset.cutout = d === 'island' ? 'island' : 'notch'; } catch (e) {}
 document.documentElement.classList.add('js');
 try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
@@ -74,13 +74,13 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
 <header class="nav">
   <div class="nav-in">
     <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-    <nav class="nav-links" aria-label="Site"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="./" aria-current="page">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="../support/">Support</a></nav>
+    <nav class="nav-links" aria-label="Site"><a href="../iphone/">iPhone</a><a href="./" aria-current="page">CLI</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a></nav>
     <a class="nav-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
     <a class="btn btn-ghost nav-phone" href="../iphone/#get" data-appstore>Get the iPhone app</a>
     <a class="btn btn-primary" href="../#install">Install</a>
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-lines"/></svg></button>
     <div class="nav-panel" id="nav-panel">
-      <nav aria-label="Site, all pages"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="./" aria-current="page">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="../support/">Support</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
+      <nav aria-label="Site, all pages"><a href="../iphone/">iPhone</a><a href="./" aria-current="page">CLI</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
       <a class="btn btn-ghost" href="../iphone/#get" data-appstore>Get the iPhone app</a>
     </div>
   </div>
@@ -91,63 +91,11 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
 <div class="page-top chero">
   <div class="wrap">
     <h1>Unibrow from a terminal.</h1>
-    <p class="lede">One command, <code>unibrow</code>, does everything the menu does: start the app, connect it to Claude Code, pair an iPhone, update, uninstall. For scripts, and for a macOS host without a display.</p>
-    <div class="code one"><pre><code class="cmd">unibrow status</code></pre><button class="btn btn-ghost copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-    <p class="fine center">Homebrew puts <code>unibrow</code> in your PATH. With the disk image you link it once; the line is <a href="#dmg">further down</a>.</p>
-    <div class="term-stage"><div class="term page" data-cli-term>
-      <div class="term-bar"><span class="term-dots" aria-hidden="true"></span><span class="term-title">ssh · <span data-term-host>Mac mini</span></span></div>
-      <div class="term-tabs" role="tablist" aria-label="Terminal walk-through"><button type="button" role="tab" id="t-page0" aria-selected="true" data-step="0">Install and connect</button><button type="button" role="tab" id="t-page1" aria-selected="false" tabindex="-1" data-step="1">Pair your iPhone</button><button type="button" role="tab" id="t-page2" aria-selected="false" tabindex="-1" data-step="2">See that everything is in order</button></div>
-      <div class="term-body" role="tabpanel" tabindex="0" aria-label="Terminal"><pre data-step="0" data-cap="Install and connect"><span class="t-p">$ </span><span class="t-c">brew install --cask andriitk/unibrow/unibrow</span>
-<span class="t-p">$ </span><span class="t-c">unibrow start</span>
-<span class="t-dim">  Starting Unibrow…</span>
-<span class="t-ok">✓</span> Unibrow <span data-cfg="launchVersion">1.0</span> is running.
-<span class="t-p">$ </span><span class="t-c">unibrow connect</span>
-<span class="t-dim">  Looking for Claude Code…</span>
-<span class="t-dim">  Adding Unibrow's hooks to ~/.claude/settings.json…</span>
-<span class="t-dim">•</span> Your settings from before are kept in ~/.claude/settings.json.before-unibrow.
-<span class="t-ok">✓</span> Connected to Claude Code: Unibrow's hooks are in ~/.claude/settings.json.</pre><pre data-step="1" data-cap="Pair your iPhone"><span class="t-p">$ </span><span class="t-c">unibrow pair</span>
-On your iPhone, open Unibrow and enter this code:
-
-  ┌─────────────┐
-  │   123 456   │
-  └─────────────┘
-
-<span class="t-dim">  Waiting for the iPhone…</span>
-<span class="t-dim">  expires in 1:59 · 3 attempts left · Ctrl-C cancels</span>
-<span class="t-ok">✓</span> “Sam's iPhone” entered the code
-Check value:
-
-  ┌─────────────┐
-  │   654 321   │
-  └─────────────┘
-
-Pair only if your iPhone shows exactly this check value.
-Does it match? Type yes to go on: yes
-<span class="t-dim">  Pairing with “Sam's iPhone”…</span>
-<span class="t-ok">✓</span> Paired with “Sam's iPhone”.</pre><pre data-step="2" data-cap="See that everything is in order"><span class="t-p">$ </span><span class="t-c">unibrow status</span>
-<span class="t-h">Unibrow</span>
-  <span class="t-ok">✓</span> State           running
-  <span class="t-dim">•</span> Version         <span data-cfg="launchVersion">1.0</span>
-  <span class="t-dim">•</span> Start at login  on
-<span class="t-h">Claude Code</span>
-  <span class="t-ok">✓</span> Connection      connected
-  <span class="t-dim">•</span> Settings file   ~/.claude/settings.json
-iPhone
-  <span class="t-ok">✓</span> iPhone    iPhone 17 Pro · Connected
-  <span class="t-ok">✓</span> Purchase  verified
-  <span class="t-dim">•</span> iCloud    syncing
-  <span class="t-dim">•</span> Index     12 projects, 340 sessions
-  <span class="t-dim">•</span> Sessions  1 run for the iPhone, 2 watched
-<span class="t-h">Updates</span>
-  <span class="t-dim">•</span> Latest release  not checked yet
-<span class="t-h">This macOS host</span>
-  <span class="t-dim">•</span> Name            Mac mini
-  <span class="t-dim">•</span> Screens         no display</pre><pre class="term-live" aria-hidden="true" hidden></pre></div>
-    </div></div>
+    <p class="lede">One command does what the menu does, for scripts and for a macOS host without a display.</p>
   </div>
 </div>
 
-<section class="sec" id="six">
+<section class="sec tight" id="six">
   <div class="wrap narrow-col">
     <h2>Six lines.</h2>
     <div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-c">brew install --cask andriitk/unibrow/unibrow</span><span class="t-dim">  # install; puts unibrow in PATH</span>
@@ -156,24 +104,22 @@ iPhone
 <span class="t-c">unibrow autostart on</span><span class="t-dim">                          # start it at login from now on</span>
 <span class="t-c">unibrow pair</span><span class="t-dim">                                  # pair your iPhone (the code is typed on the iPhone)</span>
 <span class="t-c">unibrow status</span><span class="t-dim">                                # see that everything is in order</span></pre></div>
-    <p class="fine"><code>unibrow pair</code> is the only step that needs the iPhone app. Skip it and the notch works.</p>
   </div>
 </section>
 
 <section class="sec" id="commands">
   <div class="wrap narrow-col">
     <h2>Every command</h2>
-    <p class="sub"><code>unibrow</code> or <code>unibrow help</code> prints this list. Each command says what it is doing, step by step, and what is true at the end.</p>
-    <div class="cmds"><h3>App</h3><div class="tbl-x"><table class="tbl"><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>unibrow status</code></th><td>Shows what runs, what is connected and what needs action: Unibrow, Claude Code, the iPhone, updates, this macOS host. Ends with one <code>→</code> line for each thing to do.</td></tr><tr><th scope="row"><code>unibrow start</code></th><td>Starts Unibrow and waits until it answers.</td></tr><tr><th scope="row"><code>unibrow quit</code></th><td>Quits Unibrow the way the menu does and waits until it has stopped.</td></tr><tr><th scope="row"><code>unibrow autostart [on|off]</code></th><td>Starts Unibrow at login. Without a word it says whether it does.</td></tr><tr><th scope="row"><code>unibrow update</code></th><td>Installs the latest release after checking its checksum, signature and notarization, and restarts Unibrow if it was running.</td></tr><tr><th scope="row"><code>unibrow uninstall [--yes]</code></th><td>Removes Unibrow and everything it keeps. It lists what will go and asks first.</td></tr><tr><th scope="row"><code>unibrow logs [--last 10m]</code></th><td>Follows Unibrow's log, or shows the last minutes of it.</td></tr><tr><th scope="row"><code>unibrow version</code></th><td>Prints the version.</td></tr><tr><th scope="row"><code>unibrow help</code></th><td>Prints the commands, the options and the exit codes.</td></tr></tbody></table></div><h3>Claude Code</h3><div class="tbl-x"><table class="tbl"><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>unibrow connect</code></th><td>Adds Unibrow's hooks to Claude Code's settings and prints which file. A copy of the file as it was is kept beside it.</td></tr><tr><th scope="row"><code>unibrow disconnect</code></th><td>Removes Unibrow's hooks. Claude Code asks in the terminal again.</td></tr></tbody></table></div><h3>iPhone</h3><div class="tbl-x"><table class="tbl"><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>unibrow pair</code></th><td>Pairs an iPhone: shows a code to enter on it, then a check value to compare. Needs a terminal, because a person types <code>yes</code>.</td></tr><tr><th scope="row"><code>unibrow unpair [--yes]</code></th><td>Unpairs the iPhone: it loses access, sessions it started on this host stop, and this host's data is deleted from iCloud.</td></tr><tr><th scope="row"><code>unibrow pause</code></th><td>Pauses the iPhone link. Sync stops; nothing is deleted.</td></tr><tr><th scope="row"><code>unibrow resume</code></th><td>Resumes the iPhone link.</td></tr><tr><th scope="row"><code>unibrow rebuild-index</code></th><td>Scans Claude Code's history again and uploads the whole index for the iPhone.</td></tr></tbody></table></div><h3>Options</h3><div class="tbl-x"><table class="tbl"><thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>--quiet</code>, <code>-q</code></th><td>Only the final line and problems.</td></tr><tr><th scope="row"><code>--yes</code>, <code>-y</code></th><td>Answers yes to the command's question.</td></tr><tr><th scope="row"><code>--leave-icloud-data</code></th><td>For <code>uninstall</code>: when iCloud does not confirm the deletion, remove everything on the host anyway. This host's data then stays in iCloud until you delete it in iCloud settings.</td></tr></tbody></table></div></div>
+    <div class="tbl-x"><table class="tbl"><tbody><tr><th scope="row"><code>status</code></th><td>What runs, what is connected, what to do next</td></tr><tr><th scope="row"><code>start</code> / <code>quit</code></th><td>Start or quit the app</td></tr><tr><th scope="row"><code>autostart on|off</code></th><td>Start at login</td></tr><tr><th scope="row"><code>connect</code> / <code>disconnect</code></th><td>Add or remove the hooks in Claude Code's settings</td></tr><tr><th scope="row"><code>pair</code> / <code>unpair</code></th><td>Pair or unpair an iPhone</td></tr><tr><th scope="row"><code>pause</code> / <code>resume</code></th><td>Pause or resume the iPhone link</td></tr><tr><th scope="row"><code>rebuild-index</code></th><td>Scan Claude Code's history again for the iPhone</td></tr><tr><th scope="row"><code>update</code></th><td>Install the latest release, checked before it replaces anything</td></tr><tr><th scope="row"><code>uninstall</code></th><td>Remove Unibrow and everything it keeps; asks first</td></tr><tr><th scope="row"><code>logs</code></th><td>Follow the log, or <code>--last 10m</code></td></tr></tbody></table></div>
+    <p class="fine"><code>--quiet</code> prints only the final line. <code>--yes</code> answers the question.</p>
   </div>
 </section>
 
 <section class="sec" id="output">
   <div class="wrap narrow-col">
     <h2>Made to be read, and to be scripted.</h2>
-    <p class="sub">A command never runs silently. Results go to standard output, problems to standard error. Colour and the spinner appear only in a terminal; piped output is the same words, plain.</p>
-    <div class="tbl-x"><table class="tbl marks"><thead><tr><th scope="col">Mark</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row"><code>✓</code></th><td>done, or in order</td></tr><tr><th scope="row"><code>✗</code></th><td>failed, or needs action</td></tr><tr><th scope="row"><code>–</code></th><td>skipped: nothing to do</td></tr><tr><th scope="row"><code>…</code></th><td>waiting on something else</td></tr><tr><th scope="row"><code>•</code></th><td>a plain fact</td></tr><tr><th scope="row"><code>→</code></th><td>what to run next</td></tr></tbody></table></div>
-    <figure class="sample"><figcaption>Connect, then connect again</figcaption><div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-p">$ </span><span class="t-c">unibrow connect</span>
+    <p class="sub">Every command says what it does, exits with a fixed code, and changes nothing on a second run.</p>
+    <div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-p">$ </span><span class="t-c">unibrow connect</span>
 <span class="t-dim">  Looking for Claude Code…</span>
 <span class="t-dim">  Adding Unibrow's hooks to ~/.claude/settings.json…</span>
 <span class="t-dim">•</span> Your settings from before are kept in ~/.claude/settings.json.before-unibrow.
@@ -181,56 +127,8 @@ iPhone
 
 <span class="t-p">$ </span><span class="t-c">unibrow connect</span>
 <span class="t-dim">  Looking for Claude Code…</span>
-<span class="t-dim">–</span> Already connected to Claude Code: Unibrow's hooks are in ~/.claude/settings.json. Nothing changed.</pre></div><p>Run a command twice and the second run says that nothing had to change.</p></figure><figure class="sample"><figcaption>Status tells you what to run next</figcaption><div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-p">$ </span><span class="t-c">unibrow status</span>
-<span class="t-h">Unibrow</span>
-  <span class="t-bad">✗</span> State           not running
-  <span class="t-dim">•</span> Version         <span data-cfg="launchVersion">1.0</span>
-  <span class="t-dim">•</span> Start at login  unknown while Unibrow is not running
-<span class="t-h">Claude Code</span>
-  <span class="t-bad">✗</span> Connection      not connected
-  <span class="t-dim">•</span> Settings file   ~/.claude/settings.json
-  <span class="t-ok">✓</span> Claude Code     found on this macOS host
-<span class="t-h">Updates</span>
-  <span class="t-dim">•</span> Latest release  not checked while Unibrow is not running
-<span class="t-h">This macOS host</span>
-  <span class="t-dim">•</span> Name            Mac mini
-  <span class="t-dim">•</span> Screens         no display
-
-<span class="t-go">→ Not connected to Claude Code: run `unibrow connect`</span>
-<span class="t-go">→ Unibrow is not running: run `unibrow start`</span></pre></div></figure><figure class="sample"><figcaption>Pairing from a terminal</figcaption><div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-p">$ </span><span class="t-c">unibrow pair</span>
-On your iPhone, open Unibrow and enter this code:
-
-  ┌─────────────┐
-  │   123 456   │
-  └─────────────┘
-
-<span class="t-dim">  Waiting for the iPhone…</span>
-<span class="t-dim">  expires in 1:59 · 3 attempts left · Ctrl-C cancels</span>
-<span class="t-ok">✓</span> “Sam's iPhone” entered the code
-Check value:
-
-  ┌─────────────┐
-  │   654 321   │
-  └─────────────┘
-
-Pair only if your iPhone shows exactly this check value.
-Does it match? Type yes to go on: yes
-<span class="t-dim">  Pairing with “Sam's iPhone”…</span>
-<span class="t-ok">✓</span> Paired with “Sam's iPhone”.</pre></div><p>Anything but <code>yes</code>, an expired code, Ctrl-C or a closed terminal cancels the code. Pairing from a terminal does not skip the purchase: until the iPhone presents it, <code>unibrow status</code> says so.</p></figure><figure class="sample"><figcaption>Unpair says what it removes, and asks</figcaption><div class="code " tabindex="0" role="group" aria-label="Terminal output"><pre><span class="t-p">$ </span><span class="t-c">unibrow unpair</span>
-This unpairs “Sam's iPhone”:
-<span class="t-dim">•</span> the iPhone loses access to this macOS host
-<span class="t-dim">•</span> sessions it started here are stopped
-<span class="t-dim">•</span> this macOS host's data is deleted from iCloud
-<span class="t-dim">•</span> pairing again needs a new code
-Unpair the iPhone? Type yes to go on: yes
-<span class="t-dim">  Unpairing “Sam's iPhone”…</span>
-<span class="t-ok">✓</span> Unpaired “Sam's iPhone”: it no longer reaches this macOS host
-<span class="t-dim">  Deleting this macOS host's data from iCloud…</span>
-<span class="t-ok">✓</span> Deleted this macOS host's data from iCloud
-<span class="t-ok">✓</span> The iPhone is unpaired. `unibrow pair` pairs one again.</pre></div></figure>
-    <h3 class="h-mid" id="exit-codes">Exit codes that stay the same</h3>
-    <div class="tbl-x"><table class="tbl exits"><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row">0</th><td>Done</td></tr><tr><th scope="row">1</th><td>Failed or declined</td></tr><tr><th scope="row">3</th><td><code>status</code>: not connected to Claude Code</td></tr><tr><th scope="row">4</th><td><code>connect</code>: Claude Code was not found</td></tr><tr><th scope="row">5</th><td>Unibrow is not running and the command needs it</td></tr><tr><th scope="row">64</th><td>Wrong usage, or a question without a terminal</td></tr><tr><th scope="row">130</th><td>Ctrl-C</td></tr></tbody></table></div>
-    <p class="fine">A command that asks a question takes only a typed <code>yes</code>. In a script, pass <code>--yes</code>, or it exits with 64.</p>
+<span class="t-dim">–</span> Already connected to Claude Code: Unibrow's hooks are in ~/.claude/settings.json. Nothing changed.</pre></div>
+    <ul class="exits" aria-label="Exit codes"><li><code>0</code>done</li><li><code>1</code>failed</li><li><code>3</code>not connected</li><li><code>4</code>no Claude Code</li><li><code>5</code>not running</li><li><code>64</code>wrong usage</li><li><code>130</code>Ctrl-C</li></ul>
   </div>
 </section>
 
@@ -238,39 +136,27 @@ Unpair the iPhone? Type yes to go on: yes
   <div class="wrap">
     <div class="head">
       <h2>A Mac mini in a cupboard is a fine host.</h2>
-      <p class="sub">Unibrow runs on a macOS host with no display attached, such as a Mac mini or a Mac Studio that is always on. Claude Code works there, you manage it with <code>unibrow</code>, and requests reach your iPhone.</p>
+      <p class="sub">Set it up once with a screen, sign in to iCloud, then run it from a terminal and answer from your iPhone.</p>
     </div>
-    <div class="rest three"><div><h3>It is the normal app</h3><p>There is no daemon. Unibrow runs in your logged-in user session, because iCloud, the Keychain and Claude Code's login all belong to your user. With nobody logged in, nothing runs.</p></div><div><h3>One setup with a screen</h3><p>Signing in to your Apple Account cannot be done from a terminal. Connect any display and a keyboard once, create your user, sign in to iCloud, and turn on Screen Sharing if you want it later.</p></div><div><h3>Then a terminal is enough</h3><p>Install, start, connect, pair, update and uninstall are all <code>unibrow</code> commands. Run them over Screen Sharing or SSH.</p></div></div>
-    <div class="two-col">
-      <div><h3 class="h-mid">Setting up an always-on host</h3><ol class="num"><li>Connect a display and a keyboard. Create your user and sign in with your Apple Account.</li><li>In System Settings › Energy, turn on "Prevent automatic sleeping when the display is off", "Wake for network access" and "Start up automatically after a power failure".</li><li>Decide how the host logs in after a restart. With FileVault off, set automatic login for your user. With FileVault on, the host waits for you to unlock it after every restart.</li><li>Install Claude Code and log in once with <code>claude</code>.</li><li>Run <a href="#six">the six lines from the top of this page</a>.</li><li>Unplug the display.</li></ol><p class="fine">Automatic login means the disk is not encrypted at rest. Use it only for a host in a place you trust.</p></div>
-      <div><h3 class="h-mid">Who can pair</h3><div class="reading"><p>Anyone who can run commands as your user on the host can pair an iPhone with it. Treat SSH access to that user like the host's keyboard: keys only, local network only, no forwarded port.</p><p>The <code>unibrow</code> command talks to the running app over a local socket that only your user can open. It opens no network port.</p></div></div>
-    </div>
+    <div class="boxes wide" aria-hidden="true"><i class="box mini"><em></em></i><i class="box studio"><em></em></i></div>
+    <div class="shown trust-cards"><article class="show"><div class="show-art" aria-hidden="true"><div class="mv"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg></div></div><h3>The normal app</h3><p>No daemon: it runs in your logged-in user session.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="mv"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div></div><h3>Stays awake</h3><p>Turn off sleep in System Settings › Energy.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="mv"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><i></i><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg></div></div><h3>Pairing</h3><p><code>unibrow pair</code> shows the code and the check value.</p></article></div>
   </div>
 </section>
 
 <section class="sec" id="dmg">
   <div class="wrap narrow-col">
     <h2>Installed from the disk image?</h2>
-    <p class="sub">Link the command once. Any folder in your PATH works; with your own folder you do not need <code>sudo</code>.</p>
+    <p class="sub">Link the command once:</p>
     <div class="code "><pre><code class="cmd">sudo ln -sf /Applications/Unibrow.app/Contents/Resources/bin/unibrow /usr/local/bin/unibrow</code></pre><button class="btn btn-ghost copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-  </div>
-</section>
-
-<section class="sec" id="update">
-  <div class="wrap narrow-col">
-    <h2>Updating and leaving</h2>
-    <div class="rest two"><div><h3>Update with <code>unibrow update</code></h3><p>It checks GitHub, installs a newer release only if its checksum, signature and notarization are right, and restarts Unibrow if it was running. Prefer it to <code>brew upgrade --cask unibrow</code>: Homebrew's upgrade disconnects Unibrow from Claude Code, and you then run <code>unibrow connect</code> again.</p></div><div><h3>Uninstall with <code>unibrow uninstall</code></h3><p>It lists what it removes and asks first: the pairing and this host's data in iCloud, Unibrow's hooks in Claude Code's settings, its folder, preferences and login item, and the app, which goes to the Trash. If iCloud cannot confirm the deletion, nothing is removed and you run it again when online.</p><p>It keeps <code>settings.json.before-unibrow</code>, your copy of Claude Code's settings from before Unibrow, and says so. With Homebrew, finish with <code>brew uninstall --cask unibrow</code>.</p></div></div>
   </div>
 </section>
 
 <section class="final" id="install">
   <div class="wrap">
-    <h2>Start with one line.</h2>
-    <div class="code one"><pre><code class="cmd">brew install --cask andriitk/unibrow/unibrow</code></pre><button class="btn btn-ghost copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download for macOS</a>
       <a class="btn btn-ghost" href="../iphone/#get" data-appstore><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg>Get the iPhone app</a>
-      <a class="btn btn-ghost" href="https://github.com/andriitk/unibrow#readme"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Read the docs on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/andriitk/unibrow#readme"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Docs on GitHub</a>
     </div>
   </div>
 </section>
@@ -282,7 +168,7 @@ Unpair the iPhone? Type yes to go on: yes
     <div class="foot-top">
       <div class="foot-brand">
         <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-        <p>Approve Claude Code from your notch, and from your iPhone. Open core.</p>
+        <p>Approve Claude Code from your notch, and from your iPhone.</p>
         <a class="foot-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
       </div>
       <nav class="foot-col" aria-label="Product">
@@ -330,7 +216,6 @@ Unpair the iPhone? Type yes to go on: yes
 <!-- The released macOS version: a file of this site that a release rewrites. Nothing is asked from another server. -->
 <script src="../assets/version.js"></script>
 <script src="../assets/site.js"></script>
-<script src="../assets/rig.js"></script>
 <!-- Visit counts for this website only (Cloudflare Web Analytics, no cookies). The apps have no analytics. -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8b138249188247de88a2b77939352343"}'></script>
 </body>

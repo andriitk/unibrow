@@ -28,7 +28,7 @@
 - [Home](https://getunibrow.app/): what it is, demos for each kind of host and for the iPhone, price
 - [iPhone app](https://getunibrow.app/iphone/): screens, limits, pairing, price
 - [CLI](https://getunibrow.app/cli/): every `unibrow` command, sample output, exit codes, a host without a display
-- [FAQ](https://getunibrow.app/faq/): 30 questions on privacy, iCloud, price, requirements, removal
+- [FAQ](https://getunibrow.app/faq/): 12 questions on privacy, iCloud, price, hosts, removal
 - [Privacy policy](https://getunibrow.app/privacy/)
 - [Terms of use](https://getunibrow.app/terms/)
 - [Support](https://getunibrow.app/support/)

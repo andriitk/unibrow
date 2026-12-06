@@ -24,7 +24,7 @@
 /* Before the first paint, so the page never jumps: which host the demo shows (notch or island for the header too),
    and whether this browser gets the scroll reveal. */
 try { var q = new URLSearchParams(location.search), d = q.get('device') || localStorage.getItem('unibrow.device');
-  if (['macbook', 'island', 'imac', 'mini', 'studio', 'cli'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
+  if (['macbook', 'island', 'imac', 'headless'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
   document.documentElement.dataset.device = d; document.documentElement.dataset.cutout = d === 'island' ? 'island' : 'notch'; } catch (e) {}
 document.documentElement.classList.add('js');
 try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
@@ -84,13 +84,13 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
 <header class="nav">
   <div class="nav-in">
     <a class="brand" href="#top" aria-label="Unibrow home"><img src="assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-    <nav class="nav-links" aria-label="Site"><a href="./" aria-current="page">Unibrow</a><a href="iphone/">iPhone</a><a href="cli/">CLI</a><a href="privacy/">Privacy</a><a href="faq/">FAQ</a><a href="changelog/">Changelog</a><a href="support/">Support</a></nav>
+    <nav class="nav-links" aria-label="Site"><a href="iphone/">iPhone</a><a href="cli/">CLI</a><a href="faq/">FAQ</a><a href="changelog/">Changelog</a></nav>
     <a class="nav-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
     <a class="btn btn-ghost nav-phone" href="iphone/#get" data-appstore>Get the iPhone app</a>
     <a class="btn btn-primary" href="#install">Install</a>
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-lines"/></svg></button>
     <div class="nav-panel" id="nav-panel">
-      <nav aria-label="Site, all pages"><a href="./" aria-current="page">Unibrow</a><a href="iphone/">iPhone</a><a href="cli/">CLI</a><a href="privacy/">Privacy</a><a href="faq/">FAQ</a><a href="changelog/">Changelog</a><a href="support/">Support</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
+      <nav aria-label="Site, all pages"><a href="iphone/">iPhone</a><a href="cli/">CLI</a><a href="faq/">FAQ</a><a href="changelog/">Changelog</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
       <a class="btn btn-ghost" href="iphone/#get" data-appstore>Get the iPhone app</a>
     </div>
   </div>
@@ -101,16 +101,15 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
 <!-- Hero -->
 <div class="hero" id="top">
   <div class="wrap">
-    <p class="over"><a href="#iphone"><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg>From your iPhone too, when you are away from the desk.</a></p>
     <h1>Approve Claude Code from your notch.</h1>
-    <p class="lede">A Claude Code session that needs you stops and waits in a terminal tab you are not looking at. Unibrow brings every request to the notch, and to your iPhone when you step away. Answer it there and the work goes on.</p>
+    <p class="pos">Drive your whole Claude Code setup from your iPhone.</p>
+    <p class="lede">Every project on your macOS host, with your own rules and tools. Start a session, watch it work, approve with Face ID, hand it back.</p>
     <div class="get" data-get>
       <div class="get-row">
         <div class="pill">
           <div class="pill-main">
-            <span class="pill-label">Free for macOS · open core<small class="ver" data-version>Latest release</small></span>
-            <a class="btn btn-primary btn-dl" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg"><svg class="dl-icon" aria-hidden="true"><use href="#i-download"/></svg><span class="dl-txt">Download for macOS<small>macOS 14+ · Apple silicon &amp; Intel</small></span></a>
-            <button class="btn btn-ghost btn-brew" type="button" aria-expanded="false" aria-controls="hero-brew" data-brew-open><svg class="icon" aria-hidden="true"><use href="#i-prompt"/></svg>Homebrew</button>
+            <a class="btn btn-primary btn-dl" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg" title="macOS 14 or later, Apple silicon and Intel. Open the disk image, drag Unibrow to Applications, then open it and choose Connect."><svg class="dl-icon" aria-hidden="true"><use href="#i-download"/></svg><span class="dl-txt">Download for macOS<small class="ver" data-version>Latest release</small></span></a>
+            <button class="btn btn-ghost btn-brew" type="button" aria-expanded="false" aria-controls="hero-brew" data-brew-open title="Run the command in Terminal, then open Unibrow and choose Connect."><svg class="icon" aria-hidden="true"><use href="#i-prompt"/></svg>Homebrew</button>
           </div>
           <div class="pill-brew install" id="hero-brew">
             <code><span class="p">$ </span><span class="cmd">brew install --cask andriitk/unibrow/unibrow</span></code>
@@ -118,25 +117,26 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
             <button class="pill-x" type="button" aria-label="Close the Homebrew command" data-brew-close><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
         </div>
-        <a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span class="dl-txt">Download on the App Store<small>iPhone · iOS 26 or later</small></span></a>
+        <a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span>Download on the App Store</span></a>
       </div>
-      <p class="hint"><span class="h-dl">Open the disk image, drag Unibrow to Applications, then open it and choose Connect.</span> <span class="h-brew">Run the command in Terminal, then open Unibrow and choose Connect.</span></p>
     </div>
-    <p class="facts"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="facts-v" data-version-line></span>Signed and notarized. No account, no analytics.</span></p>
-    <p class="facts two">The iPhone app is free to download and pair, so you see it work with your own host first. Then $14.99 once opens sessions and answers. No subscription.</p>
+    <p class="facts">Free for macOS, open core. iPhone: free to pair, $14.99 once, no subscription.</p>
   </div>
 </div>
 
-<!-- Host demo: one stage, six hosts -->
-<section class="host" id="host" aria-labelledby="host-h">
+<!-- The linked demo: the host on the left, the iPhone on the right, one scenario on both -->
+<section class="duo-sec" id="demo" aria-labelledby="demo-h">
   <div class="wrap">
-    <h2 class="host-label" id="host-h">Notch or no notch, display or no display. Pick your host.</h2>
-    <div class="devs" role="tablist" aria-label="macOS host"><button type="button" role="tab" id="dev-macbook" data-device="macbook" aria-controls="rig" aria-selected="true"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><rect class="edge" x="2.7" y="1" width="18.6" height="11.4" rx="1.8"/><path class="edge" d="M1 14.2h22"/><path class="cut" d="M9.300 1h5.400v1.500a1 1 0 0 1-1 1h-3.400a1 1 0 0 1-1-1Z"/></svg>MacBook</button><button type="button" role="tab" id="dev-island" data-device="island" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><rect class="edge" x="2.7" y="1" width="18.6" height="11.4" rx="1.8"/><path class="edge" d="M1 14.2h22"/><rect class="cut" x="9.3" y="2.6" width="5.4" height="1.9" rx=".95"/></svg>Island</button><button type="button" role="tab" id="dev-imac" data-device="imac" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><rect class="edge" x="2" y="1" width="20" height="10.5" rx="1.6"/><path class="edge" d="M10 11.500 9.300 14.200h5.400L14 11.500"/><path class="cut" d="M9.300 1h5.400v1.200a.8.800 0 0 1-.8.800h-3.800a.800.800 0 0 1-.8-.8Z"/></svg>iMac</button><button type="button" role="tab" id="dev-mini" data-device="mini" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><rect class="edge" x="3.5" y="6" width="17" height="6.500" rx="2"/><circle class="cut" cx="17.300" cy="9.250" r=".8"/></svg>Mac mini</button><button type="button" role="tab" id="dev-studio" data-device="studio" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><rect class="edge" x="5" y="2.500" width="14" height="10" rx="2.200"/><path class="edge" d="M8 7.500h3"/><circle class="cut" cx="15.800" cy="10" r=".8"/></svg>Mac Studio</button><button type="button" role="tab" id="dev-cli" data-device="cli" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 24 15" aria-hidden="true"><path class="edge" d="m5 4 4 3.500-4 3.500"/><path class="cut" d="M11 11h8v1.400h-8z"/></svg>CLI</button></div>
-    <div class="rig-wrap">
-    <div class="rig" id="rig" role="tabpanel" aria-labelledby="dev-macbook">
-      <div class="rig-screen">
-        <div class="mac" id="mac">
-          <div class="lid">
+    <h2 id="demo-h">Any macOS host. Your iPhone beside it.</h2>
+    <p class="sub">One request, two places to answer it.</p>
+    <div class="devs" role="tablist" aria-label="macOS host"><button type="button" role="tab" id="dev-macbook" data-device="macbook" aria-controls="rig" aria-selected="true"><svg class="cg" viewBox="0 0 32 21" aria-hidden="true"><rect class="edge" x="5" y="2" width="22" height="14" rx="2"/><path class="edge" d="M2 19h28"/><path class="cut" d="M12.500 2h7v1.800a1.200 1.200 0 0 1-1.200 1.200h-4.600a1.200 1.200 0 0 1-1.200-1.200Z"/></svg><span>MacBook · notch</span></button><button type="button" role="tab" id="dev-island" data-device="island" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 32 21" aria-hidden="true"><rect class="edge" x="5" y="2" width="22" height="14" rx="2"/><path class="edge" d="M2 19h28"/><rect class="cut" x="12.500" y="4" width="7" height="2.400" rx="1.200"/></svg><span>MacBook · island</span></button><button type="button" role="tab" id="dev-imac" data-device="imac" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 32 21" aria-hidden="true"><rect class="edge" x="4" y="1.500" width="24" height="14" rx="2"/><path class="edge" d="M13 15.500 12 19h8l-1-3.500M10 19.200h12"/><path class="cut" d="M12.500 1.500h7v1.500a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1Z"/></svg><span>iMac</span></button><button type="button" role="tab" id="dev-headless" data-device="headless" aria-controls="rig" aria-selected="false" tabindex="-1"><svg class="cg" viewBox="0 0 32 21" aria-hidden="true"><rect class="edge" x="2" y="11" width="13" height="6" rx="1.800"/><rect class="edge" x="18" y="6" width="12" height="11" rx="2.200"/><circle class="cut" cx="12" cy="14" r="1"/><circle class="cut" cx="27" cy="13.500" r="1"/></svg><span>Mac mini / Mac Studio</span></button></div>
+    <div class="dev-texts"><p class="dev-text" data-device-text="macbook">Requests open out of the notch.</p><p class="dev-text" data-device-text="island">A pill around the island opens the same list.</p><p class="dev-text" data-device-text="imac">No notch? Unibrow draws one. Older MacBooks too.</p><p class="dev-text" data-device-text="headless">No display needed. Run it with the <code>unibrow</code> command.</p></div>
+    <p class="sr" id="dev-live" aria-live="polite"></p>
+    <div class="duo">
+      <div class="rig" id="rig" role="tabpanel" aria-labelledby="dev-macbook">
+        <div class="rig-screen">
+          <div class="mac" id="mac">
+            <div class="lid">
       <div class="stage" id="stage">
         <p class="sr">Interactive illustration of the Unibrow notch on a MacBook. Requests from Claude Code appear one after another and play on their own; every button works, and the eyebrow in the menu bar opens the app’s menu. Behind the notch are three terminal windows, one per project, where Claude Code works; the arrow on a card brings that session’s window to the front. Hover or focus the notch to pause, or use the Pause button below.</p>
         <svg class="wall" viewBox="0 0 1600 940" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -205,168 +205,104 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
         </button>
       </div>
 
-          </div>
-          <div class="base" aria-hidden="true">
-            <div class="b-macbook"><div class="hinge"></div>        <svg class="deck" viewBox="0 0 1000 150" aria-hidden="true"><defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57555a"/><stop offset=".07" stop-color="#353438"/><stop offset=".5" stop-color="#262527"/><stop offset="1" stop-color="#1d1d20"/></linearGradient><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f89a22" stop-opacity=".2"/><stop offset=".45" stop-color="#e8801a" stop-opacity=".07"/><stop offset="1" stop-color="#e8801a" stop-opacity="0"/></linearGradient><linearGradient id="de" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#ffe9cf" stop-opacity=".55"/><stop offset=".5" stop-color="#fff3e2" stop-opacity=".8"/><stop offset=".88" stop-color="#ffe9cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#dk)" d="M34 0L966 0L1000 150L0 150Z"/><path fill="#08080a" d="M116.7 19L883.3 19L907.5 150L92.5 150Z"/><path fill="#1a1a1d" d="M121.7 22.5L190 22.5L187.9 36.5L119.2 36.5ZM195.7 22.5L241.2 22.5L239.5 36.5L193.6 36.5ZM246.9 22.5L292.4 22.5L291 36.5L245.2 36.5ZM298.1 22.5L343.6 22.5L342.5 36.5L296.7 36.5ZM349.2 22.5L394.8 22.5L394.1 36.5L348.2 36.5ZM400.4 22.5L446 22.5L445.6 36.5L399.8 36.5ZM451.6 22.5L497.2 22.5L497.2 36.5L451.3 36.5ZM502.8 22.5L548.4 22.5L548.7 36.5L502.8 36.5ZM554 22.5L599.6 22.5L600.2 36.5L554.4 36.5ZM605.2 22.5L650.8 22.5L651.8 36.5L605.9 36.5ZM656.4 22.5L701.9 22.5L703.3 36.5L657.5 36.5ZM707.6 22.5L753.1 22.5L754.8 36.5L709 36.5ZM758.8 22.5L804.3 22.5L806.4 36.5L760.5 36.5ZM810 22.5L878.3 22.5L880.8 36.5L812.1 36.5ZM118.4 40.5L165.6 40.5L162 63L114.3 63ZM171.3 40.5L218.5 40.5L215.5 63L167.8 63ZM224.2 40.5L271.4 40.5L269 63L221.3 63ZM277.1 40.5L324.3 40.5L322.4 63L274.7 63ZM330 40.5L377.2 40.5L375.9 63L328.2 63ZM382.9 40.5L430.1 40.5L429.3 63L381.6 63ZM435.8 40.5L483 40.5L482.8 63L435.1 63ZM488.7 40.5L535.9 40.5L536.3 63L488.6 63ZM541.6 40.5L588.8 40.5L589.7 63L542 63ZM594.5 40.5L641.7 40.5L643.2 63L595.5 63ZM647.4 40.5L694.6 40.5L696.7 63L649 63ZM700.3 40.5L747.5 40.5L750.1 63L702.4 63ZM753.2 40.5L800.4 40.5L803.6 63L755.9 63ZM806.1 40.5L881.6 40.5L885.7 63L809.3 63ZM113.6 67L190.1 67L186.6 90.5L109.3 90.5ZM195.8 67L243.6 67L240.8 90.5L192.5 90.5ZM249.4 67L297.2 67L295 90.5L246.6 90.5ZM303 67L350.8 67L349.1 90.5L300.8 90.5ZM356.5 67L404.3 67L403.3 90.5L354.9 90.5ZM410.1 67L457.9 67L457.4 90.5L409.1 90.5ZM463.7 67L511.4 67L511.6 90.5L463.3 90.5ZM517.2 67L565 67L565.7 90.5L517.4 90.5ZM570.8 67L618.6 67L619.9 90.5L571.6 90.5ZM624.4 67L672.1 67L674 90.5L625.7 90.5ZM677.9 67L725.7 67L728.2 90.5L679.9 90.5ZM731.5 67L779.3 67L782.4 90.5L734 90.5ZM785 67L832.8 67L836.5 90.5L788.2 90.5ZM838.6 67L886.4 67L890.7 90.5L842.4 90.5ZM108.6 94.5L200.1 94.5L196.7 119L104.1 119ZM205.9 94.5L254.1 94.5L251.3 119L202.6 119ZM259.9 94.5L308.1 94.5L305.9 119L257.2 119ZM313.9 94.5L362.1 94.5L360.5 119L311.8 119ZM367.9 94.5L416.1 94.5L415.1 119L366.4 119ZM421.9 94.5L470.1 94.5L469.7 119L421 119ZM475.9 94.5L524.1 94.5L524.3 119L475.7 119ZM529.9 94.5L578.1 94.5L579 119L530.3 119ZM583.9 94.5L632.1 94.5L633.6 119L584.9 119ZM637.9 94.5L686.1 94.5L688.2 119L639.5 119ZM691.9 94.5L740.1 94.5L742.8 119L694.1 119ZM745.9 94.5L794.1 94.5L797.4 119L748.7 119ZM799.9 94.5L891.4 94.5L895.9 119L803.3 119ZM103.4 123L223.1 123L219.7 150L98.5 150ZM229 123L277.9 123L275.1 150L225.7 150ZM283.8 123L332.7 123L330.6 150L281.1 150ZM338.6 123L387.5 123L386.1 150L336.6 150ZM393.4 123L442.3 123L441.5 150L392.1 150ZM448.2 123L497 123L497 150L447.5 150ZM503 123L551.8 123L552.5 150L503 150ZM557.7 123L606.6 123L607.9 150L558.5 150ZM612.5 123L661.4 123L663.4 150L613.9 150ZM667.3 123L716.2 123L718.9 150L669.4 150ZM722.1 123L771 123L774.3 150L724.9 150ZM776.9 123L896.6 123L901.5 150L780.3 150Z"/><path fill="none" stroke="#5a4a3c" stroke-width="1" stroke-opacity=".8" d="M123 23.1H188.5M197 23.1H239.7M248.2 23.1H290.9M299.4 23.1H342.1M350.6 23.1H393.3M401.8 23.1H444.6M453 23.1H495.8M504.2 23.1H547M555.4 23.1H598.2M606.7 23.1H649.4M657.9 23.1H700.6M709.1 23.1H751.8M760.3 23.1H803M811.5 23.1H877M119.7 41.1H164.1M172.7 41.1H217M225.6 41.1H269.9M278.5 41.1H322.8M331.4 41.1H375.7M384.3 41.1H428.7M437.2 41.1H481.6M490.1 41.1H534.5M543 41.1H587.4M595.9 41.1H640.3M648.8 41.1H693.2M701.8 41.1H746.1M754.7 41.1H799M807.6 41.1H880.3M114.9 67.6H188.5M197.2 67.6H242.1M250.8 67.6H295.7M304.4 67.6H349.3M357.9 67.6H402.9M411.5 67.6H456.4M465.1 67.6H510M518.7 67.6H563.6M572.3 67.6H617.2M625.8 67.6H670.7M679.4 67.6H724.3M733 67.6H777.9M786.6 67.6H831.5M840.1 67.6H885.1M110 95.1H198.5M207.3 95.1H252.6M261.3 95.1H306.6M315.3 95.1H360.6M369.4 95.1H414.6M423.4 95.1H468.6M477.4 95.1H522.6M531.4 95.1H576.6M585.4 95.1H630.6M639.4 95.1H684.7M693.4 95.1H738.7M747.4 95.1H792.7M801.5 95.1H890M104.8 123.6H221.6M230.4 123.6H276.4M285.2 123.6H331.2M340 123.6H386M394.8 123.6H440.8M449.6 123.6H495.6M504.4 123.6H550.4M559.2 123.6H605.2M614 123.6H660M668.8 123.6H714.8M723.6 123.6H769.6M778.4 123.6H895.2"/><path fill="none" stroke="#0a0a0b" stroke-width="2" stroke-linecap="round" d="M93.6 24h0M88.4 24h0M83.1 24h0M77.9 24h0M72.7 24h0M67.4 24h0M62.2 24h0M57 24h0M51.7 24h0M90.3 27.4h0M85.1 27.4h0M79.8 27.4h0M74.6 27.4h0M69.3 27.4h0M64.1 27.4h0M58.9 27.4h0M53.6 27.4h0M48.4 27.4h0M92.3 30.8h0M87 30.8h0M81.8 30.8h0M76.5 30.8h0M71.3 30.8h0M66 30.8h0M60.8 30.8h0M55.5 30.8h0M50.2 30.8h0M89 34.3h0M83.7 34.3h0M78.4 34.3h0M73.2 34.3h0M67.9 34.3h0M62.7 34.3h0M57.4 34.3h0M52.1 34.3h0M46.9 34.3h0M90.9 37.8h0M85.6 37.8h0M80.4 37.8h0M75.1 37.8h0M69.8 37.8h0M64.6 37.8h0M59.3 37.8h0M54 37.8h0M48.7 37.8h0M87.6 41.4h0M82.3 41.4h0M77 41.4h0M71.7 41.4h0M66.5 41.4h0M61.2 41.4h0M55.9 41.4h0M50.6 41.4h0M45.3 41.4h0M89.5 44.9h0M84.2 44.9h0M78.9 44.9h0M73.7 44.9h0M68.4 44.9h0M63.1 44.9h0M57.8 44.9h0M52.5 44.9h0M47.2 44.9h0M86.2 48.6h0M80.9 48.6h0M75.6 48.6h0M70.3 48.6h0M65 48.6h0M59.7 48.6h0M54.4 48.6h0M49.1 48.6h0M43.8 48.6h0M88.1 52.3h0M82.8 52.3h0M77.5 52.3h0M72.2 52.3h0M66.9 52.3h0M61.5 52.3h0M56.2 52.3h0M50.9 52.3h0M45.6 52.3h0M84.7 56h0M79.4 56h0M74.1 56h0M68.8 56h0M63.4 56h0M58.1 56h0M52.8 56h0M47.5 56h0M42.2 56h0M86.6 59.8h0M81.3 59.8h0M76 59.8h0M70.6 59.8h0M65.3 59.8h0M60 59.8h0M54.7 59.8h0M49.3 59.8h0M44 59.8h0M83.2 63.6h0M77.9 63.6h0M72.5 63.6h0M67.2 63.6h0M61.9 63.6h0M56.5 63.6h0M51.2 63.6h0M45.8 63.6h0M40.5 63.6h0M85.1 67.4h0M79.8 67.4h0M74.4 67.4h0M69.1 67.4h0M63.7 67.4h0M58.4 67.4h0M53 67.4h0M47.7 67.4h0M42.3 67.4h0M81.7 71.4h0M76.3 71.4h0M71 71.4h0M65.6 71.4h0M60.3 71.4h0M54.9 71.4h0M49.5 71.4h0M44.2 71.4h0M38.8 71.4h0M83.6 75.3h0M78.2 75.3h0M72.9 75.3h0M67.5 75.3h0M62.1 75.3h0M56.8 75.3h0M51.4 75.3h0M46 75.3h0M40.7 75.3h0M80.1 79.3h0M74.7 79.3h0M69.4 79.3h0M64 79.3h0M58.6 79.3h0M53.2 79.3h0M47.9 79.3h0M42.5 79.3h0M37.1 79.3h0M82 83.4h0M76.6 83.4h0M71.2 83.4h0M65.9 83.4h0M60.5 83.4h0M55.1 83.4h0M49.7 83.4h0M44.3 83.4h0M38.9 83.4h0M78.5 87.5h0M73.1 87.5h0M67.7 87.5h0M62.3 87.5h0M56.9 87.5h0M51.5 87.5h0M46.1 87.5h0M40.7 87.5h0M35.3 87.5h0M80.4 91.6h0M75 91.6h0M69.6 91.6h0M64.2 91.6h0M58.8 91.6h0M53.4 91.6h0M48 91.6h0M42.5 91.6h0M37.1 91.6h0M76.9 95.8h0M71.5 95.8h0M66 95.8h0M60.6 95.8h0M55.2 95.8h0M49.8 95.8h0M44.4 95.8h0M38.9 95.8h0M33.5 95.8h0M78.8 100.1h0M73.3 100.1h0M67.9 100.1h0M62.5 100.1h0M57 100.1h0M51.6 100.1h0M46.2 100.1h0M40.7 100.1h0M35.3 100.1h0M75.2 104.4h0M69.8 104.4h0M64.3 104.4h0M58.9 104.4h0M53.4 104.4h0M48 104.4h0M42.6 104.4h0M37.1 104.4h0M31.7 104.4h0M77.1 108.7h0M71.6 108.7h0M66.2 108.7h0M60.7 108.7h0M55.3 108.7h0M49.8 108.7h0M44.4 108.7h0M38.9 108.7h0M33.5 108.7h0M73.5 113.1h0M68 113.1h0M62.5 113.1h0M57.1 113.1h0M51.6 113.1h0M46.2 113.1h0M40.7 113.1h0M35.2 113.1h0M29.8 113.1h0M75.3 117.6h0M69.9 117.6h0M64.4 117.6h0M58.9 117.6h0M53.4 117.6h0M48 117.6h0M42.5 117.6h0M37 117.6h0M31.5 117.6h0M71.7 122.1h0M66.2 122.1h0M60.7 122.1h0M55.3 122.1h0M49.8 122.1h0M44.3 122.1h0M38.8 122.1h0M33.3 122.1h0M27.8 122.1h0M73.6 126.7h0M68.1 126.7h0M62.6 126.7h0M57.1 126.7h0M51.6 126.7h0M46.1 126.7h0M40.6 126.7h0M35.1 126.7h0M29.6 126.7h0M69.9 131.3h0M64.4 131.3h0M58.9 131.3h0M53.4 131.3h0M47.9 131.3h0M42.4 131.3h0M36.9 131.3h0M31.3 131.3h0M25.8 131.3h0M71.7 136h0M66.2 136h0M60.7 136h0M55.2 136h0M49.7 136h0M44.1 136h0M38.6 136h0M33.1 136h0M27.6 136h0M68.1 140.7h0M62.5 140.7h0M57 140.7h0M51.5 140.7h0M45.9 140.7h0M40.4 140.7h0M34.9 140.7h0M29.3 140.7h0M23.8 140.7h0M69.9 145.5h0M64.3 145.5h0M58.8 145.5h0M53.3 145.5h0M47.7 145.5h0M42.2 145.5h0M36.6 145.5h0M31.1 145.5h0M25.5 145.5h0M906.4 24h0M911.6 24h0M916.9 24h0M922.1 24h0M927.3 24h0M932.6 24h0M937.8 24h0M943 24h0M948.3 24h0M909.7 27.4h0M914.9 27.4h0M920.2 27.4h0M925.4 27.4h0M930.7 27.4h0M935.9 27.4h0M941.1 27.4h0M946.4 27.4h0M951.6 27.4h0M907.7 30.8h0M913 30.8h0M918.2 30.8h0M923.5 30.8h0M928.7 30.8h0M934 30.8h0M939.2 30.8h0M944.5 30.8h0M949.8 30.8h0M911 34.3h0M916.3 34.3h0M921.6 34.3h0M926.8 34.3h0M932.1 34.3h0M937.3 34.3h0M942.6 34.3h0M947.9 34.3h0M953.1 34.3h0M909.1 37.8h0M914.4 37.8h0M919.6 37.8h0M924.9 37.8h0M930.2 37.8h0M935.4 37.8h0M940.7 37.8h0M946 37.8h0M951.3 37.8h0M912.4 41.4h0M917.7 41.4h0M923 41.4h0M928.3 41.4h0M933.5 41.4h0M938.8 41.4h0M944.1 41.4h0M949.4 41.4h0M954.7 41.4h0M910.5 44.9h0M915.8 44.9h0M921.1 44.9h0M926.3 44.9h0M931.6 44.9h0M936.9 44.9h0M942.2 44.9h0M947.5 44.9h0M952.8 44.9h0M913.8 48.6h0M919.1 48.6h0M924.4 48.6h0M929.7 48.6h0M935 48.6h0M940.3 48.6h0M945.6 48.6h0M950.9 48.6h0M956.2 48.6h0M911.9 52.3h0M917.2 52.3h0M922.5 52.3h0M927.8 52.3h0M933.1 52.3h0M938.5 52.3h0M943.8 52.3h0M949.1 52.3h0M954.4 52.3h0M915.3 56h0M920.6 56h0M925.9 56h0M931.2 56h0M936.6 56h0M941.9 56h0M947.2 56h0M952.5 56h0M957.8 56h0M913.4 59.8h0M918.7 59.8h0M924 59.8h0M929.4 59.8h0M934.7 59.8h0M940 59.8h0M945.3 59.8h0M950.7 59.8h0M956 59.8h0M916.8 63.6h0M922.1 63.6h0M927.5 63.6h0M932.8 63.6h0M938.1 63.6h0M943.5 63.6h0M948.8 63.6h0M954.2 63.6h0M959.5 63.6h0M914.9 67.4h0M920.2 67.4h0M925.6 67.4h0M930.9 67.4h0M936.3 67.4h0M941.6 67.4h0M947 67.4h0M952.3 67.4h0M957.7 67.4h0M918.3 71.4h0M923.7 71.4h0M929 71.4h0M934.4 71.4h0M939.7 71.4h0M945.1 71.4h0M950.5 71.4h0M955.8 71.4h0M961.2 71.4h0M916.4 75.3h0M921.8 75.3h0M927.1 75.3h0M932.5 75.3h0M937.9 75.3h0M943.2 75.3h0M948.6 75.3h0M954 75.3h0M959.3 75.3h0M919.9 79.3h0M925.3 79.3h0M930.6 79.3h0M936 79.3h0M941.4 79.3h0M946.8 79.3h0M952.1 79.3h0M957.5 79.3h0M962.9 79.3h0M918 83.4h0M923.4 83.4h0M928.8 83.4h0M934.1 83.4h0M939.5 83.4h0M944.9 83.4h0M950.3 83.4h0M955.7 83.4h0M961.1 83.4h0M921.5 87.5h0M926.9 87.5h0M932.3 87.5h0M937.7 87.5h0M943.1 87.5h0M948.5 87.5h0M953.9 87.5h0M959.3 87.5h0M964.7 87.5h0M919.6 91.6h0M925 91.6h0M930.4 91.6h0M935.8 91.6h0M941.2 91.6h0M946.6 91.6h0M952 91.6h0M957.5 91.6h0M962.9 91.6h0M923.1 95.8h0M928.5 95.8h0M934 95.8h0M939.4 95.8h0M944.8 95.8h0M950.2 95.8h0M955.6 95.8h0M961.1 95.8h0M966.5 95.8h0M921.2 100.1h0M926.7 100.1h0M932.1 100.1h0M937.5 100.1h0M943 100.1h0M948.4 100.1h0M953.8 100.1h0M959.3 100.1h0M964.7 100.1h0M924.8 104.4h0M930.2 104.4h0M935.7 104.4h0M941.1 104.4h0M946.6 104.4h0M952 104.4h0M957.4 104.4h0M962.9 104.4h0M968.3 104.4h0M922.9 108.7h0M928.4 108.7h0M933.8 108.7h0M939.3 108.7h0M944.7 108.7h0M950.2 108.7h0M955.6 108.7h0M961.1 108.7h0M966.5 108.7h0M926.5 113.1h0M932 113.1h0M937.5 113.1h0M942.9 113.1h0M948.4 113.1h0M953.8 113.1h0M959.3 113.1h0M964.8 113.1h0M970.2 113.1h0M924.7 117.6h0M930.1 117.6h0M935.6 117.6h0M941.1 117.6h0M946.6 117.6h0M952 117.6h0M957.5 117.6h0M963 117.6h0M968.5 117.6h0M928.3 122.1h0M933.8 122.1h0M939.3 122.1h0M944.7 122.1h0M950.2 122.1h0M955.7 122.1h0M961.2 122.1h0M966.7 122.1h0M972.2 122.1h0M926.4 126.7h0M931.9 126.7h0M937.4 126.7h0M942.9 126.7h0M948.4 126.7h0M953.9 126.7h0M959.4 126.7h0M964.9 126.7h0M970.4 126.7h0M930.1 131.3h0M935.6 131.3h0M941.1 131.3h0M946.6 131.3h0M952.1 131.3h0M957.6 131.3h0M963.1 131.3h0M968.7 131.3h0M974.2 131.3h0M928.3 136h0M933.8 136h0M939.3 136h0M944.8 136h0M950.3 136h0M955.9 136h0M961.4 136h0M966.9 136h0M972.4 136h0M931.9 140.7h0M937.5 140.7h0M943 140.7h0M948.5 140.7h0M954.1 140.7h0M959.6 140.7h0M965.1 140.7h0M970.7 140.7h0M976.2 140.7h0M930.1 145.5h0M935.7 145.5h0M941.2 145.5h0M946.7 145.5h0M952.3 145.5h0M957.8 145.5h0M963.4 145.5h0M968.9 145.5h0M974.5 145.5h0"/><path fill="url(#dg)" d="M34 0L966 0L983.7 78L16.3 78Z"/><path fill="url(#de)" d="M34 0H966V1.3H34Z"/></svg>
+            </div>
+            <div class="base" aria-hidden="true">
+              <div class="b-macbook"><div class="hinge"></div>        <svg class="deck" viewBox="0 0 1000 150" aria-hidden="true"><defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57555a"/><stop offset=".07" stop-color="#353438"/><stop offset=".5" stop-color="#262527"/><stop offset="1" stop-color="#1d1d20"/></linearGradient><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f89a22" stop-opacity=".2"/><stop offset=".45" stop-color="#e8801a" stop-opacity=".07"/><stop offset="1" stop-color="#e8801a" stop-opacity="0"/></linearGradient><linearGradient id="de" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#ffe9cf" stop-opacity=".55"/><stop offset=".5" stop-color="#fff3e2" stop-opacity=".8"/><stop offset=".88" stop-color="#ffe9cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#dk)" d="M34 0L966 0L1000 150L0 150Z"/><path fill="#08080a" d="M116.7 19L883.3 19L907.5 150L92.5 150Z"/><path fill="#1a1a1d" d="M121.7 22.5L190 22.5L187.9 36.5L119.2 36.5ZM195.7 22.5L241.2 22.5L239.5 36.5L193.6 36.5ZM246.9 22.5L292.4 22.5L291 36.5L245.2 36.5ZM298.1 22.5L343.6 22.5L342.5 36.5L296.7 36.5ZM349.2 22.5L394.8 22.5L394.1 36.5L348.2 36.5ZM400.4 22.5L446 22.5L445.6 36.5L399.8 36.5ZM451.6 22.5L497.2 22.5L497.2 36.5L451.3 36.5ZM502.8 22.5L548.4 22.5L548.7 36.5L502.8 36.5ZM554 22.5L599.6 22.5L600.2 36.5L554.4 36.5ZM605.2 22.5L650.8 22.5L651.8 36.5L605.9 36.5ZM656.4 22.5L701.9 22.5L703.3 36.5L657.5 36.5ZM707.6 22.5L753.1 22.5L754.8 36.5L709 36.5ZM758.8 22.5L804.3 22.5L806.4 36.5L760.5 36.5ZM810 22.5L878.3 22.5L880.8 36.5L812.1 36.5ZM118.4 40.5L165.6 40.5L162 63L114.3 63ZM171.3 40.5L218.5 40.5L215.5 63L167.8 63ZM224.2 40.5L271.4 40.5L269 63L221.3 63ZM277.1 40.5L324.3 40.5L322.4 63L274.7 63ZM330 40.5L377.2 40.5L375.9 63L328.2 63ZM382.9 40.5L430.1 40.5L429.3 63L381.6 63ZM435.8 40.5L483 40.5L482.8 63L435.1 63ZM488.7 40.5L535.9 40.5L536.3 63L488.6 63ZM541.6 40.5L588.8 40.5L589.7 63L542 63ZM594.5 40.5L641.7 40.5L643.2 63L595.5 63ZM647.4 40.5L694.6 40.5L696.7 63L649 63ZM700.3 40.5L747.5 40.5L750.1 63L702.4 63ZM753.2 40.5L800.4 40.5L803.6 63L755.9 63ZM806.1 40.5L881.6 40.5L885.7 63L809.3 63ZM113.6 67L190.1 67L186.6 90.5L109.3 90.5ZM195.8 67L243.6 67L240.8 90.5L192.5 90.5ZM249.4 67L297.2 67L295 90.5L246.6 90.5ZM303 67L350.8 67L349.1 90.5L300.8 90.5ZM356.5 67L404.3 67L403.3 90.5L354.9 90.5ZM410.1 67L457.9 67L457.4 90.5L409.1 90.5ZM463.7 67L511.4 67L511.6 90.5L463.3 90.5ZM517.2 67L565 67L565.7 90.5L517.4 90.5ZM570.8 67L618.6 67L619.9 90.5L571.6 90.5ZM624.4 67L672.1 67L674 90.5L625.7 90.5ZM677.9 67L725.7 67L728.2 90.5L679.9 90.5ZM731.5 67L779.3 67L782.4 90.5L734 90.5ZM785 67L832.8 67L836.5 90.5L788.2 90.5ZM838.6 67L886.4 67L890.7 90.5L842.4 90.5ZM108.6 94.5L200.1 94.5L196.7 119L104.1 119ZM205.9 94.5L254.1 94.5L251.3 119L202.6 119ZM259.9 94.5L308.1 94.5L305.9 119L257.2 119ZM313.9 94.5L362.1 94.5L360.5 119L311.8 119ZM367.9 94.5L416.1 94.5L415.1 119L366.4 119ZM421.9 94.5L470.1 94.5L469.7 119L421 119ZM475.9 94.5L524.1 94.5L524.3 119L475.7 119ZM529.9 94.5L578.1 94.5L579 119L530.3 119ZM583.9 94.5L632.1 94.5L633.6 119L584.9 119ZM637.9 94.5L686.1 94.5L688.2 119L639.5 119ZM691.9 94.5L740.1 94.5L742.8 119L694.1 119ZM745.9 94.5L794.1 94.5L797.4 119L748.7 119ZM799.9 94.5L891.4 94.5L895.9 119L803.3 119ZM103.4 123L223.1 123L219.7 150L98.5 150ZM229 123L277.9 123L275.1 150L225.7 150ZM283.8 123L332.7 123L330.6 150L281.1 150ZM338.6 123L387.5 123L386.1 150L336.6 150ZM393.4 123L442.3 123L441.5 150L392.1 150ZM448.2 123L497 123L497 150L447.5 150ZM503 123L551.8 123L552.5 150L503 150ZM557.7 123L606.6 123L607.9 150L558.5 150ZM612.5 123L661.4 123L663.4 150L613.9 150ZM667.3 123L716.2 123L718.9 150L669.4 150ZM722.1 123L771 123L774.3 150L724.9 150ZM776.9 123L896.6 123L901.5 150L780.3 150Z"/><path fill="none" stroke="#5a4a3c" stroke-width="1" stroke-opacity=".8" d="M123 23.1H188.5M197 23.1H239.7M248.2 23.1H290.9M299.4 23.1H342.1M350.6 23.1H393.3M401.8 23.1H444.6M453 23.1H495.8M504.2 23.1H547M555.4 23.1H598.2M606.7 23.1H649.4M657.9 23.1H700.6M709.1 23.1H751.8M760.3 23.1H803M811.5 23.1H877M119.7 41.1H164.1M172.7 41.1H217M225.6 41.1H269.9M278.5 41.1H322.8M331.4 41.1H375.7M384.3 41.1H428.7M437.2 41.1H481.6M490.1 41.1H534.5M543 41.1H587.4M595.9 41.1H640.3M648.8 41.1H693.2M701.8 41.1H746.1M754.7 41.1H799M807.6 41.1H880.3M114.9 67.6H188.5M197.2 67.6H242.1M250.8 67.6H295.7M304.4 67.6H349.3M357.9 67.6H402.9M411.5 67.6H456.4M465.1 67.6H510M518.7 67.6H563.6M572.3 67.6H617.2M625.8 67.6H670.7M679.4 67.6H724.3M733 67.6H777.9M786.6 67.6H831.5M840.1 67.6H885.1M110 95.1H198.5M207.3 95.1H252.6M261.3 95.1H306.6M315.3 95.1H360.6M369.4 95.1H414.6M423.4 95.1H468.6M477.4 95.1H522.6M531.4 95.1H576.6M585.4 95.1H630.6M639.4 95.1H684.7M693.4 95.1H738.7M747.4 95.1H792.7M801.5 95.1H890M104.8 123.6H221.6M230.4 123.6H276.4M285.2 123.6H331.2M340 123.6H386M394.8 123.6H440.8M449.6 123.6H495.6M504.4 123.6H550.4M559.2 123.6H605.2M614 123.6H660M668.8 123.6H714.8M723.6 123.6H769.6M778.4 123.6H895.2"/><path fill="none" stroke="#0a0a0b" stroke-width="2" stroke-linecap="round" d="M93.6 24h0M88.4 24h0M83.1 24h0M77.9 24h0M72.7 24h0M67.4 24h0M62.2 24h0M57 24h0M51.7 24h0M90.3 27.4h0M85.1 27.4h0M79.8 27.4h0M74.6 27.4h0M69.3 27.4h0M64.1 27.4h0M58.9 27.4h0M53.6 27.4h0M48.4 27.4h0M92.3 30.8h0M87 30.8h0M81.8 30.8h0M76.5 30.8h0M71.3 30.8h0M66 30.8h0M60.8 30.8h0M55.5 30.8h0M50.2 30.8h0M89 34.3h0M83.7 34.3h0M78.4 34.3h0M73.2 34.3h0M67.9 34.3h0M62.7 34.3h0M57.4 34.3h0M52.1 34.3h0M46.9 34.3h0M90.9 37.8h0M85.6 37.8h0M80.4 37.8h0M75.1 37.8h0M69.8 37.8h0M64.6 37.8h0M59.3 37.8h0M54 37.8h0M48.7 37.8h0M87.6 41.4h0M82.3 41.4h0M77 41.4h0M71.7 41.4h0M66.5 41.4h0M61.2 41.4h0M55.9 41.4h0M50.6 41.4h0M45.3 41.4h0M89.5 44.9h0M84.2 44.9h0M78.9 44.9h0M73.7 44.9h0M68.4 44.9h0M63.1 44.9h0M57.8 44.9h0M52.5 44.9h0M47.2 44.9h0M86.2 48.6h0M80.9 48.6h0M75.6 48.6h0M70.3 48.6h0M65 48.6h0M59.7 48.6h0M54.4 48.6h0M49.1 48.6h0M43.8 48.6h0M88.1 52.3h0M82.8 52.3h0M77.5 52.3h0M72.2 52.3h0M66.9 52.3h0M61.5 52.3h0M56.2 52.3h0M50.9 52.3h0M45.6 52.3h0M84.7 56h0M79.4 56h0M74.1 56h0M68.8 56h0M63.4 56h0M58.1 56h0M52.8 56h0M47.5 56h0M42.2 56h0M86.6 59.8h0M81.3 59.8h0M76 59.8h0M70.6 59.8h0M65.3 59.8h0M60 59.8h0M54.7 59.8h0M49.3 59.8h0M44 59.8h0M83.2 63.6h0M77.9 63.6h0M72.5 63.6h0M67.2 63.6h0M61.9 63.6h0M56.5 63.6h0M51.2 63.6h0M45.8 63.6h0M40.5 63.6h0M85.1 67.4h0M79.8 67.4h0M74.4 67.4h0M69.1 67.4h0M63.7 67.4h0M58.4 67.4h0M53 67.4h0M47.7 67.4h0M42.3 67.4h0M81.7 71.4h0M76.3 71.4h0M71 71.4h0M65.6 71.4h0M60.3 71.4h0M54.9 71.4h0M49.5 71.4h0M44.2 71.4h0M38.8 71.4h0M83.6 75.3h0M78.2 75.3h0M72.9 75.3h0M67.5 75.3h0M62.1 75.3h0M56.8 75.3h0M51.4 75.3h0M46 75.3h0M40.7 75.3h0M80.1 79.3h0M74.7 79.3h0M69.4 79.3h0M64 79.3h0M58.6 79.3h0M53.2 79.3h0M47.9 79.3h0M42.5 79.3h0M37.1 79.3h0M82 83.4h0M76.6 83.4h0M71.2 83.4h0M65.9 83.4h0M60.5 83.4h0M55.1 83.4h0M49.7 83.4h0M44.3 83.4h0M38.9 83.4h0M78.5 87.5h0M73.1 87.5h0M67.7 87.5h0M62.3 87.5h0M56.9 87.5h0M51.5 87.5h0M46.1 87.5h0M40.7 87.5h0M35.3 87.5h0M80.4 91.6h0M75 91.6h0M69.6 91.6h0M64.2 91.6h0M58.8 91.6h0M53.4 91.6h0M48 91.6h0M42.5 91.6h0M37.1 91.6h0M76.9 95.8h0M71.5 95.8h0M66 95.8h0M60.6 95.8h0M55.2 95.8h0M49.8 95.8h0M44.4 95.8h0M38.9 95.8h0M33.5 95.8h0M78.8 100.1h0M73.3 100.1h0M67.9 100.1h0M62.5 100.1h0M57 100.1h0M51.6 100.1h0M46.2 100.1h0M40.7 100.1h0M35.3 100.1h0M75.2 104.4h0M69.8 104.4h0M64.3 104.4h0M58.9 104.4h0M53.4 104.4h0M48 104.4h0M42.6 104.4h0M37.1 104.4h0M31.7 104.4h0M77.1 108.7h0M71.6 108.7h0M66.2 108.7h0M60.7 108.7h0M55.3 108.7h0M49.8 108.7h0M44.4 108.7h0M38.9 108.7h0M33.5 108.7h0M73.5 113.1h0M68 113.1h0M62.5 113.1h0M57.1 113.1h0M51.6 113.1h0M46.2 113.1h0M40.7 113.1h0M35.2 113.1h0M29.8 113.1h0M75.3 117.6h0M69.9 117.6h0M64.4 117.6h0M58.9 117.6h0M53.4 117.6h0M48 117.6h0M42.5 117.6h0M37 117.6h0M31.5 117.6h0M71.7 122.1h0M66.2 122.1h0M60.7 122.1h0M55.3 122.1h0M49.8 122.1h0M44.3 122.1h0M38.8 122.1h0M33.3 122.1h0M27.8 122.1h0M73.6 126.7h0M68.1 126.7h0M62.6 126.7h0M57.1 126.7h0M51.6 126.7h0M46.1 126.7h0M40.6 126.7h0M35.1 126.7h0M29.6 126.7h0M69.9 131.3h0M64.4 131.3h0M58.9 131.3h0M53.4 131.3h0M47.9 131.3h0M42.4 131.3h0M36.9 131.3h0M31.3 131.3h0M25.8 131.3h0M71.7 136h0M66.2 136h0M60.7 136h0M55.2 136h0M49.7 136h0M44.1 136h0M38.6 136h0M33.1 136h0M27.6 136h0M68.1 140.7h0M62.5 140.7h0M57 140.7h0M51.5 140.7h0M45.9 140.7h0M40.4 140.7h0M34.9 140.7h0M29.3 140.7h0M23.8 140.7h0M69.9 145.5h0M64.3 145.5h0M58.8 145.5h0M53.3 145.5h0M47.7 145.5h0M42.2 145.5h0M36.6 145.5h0M31.1 145.5h0M25.5 145.5h0M906.4 24h0M911.6 24h0M916.9 24h0M922.1 24h0M927.3 24h0M932.6 24h0M937.8 24h0M943 24h0M948.3 24h0M909.7 27.4h0M914.9 27.4h0M920.2 27.4h0M925.4 27.4h0M930.7 27.4h0M935.9 27.4h0M941.1 27.4h0M946.4 27.4h0M951.6 27.4h0M907.7 30.8h0M913 30.8h0M918.2 30.8h0M923.5 30.8h0M928.7 30.8h0M934 30.8h0M939.2 30.8h0M944.5 30.8h0M949.8 30.8h0M911 34.3h0M916.3 34.3h0M921.6 34.3h0M926.8 34.3h0M932.1 34.3h0M937.3 34.3h0M942.6 34.3h0M947.9 34.3h0M953.1 34.3h0M909.1 37.8h0M914.4 37.8h0M919.6 37.8h0M924.9 37.8h0M930.2 37.8h0M935.4 37.8h0M940.7 37.8h0M946 37.8h0M951.3 37.8h0M912.4 41.4h0M917.7 41.4h0M923 41.4h0M928.3 41.4h0M933.5 41.4h0M938.8 41.4h0M944.1 41.4h0M949.4 41.4h0M954.7 41.4h0M910.5 44.9h0M915.8 44.9h0M921.1 44.9h0M926.3 44.9h0M931.6 44.9h0M936.9 44.9h0M942.2 44.9h0M947.5 44.9h0M952.8 44.9h0M913.8 48.6h0M919.1 48.6h0M924.4 48.6h0M929.7 48.6h0M935 48.6h0M940.3 48.6h0M945.6 48.6h0M950.9 48.6h0M956.2 48.6h0M911.9 52.3h0M917.2 52.3h0M922.5 52.3h0M927.8 52.3h0M933.1 52.3h0M938.5 52.3h0M943.8 52.3h0M949.1 52.3h0M954.4 52.3h0M915.3 56h0M920.6 56h0M925.9 56h0M931.2 56h0M936.6 56h0M941.9 56h0M947.2 56h0M952.5 56h0M957.8 56h0M913.4 59.8h0M918.7 59.8h0M924 59.8h0M929.4 59.8h0M934.7 59.8h0M940 59.8h0M945.3 59.8h0M950.7 59.8h0M956 59.8h0M916.8 63.6h0M922.1 63.6h0M927.5 63.6h0M932.8 63.6h0M938.1 63.6h0M943.5 63.6h0M948.8 63.6h0M954.2 63.6h0M959.5 63.6h0M914.9 67.4h0M920.2 67.4h0M925.6 67.4h0M930.9 67.4h0M936.3 67.4h0M941.6 67.4h0M947 67.4h0M952.3 67.4h0M957.7 67.4h0M918.3 71.4h0M923.7 71.4h0M929 71.4h0M934.4 71.4h0M939.7 71.4h0M945.1 71.4h0M950.5 71.4h0M955.8 71.4h0M961.2 71.4h0M916.4 75.3h0M921.8 75.3h0M927.1 75.3h0M932.5 75.3h0M937.9 75.3h0M943.2 75.3h0M948.6 75.3h0M954 75.3h0M959.3 75.3h0M919.9 79.3h0M925.3 79.3h0M930.6 79.3h0M936 79.3h0M941.4 79.3h0M946.8 79.3h0M952.1 79.3h0M957.5 79.3h0M962.9 79.3h0M918 83.4h0M923.4 83.4h0M928.8 83.4h0M934.1 83.4h0M939.5 83.4h0M944.9 83.4h0M950.3 83.4h0M955.7 83.4h0M961.1 83.4h0M921.5 87.5h0M926.9 87.5h0M932.3 87.5h0M937.7 87.5h0M943.1 87.5h0M948.5 87.5h0M953.9 87.5h0M959.3 87.5h0M964.7 87.5h0M919.6 91.6h0M925 91.6h0M930.4 91.6h0M935.8 91.6h0M941.2 91.6h0M946.6 91.6h0M952 91.6h0M957.5 91.6h0M962.9 91.6h0M923.1 95.8h0M928.5 95.8h0M934 95.8h0M939.4 95.8h0M944.8 95.8h0M950.2 95.8h0M955.6 95.8h0M961.1 95.8h0M966.5 95.8h0M921.2 100.1h0M926.7 100.1h0M932.1 100.1h0M937.5 100.1h0M943 100.1h0M948.4 100.1h0M953.8 100.1h0M959.3 100.1h0M964.7 100.1h0M924.8 104.4h0M930.2 104.4h0M935.7 104.4h0M941.1 104.4h0M946.6 104.4h0M952 104.4h0M957.4 104.4h0M962.9 104.4h0M968.3 104.4h0M922.9 108.7h0M928.4 108.7h0M933.8 108.7h0M939.3 108.7h0M944.7 108.7h0M950.2 108.7h0M955.6 108.7h0M961.1 108.7h0M966.5 108.7h0M926.5 113.1h0M932 113.1h0M937.5 113.1h0M942.9 113.1h0M948.4 113.1h0M953.8 113.1h0M959.3 113.1h0M964.8 113.1h0M970.2 113.1h0M924.7 117.6h0M930.1 117.6h0M935.6 117.6h0M941.1 117.6h0M946.6 117.6h0M952 117.6h0M957.5 117.6h0M963 117.6h0M968.5 117.6h0M928.3 122.1h0M933.8 122.1h0M939.3 122.1h0M944.7 122.1h0M950.2 122.1h0M955.7 122.1h0M961.2 122.1h0M966.7 122.1h0M972.2 122.1h0M926.4 126.7h0M931.9 126.7h0M937.4 126.7h0M942.9 126.7h0M948.4 126.7h0M953.9 126.7h0M959.4 126.7h0M964.9 126.7h0M970.4 126.7h0M930.1 131.3h0M935.6 131.3h0M941.1 131.3h0M946.6 131.3h0M952.1 131.3h0M957.6 131.3h0M963.1 131.3h0M968.7 131.3h0M974.2 131.3h0M928.3 136h0M933.8 136h0M939.3 136h0M944.8 136h0M950.3 136h0M955.9 136h0M961.4 136h0M966.9 136h0M972.4 136h0M931.9 140.7h0M937.5 140.7h0M943 140.7h0M948.5 140.7h0M954.1 140.7h0M959.6 140.7h0M965.1 140.7h0M970.7 140.7h0M976.2 140.7h0M930.1 145.5h0M935.7 145.5h0M941.2 145.5h0M946.7 145.5h0M952.3 145.5h0M957.8 145.5h0M963.4 145.5h0M968.9 145.5h0M974.5 145.5h0"/><path fill="url(#dg)" d="M34 0L966 0L983.7 78L16.3 78Z"/><path fill="url(#de)" d="M34 0H966V1.3H34Z"/></svg>
 </div>
-            <div class="b-imac"><i class="chin"></i><i class="neck"></i><i class="foot"></i></div>
-            <div class="b-studio"><i class="neck"></i><i class="foot"></i><i class="box"><b></b><b></b><em></em></i></div>
+              <div class="b-imac"><i class="neck"></i><i class="foot"></i></div>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="rig-headless">
-        <div class="term " data-cli-term>
-      <div class="term-bar"><span class="term-dots" aria-hidden="true"></span><span class="term-title">ssh · <span data-term-host>Mac mini</span></span></div>
-      <div class="term-tabs" role="tablist" aria-label="Terminal walk-through"><button type="button" role="tab" id="t-0" aria-selected="true" data-step="0">Install and connect</button><button type="button" role="tab" id="t-1" aria-selected="false" tabindex="-1" data-step="1">Pair your iPhone</button><button type="button" role="tab" id="t-2" aria-selected="false" tabindex="-1" data-step="2">See that everything is in order</button></div>
-      <div class="term-body" role="tabpanel" tabindex="0" aria-label="Terminal"><pre data-step="0" data-cap="Install and connect"><span class="t-p">$ </span><span class="t-c">brew install --cask andriitk/unibrow/unibrow</span>
-<span class="t-p">$ </span><span class="t-c">unibrow start</span>
-<span class="t-dim">  Starting Unibrow…</span>
+        <div class="rig-headless" id="headless">
+          <div class="hterm" id="hterm">
+            <div class="term-bar"><span class="term-dots" aria-hidden="true"></span><span class="term-title" id="hterm-title">ssh</span></div>
+            <pre class="hterm-setup"><span class="t-p">$ </span><span class="t-c">unibrow start</span>
 <span class="t-ok">✓</span> Unibrow <span data-cfg="launchVersion">1.0</span> is running.
 <span class="t-p">$ </span><span class="t-c">unibrow connect</span>
-<span class="t-dim">  Looking for Claude Code…</span>
-<span class="t-dim">  Adding Unibrow's hooks to ~/.claude/settings.json…</span>
-<span class="t-dim">•</span> Your settings from before are kept in ~/.claude/settings.json.before-unibrow.
-<span class="t-ok">✓</span> Connected to Claude Code: Unibrow's hooks are in ~/.claude/settings.json.</pre><pre data-step="1" data-cap="Pair your iPhone"><span class="t-p">$ </span><span class="t-c">unibrow pair</span>
-On your iPhone, open Unibrow and enter this code:
-
-  ┌─────────────┐
-  │   123 456   │
-  └─────────────┘
-
-<span class="t-dim">  Waiting for the iPhone…</span>
-<span class="t-dim">  expires in 1:59 · 3 attempts left · Ctrl-C cancels</span>
-<span class="t-ok">✓</span> “Sam's iPhone” entered the code
-Check value:
-
-  ┌─────────────┐
-  │   654 321   │
-  └─────────────┘
-
-Pair only if your iPhone shows exactly this check value.
-Does it match? Type yes to go on: yes
-<span class="t-dim">  Pairing with “Sam's iPhone”…</span>
-<span class="t-ok">✓</span> Paired with “Sam's iPhone”.</pre><pre data-step="2" data-cap="See that everything is in order"><span class="t-p">$ </span><span class="t-c">unibrow status</span>
-<span class="t-h">Unibrow</span>
-  <span class="t-ok">✓</span> State           running
-  <span class="t-dim">•</span> Version         <span data-cfg="launchVersion">1.0</span>
-  <span class="t-dim">•</span> Start at login  on
-<span class="t-h">Claude Code</span>
-  <span class="t-ok">✓</span> Connection      connected
-  <span class="t-dim">•</span> Settings file   ~/.claude/settings.json
-iPhone
-  <span class="t-ok">✓</span> iPhone    iPhone 17 Pro · Connected
-  <span class="t-ok">✓</span> Purchase  verified
-  <span class="t-dim">•</span> iCloud    syncing
-  <span class="t-dim">•</span> Index     12 projects, 340 sessions
-  <span class="t-dim">•</span> Sessions  1 run for the iPhone, 2 watched
-<span class="t-h">Updates</span>
-  <span class="t-dim">•</span> Latest release  not checked yet
-<span class="t-h">This macOS host</span>
-  <span class="t-dim">•</span> Name            Mac mini
-  <span class="t-dim">•</span> Screens         no display</pre><pre class="term-live" aria-hidden="true" hidden></pre></div>
-    </div>
-        <div class="b-mini" aria-hidden="true"><i class="box"><em></em></i></div>
+<span class="t-ok">✓</span> Connected to Claude Code: Unibrow's hooks are in ~/.claude/settings.json.
+<span class="t-p">$ </span><span class="t-c">unibrow pair</span>
+<span class="t-ok">✓</span> Paired with “Sam's iPhone”.</pre>
+            <div class="hterm-live" id="hterm-live"></div>
+          </div>
+          <div class="boxes" aria-hidden="true"><i class="box mini"><em></em></i><i class="box studio"><em></em></i></div>
+        </div>
       </div>
-    </div>
-    <a class="hero-phone" href="#iphone" aria-label="The same request on the iPhone: see the iPhone demo"><div class="phone mini" data-theme="light">
-        <div class="phone-screen"><div class="phone-ui" aria-hidden="true"><div class="p-status" aria-hidden="true"><b>9:41</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div><div class="p-layer"><div class="p-scr" data-glow="needs">
+      <div class="duo-phone"><div class="phone duo" data-phone data-base="" data-start="inbox" data-linked data-theme="light">
+        <div class="phone-screen"><div class="phone-ui"><div class="p-status" aria-hidden="true"><b>9:41</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div><div class="p-layer"><div class="p-scr" data-glow="needs">
       <div class="p-bar"></div>
-      <div class="p-body"><h3 class="p-large">Inbox</h3><p class="p-summary c-needs">2 need you · 1 finished</p><article class="p-card" data-req="cmd"><div class="p-card-h"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><div><b>Run this command?</b><small>Add VAT fields to invoices · payments-api · just now</small></div></div>
-      <div class="p-well"><span class="p-well-cap"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m7 10 2.500 2L7 14M12 14.500h4"/></svg>Bash</span><code>npm run db:migrate -- --env staging</code></div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="cmd">Deny</button><button type="button" class="p-approve" data-approve="cmd"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Approve</button></div>
-      <button type="button" class="p-again" data-approve="cmd"><b>Don’t ask again this session</b><code>npm run db:migrate *</code></button></article><article class="p-card" data-req="question"><div class="p-card-h"><svg class="mascot" width="56" height="42" viewBox="0 0 28 21" aria-hidden="true"><use href="#m-question"/></svg><div><b>Claude Code asks</b><small>Dashboard charts · aurora-web · just now</small></div></div>
-      <p class="p-card-note">Your answer goes to Claude Code and the session continues.</p>
-      <p class="p-q">Which chart library should the dashboard use?</p>
-      <div class="p-opts" role="radiogroup" aria-label="Which chart library should the dashboard use?"><button type="button" role="radio" aria-checked="false" data-pick="Recharts"><i></i>Recharts</button><button type="button" role="radio" aria-checked="false" data-pick="visx"><i></i>visx</button></div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="question">Decline</button><button type="button" class="p-approve" data-approve="question" disabled><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Send</button></div></article><h4 class="p-sec">Finished</h4><article class="p-notice done"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><use href="#m-done"/></svg><div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></article></div><nav class="p-tabs" aria-label="Unibrow tabs"><button type="button" class="p-tab" data-tab="projects"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/></svg><span>Projects</span></button><button type="button" class="p-tab on" data-tab="inbox" aria-current="page"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/></svg><span>Inbox</span><em aria-label="3 waiting">3</em></button><button type="button" class="p-tab" data-tab="hosts"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/></svg><span>Hosts</span></button></nav></div></div></div></div>
-      </div></a>
+      <div class="p-body"><h3 class="p-large">Inbox</h3><p class="p-summary c-needs">2 need you · 1 finished</p><article class="p-card" data-req="bash"><div class="p-card-h"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><div><b>Run outside the sandbox?</b><small>Add VAT fields to invoices · payments-api · just now</small></div></div><span class="p-warn"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3.200 22 20H2zm-1 6.300v5h2v-5zm0 6.500v2h2v-2z"/></svg>Runs outside the sandbox</span><div class="p-well"><span class="p-well-cap"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m7 10 2.500 2L7 14M12 14.500h4"/></svg>Bash</span><code class="pre">npm run db:migrate -- --env staging &amp;&amp; \
+  npm run db:seed -- --only vat_rates &amp;&amp; \
+  npm test -- invoices &amp;&amp; \
+  git status --short</code></div>
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="bash">Deny</button><button type="button" class="p-approve" data-approve="bash" data-how="allow"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Approve</button></div>
+      <button type="button" class="p-again" data-approve="bash" data-how="always"><b>Don’t ask again this session</b><code>npm run db:migrate *</code></button></article><article class="p-card" data-req="edit"><div class="p-card-h"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><div><b>Allow Edit?</b><small>Dashboard charts · aurora-web · just now</small></div></div><div class="p-well"><span class="p-well-cap"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.500 4.500a1.800 1.800 0 0 1 2.600 0l.4.400a1.800 1.800 0 0 1 0 2.600L8 19z"/></svg>Edit</span><code>src/charts/LineChart.tsx</code><code class="rm">− const data = useMemo(() =&gt; rows, [rows]);</code><code class="add">+ const data = useMemo(() =&gt; rows.filter(r =&gt; r.vat != null), [rows]);</code></div>
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="edit">Deny</button><button type="button" class="p-approve" data-approve="edit" data-how="allow"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Approve</button></div>
+      <button type="button" class="p-again" data-approve="edit" data-how="always"><b>Don’t ask again this session</b><code>Edit in src/charts</code></button></article><h4 class="p-sec">Finished</h4><article class="p-notice"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><use href="#m-done"/></svg><div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></article></div><nav class="p-tabs" aria-label="Unibrow tabs"><button type="button" class="p-tab" data-tab="projects"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/></svg><span>Projects</span></button><button type="button" class="p-tab on" data-tab="inbox" aria-current="page"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/></svg><span>Inbox</span><em aria-label="3 waiting">3</em></button><button type="button" class="p-tab" data-tab="hosts"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/></svg><span>Hosts</span></button></nav></div></div></div></div><button class="phone-side" type="button" data-phone-side aria-label="Side button: lock or wake the iPhone"></button>
+      </div></div>
     </div>
-    <div class="dev-texts"><div class="dev-text" data-device-text="macbook"><h3>MacBook with a notch</h3><p>The list grows out of the notch. Hover to open it, answer, move away and it closes. Every button in this demo works. Try it.</p></div><div class="dev-text" data-device-text="island"><h3>MacBook with an island</h3><p>Where the top of the screen has an island and no notch, Unibrow floats as a pill around it and opens the same list.</p></div><div class="dev-text" data-device-text="imac"><h3>iMac, or any screen without a notch</h3><p>No notch, no problem: Unibrow draws its own at the top centre of the screen. Same list, same buttons. The same goes for an older MacBook and an external display.</p></div><div class="dev-text" data-device-text="mini"><h3>Mac mini</h3><p>With a display it works like the iMac. Without one it works as an always-on host: set it up once, manage it with the <code>unibrow</code> command, and answer from your iPhone.</p></div><div class="dev-text" data-device-text="studio"><h3>Mac Studio</h3><p>Put the heavy sessions on the machine under the desk. Requests show on whatever display is attached, and on your iPhone when you are not in front of it.</p></div><div class="dev-text" data-device-text="cli"><h3>No display at all</h3><p>Everything the menu does, the <code>unibrow</code> command does from a terminal: start, connect to Claude Code, pair an iPhone, check that everything is in order.</p></div></div>
-    <p class="sr" id="dev-live" aria-live="polite"></p>
-    <div class="rig-foot">
-    <p class="term-more">A host without a display needs one setup with a screen attached. The CLI page has the steps. <a href="cli/">All commands</a></p>
+    <ol class="story" aria-label="The story the demo plays. Choose a step to play it."><li><button type="button" data-step="1"><i>1</i><span>A request appears on both.</span></button></li><li><button type="button" data-step="2"><i>2</i><span>Approve on the iPhone. The host's card clears.</span></button></li><li><button type="button" data-step="3"><i>3</i><span>Answer on the host. The iPhone's card clears.</span></button></li><li><button type="button" data-step="4"><i>4</i><span>Start a new session from the iPhone.</span></button></li><li><button type="button" data-step="5"><i>5</i><span>Take over a terminal session.</span></button></li><li><button type="button" data-step="6"><i>6</i><span>Hand it back: it continues in Terminal.</span></button></li></ol>
     <div class="stage-ctl">
       <button class="btn btn-ghost" id="demo-pause" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
       <button class="btn btn-ghost" id="demo-replay" type="button"><svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
       <a class="btn btn-ghost" href="#video-block"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Watch the 50-second video</a>
-      <p class="stage-status" id="demo-status">Every button in the notch works, and so does the menu bar eyebrow.</p>
-    </div>
+      <p class="stage-status" id="demo-status">Plays by itself. Answer on either side: the other one follows.</p>
     </div>
     <p class="sr" id="demo-live" aria-live="polite"></p>
+    <p class="sr" aria-live="polite" data-phone-live></p>
   </div>
 </section>
 
-<!-- Problem -->
-<div class="problem">
-  <div class="wrap">
-    <p class="big">Five Claude Code sessions. Three projects. <b>One has been waiting for you for two minutes.</b></p>
-    <p class="big two">Step away from the desk, and every session stops at its first question until you are back.</p>
-  </div>
-</div>
-
-<!-- How to read the notch -->
-<section class="sec" id="signals">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="signals-h">The one place on screen you always see.</h2>
-      <p class="sub">A number in the notch means Claude Code needs you. Hover to see what, and answer right there. The terminal keeps working exactly as before.</p>
+<!-- iPhone -->
+<section class="sec" id="iphone">
+  <div class="wrap ip">
+    <div class="ip-txt">
+      <p class="name"><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg>Unibrow: Agent Remote</p>
+      <h2>Your iPhone ≤ your terminal.</h2>
+      <p class="sub">Whatever you set up on your host, you drive from the phone.</p>
+      <ul class="ticks"><li>Every project, every session</li><li>Start, continue, take over, hand back</li><li>Replies and tool calls, live</li><li>Approve with Face ID</li><li>Your own rules, hooks and sandbox</li></ul>
+      <div class="ip-cta"><a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span>Download on the App Store</span></a><a class="tlink" href="iphone/">More about the iPhone app</a></div>
     </div>
-    <ul class="signals">
-      <li class="sig">
-        <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23"><use href="#m-ask"/></svg><span class="sig-badge">2</span></div></div>
-        <div class="sig-txt"><h3>An amber number</h3><p>Claude Code needs you. The number is how many requests are waiting.</p></div>
-      </li>
-      <li class="sig">
-        <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-error"/></svg><span class="sig-badge fail">!</span></div></div>
-        <div class="sig-txt"><h3>A red !</h3><p>A session stopped on an API error: sign-in, rate limit, billing.</p></div>
-      </li>
-      <li class="sig">
-        <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-done"/></svg><span class="sig-badge done"><svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
-        <div class="sig-txt"><h3>A green check</h3><p>A session finished and nothing in it is still running. No sound, no number.</p></div>
-      </li>
-      <li class="sig">
-        <div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="56" height="46" viewBox="0 0 28 23"><use href="#m-update"/></svg><span class="sig-badge upd"><svg viewBox="0 0 10 10"><circle cx="1.6" cy="5" r="1.25"/><circle cx="5" cy="5" r="1.25"/><circle cx="8.4" cy="5" r="1.25"/></svg></span></div></div>
-        <div class="sig-txt"><h3>Blue dots</h3><p>Claude Code replied, but background agents or tasks are still running. Nothing to do yet.</p></div>
-      </li>
-    </ul>
-    <div class="video" id="video-block">
-      <video id="video" src="assets/demo.mp4" poster="assets/poster.jpg" muted playsinline loop preload="metadata" controls aria-label="Unibrow demo video, 50 seconds, with the app's own sounds"></video>
-    </div>
-    <p class="vcap">The demo as a 50-second video. Turn the sound on to hear the alert sound.</p>
+    <div class="fan" aria-hidden="true"><div class="phone fan-a" data-theme="light">
+        <div class="phone-screen"><div class="phone-ui" aria-hidden="true"><div class="p-status" aria-hidden="true"><b>9:41</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div><div class="p-layer"><div class="p-scr" data-glow="needs">
+      <div class="p-bar"><button type="button" class="p-glass" data-back aria-label="Back to Projects" class="p-glass p-round"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span class="p-glass p-pair"><button type="button" data-go="compose:payments-api" aria-label="New session"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/><path d="M18.4 3.6a1.6 1.6 0 0 1 2.2 2.2L12 14.5l-3 .7.7-3z"/></svg></button><span aria-hidden="true"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span></span></div>
+      <div class="p-body"><h3 class="p-large">payments-api</h3>
+        <p class="p-path"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.800 23.400c.6.100.800-.300.800-.600v-2c-3.300.700-4-1.600-4-1.600-.600-1.400-1.400-1.800-1.400-1.800-1-.700.100-.700.100-.700 1.200 0 1.900 1.200 1.900 1.200 1 1.800 2.800 1.300 3.500 1 0-.800.400-1.300.700-1.600-2.700-.300-5.500-1.300-5.500-6 0-1.200.500-2.300 1.300-3.100-.200-.400-.600-1.600 0-3.200 0 0 1-.300 3.400 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.700 1.600.300 2.800.200 3.200.800.800 1.300 1.900 1.300 3.100 0 4.700-2.800 5.700-5.500 6 .500.400.900 1.100.900 2.200v3.300c0 .300.200.700.800.600A12 12 0 0 0 12 .300"/></svg>~/Developer/payments-api</p>
+        <p class="p-words"><span class="c-needs">1 needs you</span></p>
+        <h4 class="p-sec c-needs"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6.200a1.300 1.300 0 0 1 2.600 0V11m0-.500V4.800a1.300 1.300 0 0 1 2.600 0V11m0-.500V5.800a1.300 1.300 0 0 1 2.600 0V12m0-1.500V8.300a1.300 1.300 0 0 1 2.600 0V14a6.500 6.500 0 0 1-6.500 6.500c-2.500 0-4-1-5.300-3L4.300 13.700a1.400 1.400 0 0 1 2.300-1.500L8 14"/></svg>Needs you</h4><div class="p-group"><button type="button" class="p-row chat" data-go="chat:payments-api">
+      <span class="p-ava needs" aria-hidden="true">🧾</span>
+      <span class="p-row-main"><span class="p-row-top"><b>Add VAT fields to invoices</b><time class="acc">9:41</time></span>
+      <span class="p-row-line c-needs">Approve: npm run db:migrate -- --env staging</span></span><span class="p-mark needs"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6.200a1.300 1.300 0 0 1 2.600 0V11m0-.500V4.800a1.300 1.300 0 0 1 2.600 0V11m0-.500V5.800a1.300 1.300 0 0 1 2.600 0V12m0-1.500V8.300a1.300 1.300 0 0 1 2.600 0V14a6.500 6.500 0 0 1-6.500 6.500c-2.500 0-4-1-5.300-3L4.300 13.700a1.400 1.400 0 0 1 2.300-1.500L8 14"/></svg></span><svg class="pi p-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+        <h4 class="p-sec ">Earlier</h4><div class="p-group"><button type="button" class="p-row chat" data-dead>
+      <span class="p-ava " aria-hidden="true">🚦</span>
+      <span class="p-row-main"><span class="p-row-top"><b>Rate limiter for refunds</b><time class="">25 Nov</time></span>
+      <span class="p-row-line ">Done: refunds now share the limiter with payouts.</span></span><svg class="pi p-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      </div><nav class="p-tabs" aria-label="Unibrow tabs"><button type="button" class="p-tab on" data-tab="projects" aria-current="page"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/></svg><span>Projects</span></button><button type="button" class="p-tab" data-tab="inbox"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/></svg><span>Inbox</span><em aria-label="3 waiting">3</em></button><button type="button" class="p-tab" data-tab="hosts"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/></svg><span>Hosts</span></button></nav></div></div></div></div>
+      </div><div class="phone fan-b" data-theme="light">
+        <div class="phone-screen"><div class="phone-ui" aria-hidden="true"><div class="p-status" aria-hidden="true"><b>9:41</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div><div class="p-layer"><div class="p-scr p-chat" data-glow="needs" data-edge="bottom" data-live="false">
+      <div class="p-bar"><button type="button" class="p-glass" data-back aria-label="Back to the sessions" class="p-glass p-round"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" class="p-glass p-title" data-act="menu" aria-expanded="false" aria-label="Add VAT fields to invoices: session menu"><span class="p-ava sm needs" aria-hidden="true">🧾</span><span><b>Add VAT fields to invoices</b><span class="c-needs">Needs you</span></span><i class="p-where">Terminal</i></button>
+        <button type="button" class="p-glass p-ctx" data-sheet="usage" aria-label="Usage: conversation memory 38 % full"><svg viewBox="0 0 24 24" class="p-ring" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" stroke-dasharray="38 100"/></svg>38%</button></div>
+      <div class="p-body p-stream" data-stream><p class="p-me">Add VAT fields to invoices</p><p class="p-say">I’ll add the fields to the invoice model, write the migration, then run it on staging.</p><div class="p-step"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h7l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-9.500A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500z"/><path d="M9 12h6M9 15.500h6"/></svg><span><b>Read 3 files</b></span></div><div class="p-step"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.500 4.500a1.800 1.800 0 0 1 2.600 0l.4.400a1.800 1.800 0 0 1 0 2.600L8 19z"/></svg><span><b>Edited model.ts</b></span></div><article class="p-card" data-req="bash"><div class="p-card-h"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><div><b>Run outside the sandbox?</b><small>just now</small></div></div><span class="p-warn"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3.200 22 20H2zm-1 6.300v5h2v-5zm0 6.500v2h2v-2z"/></svg>Runs outside the sandbox</span><div class="p-well"><span class="p-well-cap"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m7 10 2.500 2L7 14M12 14.500h4"/></svg>Bash</span><code class="pre">npm run db:migrate -- --env staging &amp;&amp; \
+  npm run db:seed -- --only vat_rates &amp;&amp; \
+  npm test -- invoices &amp;&amp; \
+  git status --short</code></div>
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="bash">Deny</button><button type="button" class="p-approve" data-approve="bash" data-how="allow"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Approve</button></div>
+      <button type="button" class="p-again" data-approve="bash" data-how="always"><b>Don’t ask again this session</b><code>npm run db:migrate *</code></button></article></div>
+      <form class="p-composer" data-send="payments-api"><span class="p-glass p-round" aria-hidden="true"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="p-glass p-field"><input class="p-input" type="text" name="m" autocomplete="off" enterkeyhint="send" aria-label="Message Claude Code" placeholder="Also add the VAT fields to the invoice PDF" value=""><button type="submit" class="p-send" aria-label="Send the message"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg></button></span></form></div></div></div></div>
+      </div><div class="phone fan-c" data-theme="light">
+        <div class="phone-screen"><div class="phone-ui" aria-hidden="true"><div class="p-layer"><div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="assets/icon-256.png" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button><div class="p-live lockcard"><div class="p-live-top"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><span class="p-count">2</span></div>
+      <small>payments-api · Add VAT fields to invoices · +1 more</small><b>Claude Code asks to run a command</b>
+      <code>npm run db:migrate -- --env staging</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="bash">Deny</button><button type="button" class="p-live-ok" data-approve="bash" data-how="allow">Approve</button></div></div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div></div></div></div>
+      </div></div>
   </div>
 </section>
 
-<!-- Features -->
-<section class="sec" id="features">
+<!-- On the host -->
+<section class="sec" id="host">
   <div class="wrap">
-    <div class="head">
-      <h2>Everything Claude Code asks you. Nothing else.</h2>
-      <p class="sub">Requests from every session, grouped by project, each with the branch, session and app it came from.</p>
-    </div>
-
-    <div class="exs">
-      <article class="ex s7">
-        <div class="ex-island" aria-hidden="true">
-          <div class="ex-wings"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg>Claude Code<span class="count">1</span></div>
-          <div class="proj"><svg class="icon"><use href="#i-folder"/></svg>payments-api</div>
-          <div class="req">
-            <div class="req-h"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg><b>Bash</b>
-              <span class="sp"></span><span class="app">Terminal <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">12s</span></div>
-            <div class="req-c"><span class="tool"><svg class="icon"><use href="#i-terminal"/></svg></span><span class="chip"><svg class="icon"><use href="#i-branch"/></svg>main</span><span class="chip"><svg class="icon"><use href="#i-terminal"/></svg>a3f1</span></div>
-            <div class="req-body">npm run db:migrate -- --env staging &amp;&amp; \</div>
-            <div class="req-sub">Apply the VAT migration on staging, then run the tests</div>
-            <div class="notes"><span class="chip warn"><svg class="icon"><use href="#i-shield-alert"/></svg>Runs outside the sandbox</span></div>
-            <div class="acts"><span class="a a-q">Show full command (4 lines) <svg class="icon"><use href="#i-chevron"/></svg></span><span class="sp"></span><span class="a a-deny">Deny</span><span class="a a-q">Always</span><span class="a a-ok">Allow</span></div>
-          </div>
-        </div>
-        <div class="ex-txt">
-          <h3>Permission requests</h3>
-          <p>You see the exact command, or a diff of the edit. Allow once, Always, or Deny, which stops the turn as in the terminal. Long or multi-line input is flagged, and <em>Show full …</em> opens all of it. For <code>git push --force</code>, <code>git reset --hard</code>, <code>rm -rf</code> and a few <code>gh</code> commands, an Impact line shows what would be touched.</p>
-        </div>
-      </article>
-
-      <article class="ex s5">
-        <div class="ex-island" aria-hidden="true">
+    <h2 class="narrow">Everything Claude Code asks you. Nothing else.</h2>
+    <ul class="sigs" aria-hidden="true"><li><div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23"><use href="#m-ask"/></svg><span class="sig-badge">2</span></div></div></li><li><div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-error"/></svg><span class="sig-badge fail">!</span></div></div></li><li><div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20"><use href="#m-done"/></svg><span class="sig-badge done"><svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></li><li><div class="sig-screen" aria-hidden="true"><div class="sig-notch"><svg class="mascot" width="56" height="46" viewBox="0 0 28 23"><use href="#m-update"/></svg><span class="sig-badge upd"><svg viewBox="0 0 10 10"><circle cx="1.6" cy="5" r="1.25"/><circle cx="5" cy="5" r="1.25"/><circle cx="8.4" cy="5" r="1.25"/></svg></span></div></div></li></ul>
+    <div class="shown host-cards"><article class="show"><div class="show-art" aria-hidden="true"><div class="ex-island" aria-hidden="true">
           <div class="ex-wings"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg>Claude Code<span class="count">1</span></div>
           <div class="proj"><svg class="icon"><use href="#i-folder"/></svg>aurora-web</div>
           <div class="req">
@@ -382,15 +318,19 @@ iPhone
             <div class="hr"></div>
             <div class="acts"><span class="a a-quiet"><svg class="icon"><use href="#i-arrow"/></svg>Answer in Ghostty</span><span class="sp"></span><span class="a a-ok">Submit</span></div>
           </div>
-        </div>
-        <div class="ex-txt">
-          <h3>Questions</h3>
-          <p>Pick one or more options, or type your own answer.</p>
-        </div>
-      </article>
-
-      <article class="ex s5">
-        <div class="ex-island" aria-hidden="true">
+        </div></div><h3>Every request, one list</h3><p>Permissions, questions, plans and MCP forms from every session.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="ex-island" aria-hidden="true">
+          <div class="ex-wings"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg>Claude Code<span class="count">1</span></div>
+          <div class="proj"><svg class="icon"><use href="#i-folder"/></svg>payments-api</div>
+          <div class="req">
+            <div class="req-h"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg><b>Bash</b>
+              <span class="sp"></span><span class="app">Terminal <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">12s</span></div>
+            <div class="req-c"><span class="tool"><svg class="icon"><use href="#i-terminal"/></svg></span><span class="chip"><svg class="icon"><use href="#i-branch"/></svg>main</span><span class="chip"><svg class="icon"><use href="#i-terminal"/></svg>a3f1</span></div>
+            <div class="req-body">npm run db:migrate -- --env staging &amp;&amp; \</div>
+            <div class="req-sub">Apply the VAT migration on staging, then run the tests</div>
+            <div class="notes"><span class="chip warn"><svg class="icon"><use href="#i-shield-alert"/></svg>Runs outside the sandbox</span></div>
+            <div class="acts"><span class="a a-q">Show full command (4 lines) <svg class="icon"><use href="#i-chevron"/></svg></span><span class="sp"></span><span class="a a-deny">Deny</span><span class="a a-q">Always</span><span class="a a-ok">Allow</span></div>
+          </div>
+        </div></div><h3>Nothing hidden</h3><p>The exact command or diff, with risky commands flagged.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="ex-island" aria-hidden="true">
           <div class="ex-wings"><svg class="mascot" width="20" height="23" viewBox="0 0 20 23"><use href="#m-ask"/></svg>Claude Code<span class="count">1</span></div>
           <div class="proj"><svg class="icon"><use href="#i-folder"/></svg>ml-pipeline</div>
           <div class="req">
@@ -401,144 +341,19 @@ iPhone
             <div class="req-sub">Approve the plan and start coding</div>
             <div class="acts"><span class="a a-q">Show full plan (5 lines) <svg class="icon"><use href="#i-chevron"/></svg></span><span class="sp"></span><span class="a a-deny">Keep Planning</span><span class="a a-ok">Approve</span></div>
           </div>
-        </div>
-        <div class="ex-txt">
-          <h3>Plans</h3>
-          <p>A plan from plan mode is ready. Approve to start, or Keep Planning to ask for changes.</p>
-        </div>
-      </article>
-
-      <article class="ex s7">
-        <div class="ex-island" aria-hidden="true">
-          <div class="ex-wings"><svg class="mascot" width="20" height="20" viewBox="0 0 20 20"><use href="#m-error"/></svg>Claude Code<span class="count fail">!</span></div>
-          <div class="alert fail"><svg class="mascot row" width="20" height="20" viewBox="0 0 20 20"><use href="#m-error"/></svg>
-            <div class="al-main"><div class="req-h"><b>ml-pipeline</b><span class="chip"><svg class="icon"><use href="#i-branch"/></svg>perf/eval</span><span class="chip"><svg class="icon"><use href="#i-terminal"/></svg>c72e</span><span class="sp"></span><span class="app">iTerm2 <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">now</span></div>
-              <div class="al-hl">Session stopped: Rate limit reached</div><div class="req-sub">Wait for the limit to reset, then continue.</div>
-              <span class="a a-quiet" aria-expanded="true"><span>Less</span><svg class="icon"><use href="#i-chevron"/></svg></span>
-              <div class="detail">rate_limit_error
-This request would exceed your rate limit.</div></div>
-            <span class="x"><svg class="icon"><use href="#i-x"/></svg></span></div>
-        </div>
-        <div class="ex-txt">
-          <h3>Session stopped</h3>
-          <p>A turn that ends on an API error shows up in red: rate limit, sign-in, billing and more, with a hint for what to do next.</p>
-        </div>
-      </article>
-
-      <article class="ex s6">
-        <div class="ex-island" aria-hidden="true">
-          <div class="ex-wings"><svg class="mascot" width="28" height="23" viewBox="0 0 28 23"><use href="#m-update"/></svg>Claude Code<span class="count upd"><svg viewBox="0 0 10 10"><circle cx="1.6" cy="5" r="1.25"/><circle cx="5" cy="5" r="1.25"/><circle cx="8.4" cy="5" r="1.25"/></svg></span></div>
-          <div class="fin-h upd"><span>Updates</span><small>still working</small></div>
-          <div class="fin-row"><svg class="mascot row" width="28" height="23" viewBox="0 0 28 23"><use href="#m-update"/></svg>
-            <div class="al-main"><div class="req-h"><b>api</b><span class="chip"><svg class="icon"><use href="#i-branch"/></svg>feature/retries</span><span class="sp"></span><span class="app">Terminal <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">now</span></div>
-              <div class="upd-hl">Claude Code replied · 2 agents still working</div></div></div>
-        </div>
-        <div class="ex-txt">
-          <h3>Updates</h3>
-          <p>Claude Code replied, but background agents or tasks are still running. A blue row says what is still working, and turns into Finished when the work is done.</p>
-        </div>
-      </article>
-
-      <article class="ex s6">
-        <div class="ex-island" aria-hidden="true">
-          <div class="ex-wings"><svg class="mascot" width="20" height="20" viewBox="0 0 20 20"><use href="#m-done"/></svg>Claude Code<span class="count done"><svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-          <div class="fin-h"><span>Finished</span><small>nothing to do</small></div>
-          <div class="fin-row"><svg class="mascot row" width="20" height="20" viewBox="0 0 20 20"><use href="#m-done"/></svg>
-            <div class="al-main"><div class="req-h"><b>aurora-web</b><span class="chip"><svg class="icon"><use href="#i-branch"/></svg>feature/charts</span><span class="sp"></span><span class="app">Ghostty <svg class="icon"><use href="#i-arrow"/></svg></span><span class="age">now</span></div>
-              <div class="req-sub">Added the visx line chart and tests…</div></div></div>
-        </div>
-        <div class="ex-txt">
-          <h3>Finished</h3>
-          <p>A quiet green row and a green check when a session is done. No sound, no number.</p>
-        </div>
-      </article>
-    </div>
-
-    <div class="rest">
-      <div>
-        <h3>Jump to the session</h3>
-        <p>Click <b>Cursor ↗</b>, <b>Terminal ↗</b> or <b>PyCharm ↗</b> on a card to go to that session. IDEs open the right project window; for terminals, turn on Exact Window Focus.</p>
-      </div>
-      <div>
-        <h3>MCP forms</h3>
-        <p>When an MCP server asks for input, fill in its form in the notch: text, choices, yes or no. A sign-in link shows its full URL with the real host highlighted, and nothing opens by itself.</p>
-      </div>
-      <div>
-        <h3>Background agents</h3>
-        <p>When a background agent is waiting for your input, a row says so. Click it to open that session.</p>
-      </div>
-      <div class="wide">
-        <h3>Works where Claude Code runs</h3>
-        <p>Any terminal, the terminals inside IDEs, and the Claude desktop app. On a MacBook, an iMac, a Mac mini or a Mac Studio, with a notch or without one.</p>
-        <ul class="apps"><li>Terminal</li><li>iTerm2</li><li>Ghostty</li><li>Warp</li><li>tmux</li><li>Cursor</li><li>VS Code</li><li>JetBrains</li><li>Claude desktop app</li></ul>
-      </div>
-      <div>
-        <h3>Steps aside when you want</h3>
-        <p>Pause from the menu bar and every prompt goes back to the terminal. The eyebrow closes its eyes. Quit Unibrow and Claude Code asks in the terminal as always.</p>
-      </div>
-      <div>
-        <h3>Runs from a terminal too</h3>
-        <p>One <code>unibrow</code> command does what the menu does: start, connect, pair, status, update, uninstall. For scripts, and for a host without a display.</p>
-      </div>
-      <div class="wide">
-        <h3>Goes with you</h3>
-        <p>Pair your iPhone and the same requests reach you there. Read the session, answer with Face ID, start the next task.</p>
-      </div>
+        </div></div><h3>Any terminal or IDE</h3><p>Terminal, iTerm2, Ghostty, tmux, Cursor, VS Code, JetBrains.</p></article></div>
+    <div class="video" id="video-block">
+      <video id="video" src="assets/demo.mp4" poster="assets/poster.jpg" width="1280" height="720" muted playsinline loop preload="metadata" controls aria-label="Unibrow demo video, 50 seconds, with the app's own sounds"></video>
     </div>
   </div>
 </section>
 
-
-
-<!-- iPhone -->
-<section class="sec" id="iphone" data-phone-scope>
-  <div class="wrap">
-    <div class="head">
-      <div><p class="name"><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg>Unibrow: Agent Remote</p><h2>Run Claude Code from your iPhone.</h2></div>
-      <p class="sub">Start a long task, leave the desk, and it stops at the first permission request. With Unibrow on your iPhone the request reaches you: read what Claude Code wants, approve with Face ID, and it carries on. Then send the next task. The phone does what your terminal can do, never more.</p>
-    </div>
-    <div class="pdemo">
-      <div class="pdemo-list"><div class="moments" role="tablist" aria-label="Screens of the iPhone app" aria-orientation="vertical" data-phone-moments><button type="button" role="tab" data-moment="hosts" aria-selected="false" tabindex="-1"><b>Your hosts</b><span>Every host you paired and its state: online, paused, offline, last seen. One iPhone can pair with several hosts. Tap one to see its projects.</span></button><button type="button" role="tab" data-moment="sessions" aria-selected="false" tabindex="-1"><b>Sessions, like chats</b><span>Every project Claude Code has worked in on that host, and every session in it, the ones you started in a terminal included. Those that need you are on top.</span></button><button type="button" role="tab" data-moment="chat" aria-selected="false" tabindex="-1"><b>The whole session</b><span>Messages, tool calls, diffs and code as Claude Code wrote them, live while it works. Type or dictate the next message, attach a photo or a file, press Stop.</span></button><button type="button" role="tab" data-moment="approve" aria-selected="false" tabindex="-1"><b>Approve or Deny</b><span>You see the exact command or edit before you decide, and a warning when it would run outside the sandbox. Deny is one tap. Approve asks for Face ID, every time.</span></button><button type="button" role="tab" data-moment="lock" aria-selected="false" tabindex="-1"><b>It tells you when it needs you</b><span>One alert, "Claude Code needs you", with no project, command or file in it. The Live Activity shows the session's state on the Lock Screen and in the Dynamic Island.</span></button><button type="button" role="tab" data-moment="usage" aria-selected="false" tabindex="-1"><b>How much is left</b><span>How full the conversation's memory is, your plan's 5-hour and weekly limits, and when they reset.</span></button><button type="button" role="tab" data-moment="settings" aria-selected="false" tabindex="-1"><b>A short settings screen</b><span>Light or dark, and which requests alert you: all sessions, only the ones started from this iPhone, or none. Privacy, terms and support are here too.</span></button><button type="button" role="tab" data-moment="purchase" aria-selected="false" tabindex="-1"><b>Pay once, after it works</b><span>Pairing and the project list are free, so you see it work with your own host first. One purchase of $14.99 opens sessions and answers on every host you pair. No subscription.</span></button></div><div class="moment-texts"><p data-moment-text="hosts">Every host you paired and its state: online, paused, offline, last seen. One iPhone can pair with several hosts. Tap one to see its projects.</p><p data-moment-text="sessions">Every project Claude Code has worked in on that host, and every session in it, the ones you started in a terminal included. Those that need you are on top.</p><p data-moment-text="chat">Messages, tool calls, diffs and code as Claude Code wrote them, live while it works. Type or dictate the next message, attach a photo or a file, press Stop.</p><p data-moment-text="approve">You see the exact command or edit before you decide, and a warning when it would run outside the sandbox. Deny is one tap. Approve asks for Face ID, every time.</p><p data-moment-text="lock">One alert, "Claude Code needs you", with no project, command or file in it. The Live Activity shows the session's state on the Lock Screen and in the Dynamic Island.</p><p data-moment-text="usage">How full the conversation's memory is, your plan's 5-hour and weekly limits, and when they reset.</p><p data-moment-text="settings">Light or dark, and which requests alert you: all sessions, only the ones started from this iPhone, or none. Privacy, terms and support are here too.</p><p data-moment-text="purchase">Pairing and the project list are free, so you see it work with your own host first. One purchase of $14.99 opens sessions and answers on every host you pair. No subscription.</p></div></div>
-      <div class="pdemo-phone"><div class="phone " data-phone data-base="" data-start="approve" data-theme="light">
-        <div class="phone-screen"><div class="phone-ui"><div class="p-status" aria-hidden="true"><b>9:41</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div><div class="p-layer"><div class="p-scr" data-glow="needs">
-      <div class="p-bar"></div>
-      <div class="p-body"><h3 class="p-large">Inbox</h3><p class="p-summary c-needs">2 need you · 1 finished</p><article class="p-card" data-req="cmd"><div class="p-card-h"><svg class="mascot" width="40" height="46" viewBox="0 0 20 23" aria-hidden="true"><use href="#m-ask"/></svg><div><b>Run this command?</b><small>Add VAT fields to invoices · payments-api · just now</small></div></div>
-      <div class="p-well"><span class="p-well-cap"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m7 10 2.500 2L7 14M12 14.500h4"/></svg>Bash</span><code>npm run db:migrate -- --env staging</code></div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="cmd">Deny</button><button type="button" class="p-approve" data-approve="cmd"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Approve</button></div>
-      <button type="button" class="p-again" data-approve="cmd"><b>Don’t ask again this session</b><code>npm run db:migrate *</code></button></article><article class="p-card" data-req="question"><div class="p-card-h"><svg class="mascot" width="56" height="42" viewBox="0 0 28 21" aria-hidden="true"><use href="#m-question"/></svg><div><b>Claude Code asks</b><small>Dashboard charts · aurora-web · just now</small></div></div>
-      <p class="p-card-note">Your answer goes to Claude Code and the session continues.</p>
-      <p class="p-q">Which chart library should the dashboard use?</p>
-      <div class="p-opts" role="radiogroup" aria-label="Which chart library should the dashboard use?"><button type="button" role="radio" aria-checked="false" data-pick="Recharts"><i></i>Recharts</button><button type="button" role="radio" aria-checked="false" data-pick="visx"><i></i>visx</button></div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="question">Decline</button><button type="button" class="p-approve" data-approve="question" disabled><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/></svg>Send</button></div></article><h4 class="p-sec">Finished</h4><article class="p-notice done"><svg class="mascot" width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><use href="#m-done"/></svg><div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></article></div><nav class="p-tabs" aria-label="Unibrow tabs"><button type="button" class="p-tab" data-tab="projects"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/></svg><span>Projects</span></button><button type="button" class="p-tab on" data-tab="inbox" aria-current="page"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/></svg><span>Inbox</span><em aria-label="3 waiting">3</em></button><button type="button" class="p-tab" data-tab="hosts"><svg class="pi " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/></svg><span>Hosts</span></button></nav></div></div></div></div><button class="phone-side" type="button" data-phone-side aria-label="Side button: lock or wake the iPhone"></button>
-      </div></div>
-    </div>
-    <p class="sr" aria-live="polite" data-phone-live></p>
-    <p class="limits">Safe to carry. The iPhone cannot delete a session, switch to bypass permissions, change Claude Code's settings or browse your files, and every approval needs your Face ID. It runs the rules of your own harness, and only those.</p>
-    <div class="pdemo-cta">
-      <a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span class="dl-txt">Download on the App Store<small>Free to download and pair · $14.99 once for sessions and answers · No subscription</small></span></a>
-      <p>See your own projects on the phone before you pay anything. <a href="iphone/">More about the iPhone app</a></p>
-    </div>
-  </div>
-</section>
-
-<!-- Steps -->
-<section class="sec" id="how">
-  <div class="wrap">
-    <h2 class="narrow">Install, connect, answer. Add the iPhone when you want it.</h2>
-    <ol class="steps"><li><h3>Install on the host</h3><p>Download the app or use Homebrew. Open Unibrow and choose Connect. It adds its hooks to <code>~/.claude/settings.json</code>, changes nothing else and saves a copy of the file first.</p></li><li><h3>Answer from the notch</h3><p>Start a new Claude Code session, or restart the ones that were already open. When a number appears in the notch, hover, read, click.</p></li><li><h3>Pair your iPhone</h3><p>Get Unibrow: Agent Remote from the App Store. On the host choose Pair iPhone, type the 6-digit code into the iPhone and check that both show the same check value. Buy once when you want sessions and answers.</p></li></ol>
-    <p class="fine">The host and the iPhone must be signed in to the same Apple Account, and the host has to be on, awake and logged in.</p>
-  </div>
-</section>
-
-<!-- Privacy & trust -->
+<!-- Privacy and security -->
 <section class="sec" id="privacy">
-  <div class="wrap trust">
-    <div class="trust-head">
-      <h2>It never decides for you.</h2>
-      <p class="sub">Unibrow shows requests and passes your answer back. That is the whole job, on the host and on the iPhone.</p>
-      <p class="trust-link"><a class="tlink" href="privacy/">Session content is stored in iCloud's encrypted fields.</a></p>
-    </div>
-    <ul class="trust-list"><li><b>No auto-approve.</b> There is no mode that approves on its own. Every Allow is your click, and every Approve on the iPhone is your Face ID.</li><li><b>Nothing hidden.</b> Long or multi-line commands are flagged, invisible and control characters are shown escaped, and a command that would run outside the sandbox says so.</li><li><b>The terminal still works.</b> Answer in any of the three places: terminal, notch, iPhone. The first answer wins and the others drop the request. Quit or pause Unibrow and Claude Code asks in the terminal as always.</li><li><b>No servers of ours.</b> Without an iPhone, your requests stay on your host: Claude Code talks to Unibrow over a private local socket only your user can open. The only thing the app asks the network for is a newer version of itself, from GitHub: once a day, and when you choose Check for Updates.</li><li><b>Your own iCloud, and nobody else's.</b> Pair an iPhone and the two apps exchange sessions and answers through your private iCloud database. It belongs to your Apple Account; we have no access to it and no copy of it.</li><li><b>No open ports, no accounts.</b> The host does not listen on the network and you do not sign up for anything. There is nothing to forward on a router and no relay to trust.</li><li><b>Answers are signed.</b> Every command from the iPhone is signed with a key that never leaves the phone, and the host runs nothing that is not. Approvals use a second key that only Face ID unlocks.</li><li><b>The phone is never more than the terminal.</b> A session started from the iPhone loads the same settings, deny rules, hooks and sandbox as one started in your terminal. The phone cannot widen them.</li><li><b>No analytics in the apps.</b> No tracking, no crash reporting, no third-party code. This website counts visits with Cloudflare Web Analytics, without cookies; the apps do not.</li><li><b>Signed, notarized, verified updates.</b> The app is signed and notarized. An update is installed only if it matches its published checksum and is signed by the same developer; otherwise nothing changes.</li><li><b>Leaves when you say so.</b> Disconnect takes Unibrow's hooks out of Claude Code's settings. Unpair deletes that host's data from your iCloud. Uninstall Unibrow… removes the app and everything it keeps.</li><li><b>Open core.</b> The notch app is open source under the MIT license: the code that reads your requests is <a href="https://github.com/andriitk/unibrow">on GitHub</a>. The iPhone link and the iPhone app are closed source.</li><li>Read the privacy policy</li></ul>
+  <div class="wrap">
+    <h2 class="narrow">It never decides for you.</h2>
+    <div class="shown trust-cards"><article class="show"><div class="show-art" aria-hidden="true"><div class="trust-art tap"><span class="a a-ok">Allow</span><span class="fid"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg></span></div></div><h3>No auto-approve</h3><p>Every Allow is your click. Every Approve is your Face ID.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="trust-art link"><span><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span><i></i><span class="cloud"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M9 19.500a6 6 0 0 1-.8-11.950A8 8 0 0 1 23.700 9.500 5 5 0 0 1 23 19.500z"/></svg></span><i></i><span><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg></span></div></div><h3>No servers of ours</h3><p>Host and iPhone talk through your own private iCloud.</p></article><article class="show"><div class="show-art" aria-hidden="true"><div class="trust-art none"><span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span><span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span></div></div><h3>No accounts, no ports</h3><p>Nothing to sign up for or to open.</p></article></div>
+    <p class="more-link"><a class="tlink" href="privacy/">Privacy policy</a></p>
   </div>
 </section>
 
@@ -547,11 +362,10 @@ This request would exceed your rate limit.</div></div>
   <div class="wrap">
     <div class="head">
       <h2>Free. Then $14.99, once.</h2>
-      <p class="sub">The app for your macOS host is free. The iPhone app is free to download and pair. One purchase opens the rest, on every host you pair. We run no servers, so there is nothing to bill you for each month.</p>
+      <p class="sub">Pair your iPhone free, see your own projects on it, then decide.</p>
     </div>
-    <div class="plans"><article class="plan"><h3>Unibrow for macOS</h3><p class="plan-price">Free</p><ul><li>Every request in the notch, on any macOS host</li><li>Permission requests, questions, plans, MCP forms, alerts</li><li>The <code>unibrow</code> command</li><li>Open core, MIT license</li></ul><a class="btn btn-primary" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download for macOS</a></article><article class="plan"><h3>iPhone: free part</h3><p class="plan-price">$0</p><ul><li>Download Unibrow: Agent Remote</li><li>Pair as many hosts as you have</li><li>See the project list of each host</li></ul><a class="btn btn-ghost" href="iphone/#get" data-appstore><svg class="icon" aria-hidden="true"><use href="#i-iphone"/></svg>Download on the App Store</a></article><article class="plan"><h3>iPhone: the one purchase</h3><p class="plan-price">$14.99 once</p><ul><li>Approve, deny and answer with Face ID, so a session does not wait until you are back</li><li>Read every session and follow a running one live</li><li>Start sessions and send messages</li><li>Alerts, Live Activity, usage</li><li>Covers every host you pair, with no fee per host</li></ul><p class=plan-note>Bought inside the app. Charged once to your Apple Account. Nothing renews.</p></article></div>
-    <p class="plans-line">You pay only after you have seen it work on your own setup: pair your host, see your projects on the phone, then decide.</p>
-    <p class="fine center">Price in US dollars; the App Store shows it in your currency. Restore Purchases is in the app's Settings. Refunds are handled by Apple.<br><a href="terms/">Terms of Use</a> · <a href="privacy/">Privacy Policy</a></p>
+    <div class="plans two"><article class="plan"><h3>Free</h3><ul><li>The macOS app</li><li>Pairing</li><li>Your project list</li></ul></article><article class="plan"><h3>$14.99 once</h3><ul><li>Sessions and messages</li><li>Approvals with Face ID</li><li>Alerts, on every host you pair</li></ul></article></div>
+    <p class="fine center">No subscription. Restore Purchases in Settings. Refunds by Apple.<br><a href="terms/">Terms of Use</a> · <a href="privacy/">Privacy Policy</a></p>
   </div>
 </section>
 
@@ -561,13 +375,10 @@ This request would exceed your rate limit.</div></div>
     <h2 class="center">Questions, answered.</h2>
     <div class="faq">
       <details id="q1"><summary>What does Connect change on my machine?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>It adds Unibrow's hooks to <code>~/.claude/settings.json</code> and nothing else. The file as it was is saved beside it as <code>settings.json.before-unibrow</code>. Disconnect from Claude Code in the menu, or <code>unibrow disconnect</code>, removes exactly those hooks.</p></details><details id="q3"><summary>Is my code sent anywhere?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>Without an iPhone, no. Requests go over a private local socket to the app on the same host and stay in memory. The only thing the app asks the network for is a newer version of itself, from GitHub: once a day, and when you choose Check for Updates. If you pair an iPhone, what you see on the phone goes through your own private iCloud database and nowhere else. We have no server.</p></details><details id="q9"><summary>What goes through iCloud when I pair an iPhone?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>Three things, put by your host into your private iCloud database: a list of your Claude Code projects and sessions (names, times, state); the content of a session when you open it on the phone (messages, tool calls, file names and the files you ask for); and requests that wait for your answer. Your iPhone puts there the messages and files you send and your answers, each signed with a key that never leaves the phone.</p></details><details id="q10"><summary>What can the iPhone not do?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>It cannot delete or rename a session, switch a session to bypass permissions, change Claude Code's settings, install anything, or browse your files. It starts sessions only in projects Claude Code already knows on that host. A session from the phone loads the same settings, deny rules, hooks and sandbox as one in your terminal, so the phone can do what your terminal can do and never more.</p></details><details id="q13"><summary>What do I get for free, and what does the $14.99 open?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>The macOS app is free. The iPhone app is free to download; before paying you can pair as many hosts as you have and see the project list of each, which proves the setup works. One purchase of $14.99 opens the rest: reading sessions, sending messages, answering requests, alerts, the Live Activity and usage.</p></details><details id="q14"><summary>Is it a subscription?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>No. It is one purchase, charged once to your Apple Account. Nothing renews. We run no servers, so there is nothing to bill you for each month.</p></details><details id="q24"><summary>Does my host have to stay on?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <p>Yes. Claude Code runs on the host, so the host has to be on, awake and logged in, with Unibrow running. For an always-on host, turn on "Prevent automatic sleeping when the display is off" in System Settings › Energy. An offline host is grey on the phone and shows when it was last seen.</p></details><details id="q17"><summary>Is Unibrow an official Anthropic product?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>It adds Unibrow's hooks to <code>~/.claude/settings.json</code> and nothing else. The file as it was is saved beside it as <code>settings.json.before-unibrow</code>. Disconnect removes exactly those hooks.</p></details><details id="q2"><summary>Is my code sent anywhere?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>Without an iPhone, no: requests stay on your host, and the app only asks GitHub for a newer version of itself. With an iPhone, what you see there goes through your own private iCloud database. We have no server.</p></details><details id="q4"><summary>What can I do from the iPhone?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>See every project and session Claude Code has on your host, terminal sessions included. Read them live, send messages, answer requests with Face ID, start a session, take a terminal session over, or hand a phone session back to the host.</p></details><details id="q7"><summary>What is free, and what does the $14.99 open?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p>The macOS app is free. The iPhone app is free to download and pair, and shows each host's project list. One purchase of $14.99 opens sessions, messages, answers, alerts, the Live Activity and usage, on every host you pair.</p></details><details id="q10"><summary>Is Unibrow an official Anthropic product?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
         <p>No. Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p></details>
     </div>
     <p class="center more-link"><a class="tlink" href="faq/">All questions</a></p>
@@ -579,14 +390,12 @@ This request would exceed your rate limit.</div></div>
   <div class="wrap">
     <img src="assets/icon-256.png" alt="Unibrow app icon" width="128" height="128" loading="lazy">
     <h2>Give your notch a job.</h2>
-    <p class="sub">The macOS app is free: install it and choose Connect. The iPhone app is free to pair, so you see it work before you pay.</p>
     <div class="get" data-get>
       <div class="get-row">
         <div class="pill">
           <div class="pill-main">
-            <span class="pill-label">Free for macOS · open core<small class="ver" data-version>Latest release</small></span>
-            <a class="btn btn-primary btn-dl" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg"><svg class="dl-icon" aria-hidden="true"><use href="#i-download"/></svg><span class="dl-txt">Download for macOS<small>macOS 14+ · Apple silicon &amp; Intel</small></span></a>
-            <button class="btn btn-ghost btn-brew" type="button" aria-expanded="false" aria-controls="end-brew" data-brew-open><svg class="icon" aria-hidden="true"><use href="#i-prompt"/></svg>Homebrew</button>
+            <a class="btn btn-primary btn-dl" href="https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg" title="macOS 14 or later, Apple silicon and Intel. Open the disk image, drag Unibrow to Applications, then open it and choose Connect."><svg class="dl-icon" aria-hidden="true"><use href="#i-download"/></svg><span class="dl-txt">Download for macOS<small class="ver" data-version>Latest release</small></span></a>
+            <button class="btn btn-ghost btn-brew" type="button" aria-expanded="false" aria-controls="end-brew" data-brew-open title="Run the command in Terminal, then open Unibrow and choose Connect."><svg class="icon" aria-hidden="true"><use href="#i-prompt"/></svg>Homebrew</button>
           </div>
           <div class="pill-brew install" id="end-brew">
             <code><span class="p">$ </span><span class="cmd">brew install --cask andriitk/unibrow/unibrow</span></code>
@@ -594,15 +403,10 @@ This request would exceed your rate limit.</div></div>
             <button class="pill-x" type="button" aria-label="Close the Homebrew command" data-brew-close><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
         </div>
-        <a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span class="dl-txt">Download on the App Store<small>iPhone · iOS 26 or later</small></span></a>
+        <a class="store " href="iphone/#get" data-appstore><svg class="store-icon" aria-hidden="true"><use href="#i-iphone"/></svg><span>Download on the App Store</span></a>
       </div>
-      <p class="hint"><span class="h-dl">Open the disk image, drag Unibrow to Applications, then open it and choose Connect.</span> <span class="h-brew">Run the command in Terminal, then open Unibrow and choose Connect.</span></p>
     </div>
-    <p class="facts"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="facts-v" data-version-line></span>Signed and notarized. No account, no analytics.</span></p>
-    <p class="facts two">The iPhone app is free to download and pair, so you see it work with your own host first. Then $14.99 once opens sessions and answers. No subscription.</p>
-    <div class="cta-row">
-      <a class="btn btn-ghost" href="https://github.com/andriitk/unibrow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Star on GitHub</a>
-    </div>
+    <p class="facts">Free for macOS, open core. iPhone: free to pair, $14.99 once, no subscription.</p>
   </div>
 </section>
 
@@ -613,7 +417,7 @@ This request would exceed your rate limit.</div></div>
     <div class="foot-top">
       <div class="foot-brand">
         <a class="brand" href="#top" aria-label="Unibrow home"><img src="assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-        <p>Approve Claude Code from your notch, and from your iPhone. Open core.</p>
+        <p>Approve Claude Code from your notch, and from your iPhone.</p>
         <a class="foot-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
       </div>
       <nav class="foot-col" aria-label="Product">
@@ -661,6 +465,7 @@ This request would exceed your rate limit.</div></div>
 <!-- The released macOS version: a file of this site that a release rewrites. Nothing is asked from another server. -->
 <script src="assets/version.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/demo.js"></script>
 <script src="assets/notch.js"></script>
 <script src="assets/rig.js"></script>
 <script src="assets/phone.js"></script>

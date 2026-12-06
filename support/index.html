@@ -24,7 +24,7 @@
 /* Before the first paint, so the page never jumps: which host the demo shows (notch or island for the header too),
    and whether this browser gets the scroll reveal. */
 try { var q = new URLSearchParams(location.search), d = q.get('device') || localStorage.getItem('unibrow.device');
-  if (['macbook', 'island', 'imac', 'mini', 'studio', 'cli'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
+  if (['macbook', 'island', 'imac', 'headless'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
   document.documentElement.dataset.device = d; document.documentElement.dataset.cutout = d === 'island' ? 'island' : 'notch'; } catch (e) {}
 document.documentElement.classList.add('js');
 try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
@@ -82,13 +82,13 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
 <header class="nav">
   <div class="nav-in">
     <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-    <nav class="nav-links" aria-label="Site"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="./" aria-current="page">Support</a></nav>
+    <nav class="nav-links" aria-label="Site"><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a></nav>
     <a class="nav-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
     <a class="btn btn-ghost nav-phone" href="../iphone/#get" data-appstore>Get the iPhone app</a>
     <a class="btn btn-primary" href="../#install">Install</a>
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-lines"/></svg></button>
     <div class="nav-panel" id="nav-panel">
-      <nav aria-label="Site, all pages"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="./" aria-current="page">Support</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
+      <nav aria-label="Site, all pages"><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
       <a class="btn btn-ghost" href="../iphone/#get" data-appstore>Get the iPhone app</a>
     </div>
   </div>
@@ -155,7 +155,7 @@ try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-moti
     <div class="foot-top">
       <div class="foot-brand">
         <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
-        <p>Approve Claude Code from your notch, and from your iPhone. Open core.</p>
+        <p>Approve Claude Code from your notch, and from your iPhone.</p>
         <a class="foot-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
       </div>
       <nav class="foot-col" aria-label="Product">
