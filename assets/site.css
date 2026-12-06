@@ -1375,3 +1375,6 @@ html:not(.js) .mascot use { animation: none; }
 .ex-island .acts .sp { flex: 1 1 0; }
 .ex-island .acts .a { flex: none; white-space: nowrap; }
 .ex-island .acts .a:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The page you are on is marked in the header, and in the menu on a narrow screen. */
+.nav-links a[aria-current] { color: var(--text); background: rgba(255,236,214,.1); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; }
+@media (max-width: 1180px) { .nav-panel nav a[aria-current]::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); } }
