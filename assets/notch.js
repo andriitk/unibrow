@@ -474,7 +474,7 @@
     reqsEl.innerHTML = ''; alertsEl.innerHTML = ''; finEl.innerHTML = '';
     clearTimeout(tuckT); resetTerms();
     setOpen(false); update();
-    runsEl.innerHTML = ''; Object.values(terms).forEach(t => { t.el.classList.remove('away'); t.app = t.el.dataset.app; t.el.querySelector('.wa').textContent = t.app; });
+    Object.values(terms).forEach(t => { t.el.classList.remove('away'); t.app = t.el.dataset.app; t.el.querySelector('.wa').textContent = t.app; });
     renderStatus();
   }
 
@@ -710,8 +710,11 @@
   function menuItems() {
     const n = queue.filter(sl => sl._it.kind !== 'alert' && !sl.dataset.gone).length;
     const status = menu.paused ? 'Paused' : n === 0 ? 'No pending approvals' : n === 1 ? '1 pending approval' : `${n} pending approvals`;
+    const forPhone = Object.keys(D.state.where).filter(k => D.state.where[k] === 'phone').length;
     return [
-      ['header', 'Remote'], ['button', 'pair', 'Pair iPhone…'], ['sep'],
+      ['header', 'Remote'], ['phone', 'iPhone 18 Pro Max'],
+      ...(forPhone ? [['text', forPhone === 1 ? '1 iPhone session running' : forPhone + ' iPhone sessions running']] : []),
+      ['button', 'pauseRemote', 'Pause Remote'], ['button', 'unpair', 'Disconnect iPhone…'], ['button', 'rebuild', 'Rebuild Index'], ['sep'],
       ['header', 'Notch'], ['text', status],
       ['toggle', 'paused', 'Pause (ask in Terminal)'], ['toggle', 'playSound', 'Play Sound'],
       ...(menu.playSound ? [['sounds']] : []),
@@ -733,6 +736,7 @@
         case 'header': return `<div class="mi-h" role="presentation">${esc(a)}</div>`;
         case 'text': return `<div class="mi" role="menuitem" aria-disabled="true">${esc(a)}</div>`;
         case 'note': return `<div class="mi" role="menuitem" aria-disabled="true" aria-label="${esc(a)}, ${esc(b)}"><svg class="ph" viewBox="0 0 10 14" aria-hidden="true"><rect x="1.3" y=".9" width="7.4" height="12.2" rx="2"/><path d="M4 2.9h2"/></svg>${esc(a)}<span class="mi-badge">${esc(b)}</span></div>`;
+        case 'phone': return `<div class="mi" role="menuitem" aria-disabled="true" aria-label="${esc(a)}, connected"><svg class="ph" viewBox="0 0 10 14" aria-hidden="true"><rect x="1.3" y=".9" width="7.4" height="12.2" rx="2"/><path d="M4 2.9h2"/></svg>${esc(a)}<i class="mi-on" aria-hidden="true"></i></div>`;
         case 'sep': return '<div class="mi-sep" role="separator"></div>';
         case 'toggle': return `<button type="button" class="mi" role="menuitemcheckbox" aria-checked="${menu[a]}" data-k="${a}" tabindex="-1">${ck}${esc(b)}</button>`;
         case 'button': return `<button type="button" class="mi" role="menuitem" data-k="${a}" tabindex="-1"${o.off ? ' aria-disabled="true"' : ''}>${esc(b)}${o.key ? `<span class="kbd" aria-hidden="true">${o.key}</span>` : ''}</button>`;
@@ -800,7 +804,9 @@
     closeMenu(true);
     narrate({ quit: 'Quit Unibrow: Claude Code asks in the terminal again, as always.', about: 'About Unibrow: version ' + APP_VERSION + '.',
       uninstall: 'In the app, this opens the uninstall dialog. Nothing is removed in this demo.',
-      pair: 'In the app, this shows a 6-digit code to type into your iPhone, then a check value to compare.' }[k]);
+      pauseRemote: 'In the app, this stops syncing with the iPhone. Nothing is deleted; resume any time.',
+      unpair: 'In the app, this disconnects the iPhone. Nothing is disconnected in this demo.',
+      rebuild: 'In the app, this rebuilds the index of projects and sessions the iPhone reads.' }[k]);
   });
   // Pointing at a day shows it on the line under the grid, in place of the total.
   const showDay = e => {
@@ -835,18 +841,8 @@
     scheduleAuto(); syncLive();
   }, { threshold: .3 }).observe(stage);
   // ---------- The link with the scenario (demo.js) and, through it, with the iPhone ----------
-  // Sessions that run for the iPhone have no window on the host: a small label on the desktop stands for each.
-  const runsEl = document.createElement('div');
-  runsEl.className = 'runs'; runsEl.setAttribute('aria-hidden', 'true');
-  stage.appendChild(runsEl);
-  const pill = id => runsEl.querySelector(`[data-id="${id}"]`);
-  function addPill(id) {
-    if (pill(id)) return;
-    const se = D.session(id), el = document.createElement('span');
-    el.className = 'run'; el.dataset.id = id;
-    el.innerHTML = `<i></i><b>${esc(D.projectOf(id))}</b><span>${esc(se.title)}</span><em>runs for the iPhone</em>`;
-    runsEl.appendChild(el);
-  }
+  // A session the host runs for the iPhone has no window and no label on the desktop: the Unibrow menu counts it
+  // ("1 iPhone session running"), and its requests come to the notch like any other.
   D.host({ headless, canAuto: () => !reduce && inView && !document.hidden && !paused() });
   D.on(ev => {
     const term = ev.request && terms[ev.request.project];
@@ -885,20 +881,17 @@
         if (t) { tAnswer(t, [['me', '> ' + ev.text]]); spotlight(ev.project); narrate('Sent from the iPhone: the message is in the session on the host.'); }
         break;
       }
-      case 'new': addPill('new'); narrate('New session from the iPhone: it runs on the host, with no window.'); break;
-      case 'gone': pill(ev.id)?.remove(); break;
+      case 'new': narrate('New session from the iPhone: it runs on the host with no window. The Unibrow menu counts it.'); break;
       case 'stop': if (terms[ev.project]) tAnswer(terms[ev.project], [['', '  ⎿ Interrupted · What should Claude do instead?']], 'stop'); break;
       case 'takeover': {
         const t = terms[ev.id];
         if (!t) break;
         t.el.classList.add('away'); t.state = 'stop'; t.stat.hidden = true;
-        addPill(ev.id);
         narrate(`Take over: Claude Code stops in ${headless() ? 'the terminal' : t.app}, and the session goes on for the iPhone.`);
         break;
       }
       case 'open': {
         const t = terms[ev.id];
-        pill(ev.id)?.remove();
         if (t) {
           t.el.classList.remove('away'); t.app = 'Terminal'; t.el.querySelector('.wa').textContent = 'Terminal';
           t.secs = 0; tWork(t);
@@ -908,6 +901,7 @@
       }
       case 'touch': renderStatus(); break;
     }
+    renderMenu();
   });
   document.addEventListener('unibrow:device', () => { scheduleAuto(); syncLive(); });
   raise(terms['payments-api']);

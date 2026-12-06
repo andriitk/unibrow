@@ -23,11 +23,12 @@
     folder: '<path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/>',
     tray: '<path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/>',
     display: '<rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/>',
-    laptop: '<rect x="4.500" y="5.500" width="15" height="10" rx="1.500"/><path d="M2.500 18.500h19"/>',
-    mini: '<rect x="3" y="8.500" width="18" height="7" rx="2.200"/><path d="M6.500 12.200h3"/><circle cx="17.300" cy="12.200" r=".4" fill="currentColor"/>',
+    laptop: '<path d="M6 6.500h12a1 1 0 0 1 1 1v7.500H5V7.500a1 1 0 0 1 1-1z"/><path d="M2.500 17.500h19"/>',
+    mini: '<rect x="3" y="8.500" width="18" height="7" rx="2.200"/><path d="M6.500 12h.01M9.300 12h.01M17 12h.500"/>',
     branch: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10c0 3-3.500 3.500-7 4.500"/>',
     term: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m7 10 2.500 2L7 14M12 14.500h4"/>',
     doc: '<path d="M7 3.500h7l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-9.500A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500z"/><path d="M9 12h6M9 15.500h6"/>',
+    docplus: '<path d="M7 3.500h7l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-9.500A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500z"/><path d="M12 10.500v6M9 13.500h6"/>',
     pencil: '<path d="M4 20l1-4L16.500 4.500a1.800 1.800 0 0 1 2.600 0l.4.400a1.800 1.800 0 0 1 0 2.600L8 19z"/>',
     copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="2.200"/><path d="M5.500 15.500h-.500a1.500 1.500 0 0 1-1.500-1.500V5a1.500 1.500 0 0 1 1.500-1.500H14A1.500 1.500 0 0 1 15.500 5v.500"/>',
     faceid: '<path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9.500v1.300M15 9.500v1.300M12 9.500v3.200h-.900M9 15.200c1.800 1.400 4.200 1.400 6 0"/>',
@@ -39,6 +40,18 @@
     half: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 1 0-17z" fill="currentColor"/>',
     sun: '<circle cx="12" cy="12" r="3.800"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/>',
     moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+    handfill: '<path fill="currentColor" stroke="none" d="M8.600 3.800a1.300 1.300 0 0 1 2.600 0v6h.6V2.800a1.300 1.300 0 0 1 2.600 0v7h.6V4a1.300 1.300 0 0 1 2.600 0v9.200h.6V7.800a1.200 1.200 0 0 1 2.400 0v7.400a7 7 0 0 1-7 6.800h-.9c-2.400 0-4.200-1.100-5.600-3.200L3.300 13.600a1.500 1.500 0 0 1 2.500-1.700l2.200 2.700h.6z"/>',
+    termfill: '<path fill="currentColor" stroke="none" d="M5.500 5h13A2.500 2.500 0 0 1 21 7.500v9a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-9A2.500 2.500 0 0 1 5.500 5zm1.300 4.400 2.700 2.200-2.700 2.200 1 1.200 4.100-3.400-4.100-3.400zm5 4.800v1.500h5v-1.500z"/>',
+    shield: '<path fill="currentColor" stroke="none" d="M12 2.500 20 5.500v5.600c0 4.800-3.200 8.600-8 10.400-4.800-1.800-8-5.600-8-10.400V5.500zm-1 5v6h2v-6zm0 7.500v2h2v-2z"/>',
+    flag: '<path d="M6 21V4M6 5h11l-2.200 4L17 13H6"/>',
+    ext: '<path d="M8 16 16.500 7.500M9.500 7.500h7v7"/>',
+    info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.2"/>',
+    pace: '<path d="M4.600 17a8.500 8.500 0 1 1 14.800 0"/><path d="m12 13 4-4.500"/><circle cx="12" cy="13" r="1.300" fill="currentColor" stroke="none"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.800"/><rect x="13" y="4" width="7" height="7" rx="1.800"/><rect x="4" y="13" width="7" height="7" rx="1.800"/><rect x="13" y="13" width="7" height="7" rx="1.800"/>',
+    docs: '<path d="M9.500 3.500h6l4 4v9a1.500 1.500 0 0 1-1.500 1.500h-8.500A1.500 1.500 0 0 1 8 16.500V5a1.500 1.500 0 0 1 1.500-1.500z"/><path d="M5 7.500v11.500A1.500 1.500 0 0 0 6.500 20.500H15"/>',
+    clip: '<rect x="5.500" y="5" width="13" height="16" rx="2.200"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h4"/>',
+    phonein: '<rect x="4" y="3" width="10" height="18" rx="2.500"/><path d="M12.500 12H21M17.500 8.500 21 12l-3.500 3.500"/>',
+    stopc: '<circle cx="12" cy="12" r="8.500"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>',
     stop: '<rect x="7" y="7" width="10" height="10" rx="2.200" fill="currentColor" stroke="none"/>',
     dots: '<circle cx="5.500" cy="12" r="1.600" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.600" fill="currentColor" stroke="none"/><circle cx="18.500" cy="12" r="1.600" fill="currentColor" stroke="none"/>',
     bolt: '<path fill="currentColor" stroke="none" d="M13.500 2.500 5 13.500h5.500l-1 8 8.500-11h-5.500z"/>',
@@ -55,8 +68,8 @@
   // ---------- Demo data (fictional). Requests, sessions and their state live in the shared store (demo.js). ----------
   const D = (typeof window !== 'undefined' && window.UnibrowDemo) || require('./demo.js');
   const HOSTS = [
-    { id: 'studio', name: 'Studio MacBook Pro', model: 'MacBook Pro (14-inch, 2024)', glyph: 'laptop' },
-    { id: 'closet', name: 'Closet Mac mini', model: 'Mac mini (2024) · no display', glyph: 'mini' }
+    { id: 'studio', name: 'MacBook Pro M4', model: 'MacBook Pro', glyph: 'laptop' },
+    { id: 'closet', name: 'Mac mini M6', model: 'Mac mini', glyph: 'mini' }
   ];
   const PROJECTS = [
     { id: 'payments-api', forge: true, time: 'just now' },
@@ -74,22 +87,23 @@
 
   const fresh = () => ({
     tab: 'inbox', stack: [], sheet: null, cover: null, islandOpen: false, hostMenu: false, menu: false,
-    host: 'studio', theme: 'light', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
+    host: 'studio', theme: 'dark', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
     finished: true, picked: {}, draft: '', faceid: null
   });
 
   // ---------- Pieces ----------
-  const statusBar = (time = '9:41') => `<div class="p-status" aria-hidden="true"><b>${time}</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div>`;
+  // Time on the left, then signal, Wi-Fi and battery: three small drawings on one baseline.
+  const statusBar = (time = '9:41') => `<div class="p-status" aria-hidden="true"><b>${time}</b><span class="p-stat"><svg viewBox="0 0 18 12" width="18" height="12"><rect y="7.500" width="3" height="4.500" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12" width="17" height="12"><path d="M8.500 2.300c2.300 0 4.400.900 6 2.400.200.200.500.200.700 0l.800-.900a.500.500 0 0 0 0-.700A10.800 10.800 0 0 0 8.500 0C5.700 0 3 1.100 1 3.100a.500.500 0 0 0 0 .700l.800.900c.200.200.500.200.700 0a8.700 8.700 0 0 1 6-2.400z"/><path d="M8.500 6.300c1.200 0 2.300.400 3.200 1.200.200.200.500.200.700 0l.800-.900a.500.500 0 0 0 0-.700 7 7 0 0 0-9.400 0 .500.500 0 0 0 0 .700l.800.900c.200.200.500.200.700 0 .900-.800 2-1.200 3.200-1.200z"/><path d="M10.700 9.100a.500.500 0 0 0 0-.700 3.300 3.300 0 0 0-4.400 0 .500.500 0 0 0 0 .700l1.800 2c.200.300.600.300.800 0z"/></svg><svg viewBox="0 0 28 13" width="28" height="13"><rect x=".5" y=".5" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2.400"/><path d="M26 4.300v4.400c.900-.300 1.500-1.200 1.500-2.200s-.600-1.900-1.500-2.200z" opacity=".45"/></svg></span></div>`;
 
   function tabBar(s) {
     const n = pending().length + (s.finished ? 1 : 0);
-    const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
+    const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' p-on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
     return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'folder', 'Projects')}${t('inbox', 'tray', 'Inbox')}${t('hosts', 'display', 'Hosts')}</nav>`;
   }
   const host = s => HOSTS.find(h => h.id === s.host);
   const glass = (inner, attrs = '') => `<button type="button" class="p-glass" ${attrs}>${inner}</button>`;
   const pending = () => D.state.pending;
-  const ringOf = st => ({ needs: 'needs', running: 'running' }[st] || '');
+  const ringOf = st => ({ needs: 'p-needs', running: 'p-running' }[st] || '');
   // The sessions of a project: the one started from this iPhone (if any), then the one that runs in a terminal.
   const sessionIds = project => (D.state.fresh && D.state.fresh.project === project ? ['new'] : []).concat(project);
 
@@ -98,7 +112,7 @@
     const rows = (closet ? PROJECTS.slice(1, 3) : PROJECTS).map(p => {
       const ids = p.idle || closet ? [] : sessionIds(p.id);
       const n = ids.reduce((k, id) => k + D.pendingFor(id).length, 0), run = ids.filter(id => D.statusOf(id) === 'running').length;
-      const ring = n ? 'needs' : run ? 'running' : '';
+      const ring = n ? 'p-needs' : run ? 'p-running' : '';
       const words = [n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : '', run ? `<span class="c-run">${run} running</span>` : ''].join('');
       const branch = D.sessions[p.id] ? D.sessions[p.id].branch : '';
       return `<button type="button" class="p-row" ${p.idle || closet ? 'data-dead' : `data-go="sessions:${p.id}"`}>
@@ -115,91 +129,117 @@
       </div>${tabBar(s)}</div>`;
   }
 
+  // What the session waits for, in the app's words; the state line under a session's title.
+  const waitWord = id => { const k = D.pendingFor(id)[0], kind = k && D.requests[k].kind; return kind === 'question' ? 'Question' : kind === 'plan' ? 'Plan to review' : 'Approval'; };
+  const stateWord = id => {
+    const st = D.statusOf(id);
+    if (st === 'needs') return `<span class="c-needs">${waitWord(id)}</span>`;
+    if (st === 'running') return '<span class="c-run">Running</span>';
+    return D.state.where[id] === 'phone' ? '<span>Ready</span>' : '<span class="acc">In terminal</span>';
+  };
+  const firstLine = k => D.requests[k].body.split('\n')[0].replace(' && \\', '').replace(/​/g, '⟨U+200B⟩');
   const lastLine = id => {
     const p = D.pendingFor(id)[0], log = D.state.log[id] || [], last = log[log.length - 1], se = D.session(id);
-    if (p) return 'Approve: ' + (D.requests[p].kind === 'question' ? D.requests[p].q : D.requests[p].body.split('\n')[0].replace(' && \\', ''));
-    if (last) return last.t === 'me' ? last.text : last.t === 'reply' ? last.text.slice(0, last.shown) || 'Thinking…' : last.t === 'end' ? se.reply : last.phone;
-    return se.steps.length ? se.steps[se.steps.length - 1][1] + '…' : 'Thinking…';
+    if (p) return D.requests[p].kind === 'question' ? D.requests[p].q : 'Approve: ' + (D.requests[p].kind === 'plan' ? 'the plan' : D.requests[p].kind === 'edit' ? 'Edit ' + D.requests[p].body.split('/').pop() : firstLine(p));
+    if (last) return last.t === 'me' ? last.text : last.t === 'reply' ? last.text.slice(0, last.shown) || se.intro || se.prompt : last.t === 'end' ? se.reply : last.phone;
+    return se.intro || se.prompt;
   };
   function sessions(s, project) {
-    const row = (go, emoji, ring, title, time, line, mark) => `<button type="button" class="p-row chat" ${go ? `data-go="${go}"` : 'data-dead'}>
+    const row = (go, emoji, ring, title, time, line, mark) => `<button type="button" class="p-row p-chatrow" ${go ? `data-go="${go}"` : 'data-dead'}>
       <span class="p-ava ${ring}" aria-hidden="true">${emoji}</span>
       <span class="p-row-main"><span class="p-row-top"><b>${esc(title)}</b><time class="${ring ? 'acc' : ''}">${time}</time></span>
-      <span class="p-row-line ${ring === 'needs' ? 'c-needs' : ''}">${esc(line)}</span></span>${mark || ''}${ic('chev', 'p-chev')}</button>`;
-    const by = { needs: '', running: '', rest: '' };
+      <span class="p-row-2"><span class="p-row-line ${ring === 'p-needs' ? 'c-needs' : ''}">${esc(line)}</span>${mark || ''}</span></span>${ic('chev', 'p-chev')}</button>`;
+    const by = { needs: '', running: '', host: '', rest: '' };
     sessionIds(project).forEach(id => {
-      const st = D.statusOf(id), se = D.session(id), k = st === 'needs' ? 'needs' : st === 'running' ? 'running' : 'rest';
-      by[k] += row('chat:' + id, se.emoji, ringOf(st), se.title, '9:41', lastLine(id), st === 'needs' ? `<span class="p-mark needs">${ic('hand')}</span>` : st === 'running' ? `<span class="p-mark run">${ic('bolt')}</span>` : '');
+      const st = D.statusOf(id), se = D.session(id), k = st === 'needs' ? 'needs' : st === 'running' ? 'running' : D.state.where[id] === 'terminal' ? 'host' : 'rest';
+      by[k] += row('chat:' + id, se.emoji, ringOf(st), se.title, '9:41', lastLine(id), st === 'needs' ? `<span class="p-mark p-mark-needs">${ic('handfill')}</span>` : st === 'running' ? `<span class="p-mark p-mark-run">${ic('bolt')}</span>` : '');
     });
     const e = EARLIER[project];
     const sec = (cls, icon, label, rows) => rows ? `<h4 class="p-sec ${cls}">${icon ? ic(icon) : ''}${label}</h4><div class="p-group">${rows}</div>` : '';
-    const n = D.pendingFor(project).length, run = sessionIds(project).filter(id => D.statusOf(id) === 'running').length;
+    const n = sessionIds(project).reduce((k, id) => k + (D.pendingFor(id).length ? 1 : 0), 0), run = sessionIds(project).filter(id => D.statusOf(id) === 'running').length;
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Projects" class="p-glass p-round"')}<span class="p-glass p-pair"><button type="button" data-go="compose:${project}" aria-label="New session">${ic('compose')}</button><span aria-hidden="true">${ic('search')}</span></span></div>
       <div class="p-body"><h3 class="p-large">${project}</h3>
         <p class="p-path">${ic(PROJECTS.find(p => p.id === project).forge ? 'github' : 'folder')}${D.sessions[project].path}</p>
         <p class="p-words">${n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : ''}${run ? `<span class="c-run">${run} running</span>` : ''}</p>
-        ${sec('c-needs', 'hand', 'Needs you', by.needs)}${sec('c-run', '', 'Running', by.running)}
+        ${sec('c-needs', 'handfill', 'Needs you', by.needs)}${sec('c-run', 'bolt', 'Running', by.running)}${sec('', 'termfill', 'On the host', by.host)}
         ${sec('', '', 'Earlier', by.rest + row('', e[0], '', e[1], e[2], e[3]))}
       </div>${tabBar(s)}</div>`;
   }
 
-  // One request, as the app's card shows it: what is asked, the exact command or change, Deny and Approve.
+  // One request, as the app's card shows it: what is asked, where it comes from, the exact command or change,
+  // Deny and Approve. Approve asks for Face ID.
   function requestCard(s, key, where) {
     const r = D.requests[key], se = D.sessions[r.project];
     const place = where === 'inbox' ? `${esc(se.title)} · ${r.project} · just now` : 'just now';
     const head = `<div class="p-card-h">${art(r.kind === 'question' ? 'question' : 'ask')}<div><b>${r.title}</b><small>${place}</small></div></div>`;
-    const warn = r.warn ? `<span class="p-warn">${ic('warn')}${r.warn}</span>` : '';
+    const badges = (D.state.where[r.project] === 'terminal' ? `<span class="p-chip c-needs">${ic('termfill')}From ${esc(HOSTS[0].name)} · Terminal</span>` : '') + (r.outside ? `<span class="p-chip c-danger">${ic('shield')}Runs outside sandbox</span>` : '');
+    const labels = badges ? `<div class="p-chips">${badges}</div>` : '';
     if (r.kind === 'question') {
       const pick = s.picked[key];
-      return `<article class="p-card" data-req="${key}">${head}
+      return `<article class="p-card" data-req="${key}">${head}${labels}
       <p class="p-card-note">Your answer goes to Claude Code and the session continues.</p>
       <p class="p-q">${esc(r.q)}</p>
       <div class="p-opts" role="radiogroup" aria-label="${esc(r.q)}">${r.options.map((o, i) => `<button type="button" role="radio" aria-checked="${pick === i}" data-pick="${key}:${i}"><i></i>${o[0]}</button>`).join('')}</div>
       <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">Decline</button><button type="button" class="p-approve" data-approve="${key}" data-how="submit" ${pick === undefined ? 'disabled' : ''}>${ic('faceid')}Send</button></div></article>`;
     }
-    const shown = r.body.replace(/​/g, '\\u{200B}');
+    const shown = r.body.replace(/​/g, '⟨U+200B⟩');
     const well = r.kind === 'edit'
-      ? `<div class="p-well"><span class="p-well-cap">${ic('pencil')}${r.tool}</span><code>${esc(r.body)}</code><code class="rm">− ${esc(r.rm)}</code><code class="add">+ ${esc(r.add)}</code></div>`
-      : `<div class="p-well"><span class="p-well-cap">${ic(r.kind === 'plan' ? 'doc' : 'term')}${r.tool}</span><code class="pre">${esc(shown)}</code></div>`;
-    return `<article class="p-card" data-req="${key}">${head}${warn}${well}
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">${r.kind === 'plan' ? 'Keep Planning' : 'Deny'}</button><button type="button" class="p-approve" data-approve="${key}" data-how="allow">${ic('faceid')}Approve</button></div>
+      ? `<div class="p-well"><span class="p-well-cap">${ic('pencil')}${r.tool}</span><code>${esc(r.body)}</code><code class="p-rm">− ${esc(r.rm)}</code><code class="p-ad">+ ${esc(r.add)}</code></div>`
+      : r.kind === 'plan' ? `<p class="p-plan">${esc(shown.replace(/^# /, ''))}</p>`
+      : `<div class="p-well"><span class="p-well-cap">${ic('termfill')}${r.tool}</span><code class="p-pre">${esc(shown)}</code></div>`;
+    return `<article class="p-card" data-req="${key}">${head}${labels}${well}
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">${r.kind === 'plan' ? 'Keep planning' : 'Deny'}</button><button type="button" class="p-approve" data-approve="${key}" data-how="allow">${ic('faceid')}Approve</button></div>
       ${r.rule ? `<button type="button" class="p-again" data-approve="${key}" data-how="always"><b>Don’t ask again this session</b><code>${esc(r.rule)}</code></button>` : ''}</article>`;
   }
 
-  const logItem = e => e.t === 'me' ? `<p class="p-me">${esc(e.text)}</p>`
-    : e.t === 'reply' ? `<p class="p-say"${e.done ? '' : ' data-reply-live'}>${esc(e.text.slice(0, e.shown))}</p>`
-    : e.t === 'end' ? `<div class="p-end"><span class="p-copy" aria-hidden="true">${ic('copy')}</span><span class="p-crunch">✻ ${e.text}</span></div>`
-    : `<div class="p-step">${ic(e.ok ? 'term' : 'x')}<span><b>${esc(e.phone)}</b></span>${e.ok ? ic('check', 'ok') : ''}</div>`;
+  // A step of the session: what was done, the file or command under it, and the lines it changed.
+  const toolRow = (icon, title, sub, delta) => `<div class="p-step">${ic(icon)}<span><b>${esc(title)}</b>${sub ? `<code>${esc(sub)}</code>` : ''}</span>${delta ? `<em class="p-delta"><i class="p-plus">+${delta[0]}</i> <i class="p-minus">−${delta[1]}</i></em>` : ''}${ic('chev', 'p-chev')}</div>`;
+  const endRow = (icon, text, files) => `<div class="p-end"><span class="p-copy" aria-hidden="true">${ic('copy')}</span>${files ? `<span class="p-files">${ic('doc')}1 file <i class="p-plus">+${files[0]}</i> <i class="p-minus">−${files[1]}</i></span>` : ''}<span class="p-crunch">${icon}${text}</span></div>`;
+  function logItem(e) {
+    if (e.t === 'me') return `<p class="p-me">${esc(e.text)}</p>`;
+    if (e.t === 'reply') return `<p class="p-say"${e.done ? '' : ' data-reply-live'}>${esc(e.text.slice(0, e.shown))}</p>`;
+    if (e.t === 'end') return endRow('<i class="p-star">✻</i>', esc(e.text));
+    const r = e.key && D.requests[e.key];
+    if (!e.ok) return e.phone === 'Stopped' || (r && r.kind !== 'plan' && r.kind !== 'question') ? endRow(ic('stopc'), 'Stopped') : '';
+    if (!r) return '';
+    if (r.kind === 'edit') return toolRow('pencil', 'Edit ' + r.body.split('/').pop(), r.body, [1, 1]);
+    if (r.kind === 'command') return toolRow('term', 'Run ' + firstLine(e.key));
+    return '';
+  }
 
   function chat(s, id) {
-    const st = D.statusOf(id), se = D.session(id), where = D.state.where[id], compose = id === 'compose';
-    const items = `<p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
-      + se.steps.map(x => `<div class="p-step">${ic(x[0])}<span><b>${esc(x[1])}</b></span></div>`).join('');
+    const st = D.statusOf(id), se = D.session(id), where = D.state.where[id];
+    const items = `<p class="p-begin">${ic('flag')}Beginning of the session</p><p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
+      + se.steps.map(x => toolRow(x[0], x[1], x[3], x[4])).join('') + (se.mid ? `<p class="p-say">${esc(se.mid)}</p>` : '');
     const log = (D.state.log[id] || []).map(logItem).join('');
     const cards = D.pendingFor(id).map(k => requestCard(s, k, 'chat')).join('');
     const working = st === 'running';
-    const line = working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>Brewing…</p>` : '';
-    const stateLine = { needs: '<span class="c-needs">Needs you</span>', running: '<span class="c-run">Running</span>' }[st] || `<span>${st === 'stopped' ? 'Stopped' : 'Finished'}</span>`;
+    const line = st === 'needs' ? `<p class="p-line c-needs">${ic('handfill')}Waiting for you · ${waitWord(id)}</p>`
+      : working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>Thinking</p>` : '';
+    const hostName = esc(HOSTS[0].name);
+    const item = (act, icon, t, d) => `<button type="button" role="menuitem" data-act="${act}" data-id="${id}">${ic(icon)}<span><b>${t}</b><small>${d}</small></span></button>`;
     const move = where === 'phone'
-      ? (D.headless() ? '' : `<button type="button" role="menuitem" data-act="open" data-id="${id}">${ic('display')}<span><b>Open on Host</b><small>The phone stops running this session and it opens in Terminal.</small></span></button>`)
-      : `<button type="button" role="menuitem" data-act="takeover" data-id="${id}">${ic('hand')}<span><b>Take over</b><small>Continue this terminal session on the phone</small></span></button>`;
-    const menu = s.menu && move ? `<div class="p-pop p-menu" role="menu" aria-label="Session">${move}</div>` : '';
+      ? (D.headless() ? '' : item('open', 'laptop', 'Open on Host', `Stops the phone run and opens it in Terminal on ${hostName}`))
+      : item('takeover', 'phonein', 'Take over', 'Continue this terminal session on the phone');
+    const menu = s.menu ? `<div class="p-pop p-menu" role="menu" aria-label="Session">${item('quiet', 'docs', 'Files', 'Created or changed by this session')}${item('quiet', 'grid', 'Skills &amp; tools', 'Skills, commands, MCP servers, agents')}<hr>${move}${item('quiet', 'branch', 'Fork', 'New session with this history; this one stays as is')}<hr>${item('quiet', 'clip', 'Copy session ID', 'To resume it in a terminal later')}</div>` : '';
     return `<div class="p-scr p-chat" data-glow="${st === 'needs' ? 'needs' : 'amber'}" data-edge="bottom" data-live="${working}">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to the sessions" class="p-glass p-round"')}
-        <button type="button" class="p-glass p-title" ${move ? `data-act="menu" aria-expanded="${s.menu}" aria-label="${esc(se.title)}: session menu"` : `data-dead aria-label="${esc(se.title)}"`}><span class="p-ava sm ${ringOf(st)}" aria-hidden="true">${se.emoji}</span><span><b>${esc(se.title)}</b>${stateLine}</span><i class="p-where">${where === 'phone' ? ic('laptop') + 'iPhone' : esc(se.app)}</i></button>
-        <button type="button" class="p-glass p-ctx" data-sheet="usage" aria-label="Usage: conversation memory 38 % full"><svg viewBox="0 0 24 24" class="p-ring" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" stroke-dasharray="38 100"/></svg>38%</button></div>${menu}
+        <span class="p-glass p-title"><span class="p-ava p-ava-sm ${ringOf(st)}" aria-hidden="true">${se.emoji}</span><span><b>${esc(se.title)}</b>${stateWord(id)}</span></span>
+        <span class="p-glass p-tools"><button type="button" class="p-ctx" data-sheet="usage" aria-label="Usage: conversation memory 38 % full"><svg viewBox="0 0 24 24" class="p-ring" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" stroke-dasharray="38 100"/></svg>38%</button><button type="button" class="p-more" data-act="menu" aria-expanded="${s.menu}" aria-label="Session menu">${ic('dots')}</button></span></div>${menu}
       <div class="p-body p-stream" data-stream>${items}${log}${cards}${line}</div>
       ${composer(s, id, working && !s.draft)}</div>`;
   }
-  const composer = (s, id, stop) => `<form class="p-composer" data-send="${id}"><span class="p-glass p-round" aria-hidden="true">${ic('plus')}</span><span class="p-glass p-field"><input class="p-input" type="text" name="m" autocomplete="off" enterkeyhint="send" aria-label="Message Claude Code" placeholder="${esc(id.indexOf('compose') ? D.session(id).next : D.fresh.text)}" value="${esc(s.draft)}">${stop ? `<button type="button" class="p-stop" data-act="stop" data-id="${id}" aria-label="Stop the turn">${ic('stop')}</button>` : `<button type="submit" class="p-send" aria-label="Send the message">${ic('up')}</button>`}</span></form>`;
+  const composer = (s, id, stop) => `<form class="p-composer" data-send="${id}"><span class="p-glass p-round p-add" aria-hidden="true">${ic('plus')}</span><span class="p-glass p-field"><input class="p-input" type="text" name="m" autocomplete="off" enterkeyhint="send" aria-label="Message Claude Code" placeholder="Message Claude Code" value="${esc(s.draft)}">${stop ? `<button type="button" class="p-stop" data-act="stop" data-id="${id}" aria-label="Stop the turn">${ic('stop')}</button>` : `<button type="submit" class="p-send${s.draft ? ' p-ready' : ''}" aria-label="Send the message">${ic('up')}</button>`}</span></form>`;
 
   // "New session": started from the phone, in a project the host already knows.
   function compose(s, project) {
     return `<div class="p-scr p-chat" data-glow="amber" data-edge="bottom">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to the sessions" class="p-glass p-round"')}
-        <span class="p-glass p-title"><span class="p-ava sm" aria-hidden="true">${ic('compose')}</span><span><b>New session</b><span>${project}</span></span></span><span></span></div>
-      <div class="p-body p-stream" data-stream><div class="p-empty"><span class="p-empty-art">${art('question', 3)}</span><b>New session</b><span>Starts in ${project} on ${esc(host(s).name)}, with that project’s own rules and tools.</span></div></div>
+        <span class="p-glass p-title"><span class="p-ava p-ava-sm p-ava-new" aria-hidden="true">${ic('compose')}</span><span><b>New session</b><span>${project}</span></span></span><span class="p-glass p-round p-more" aria-hidden="true">${ic('dots')}</span></div>
+      <div class="p-body p-new"><h3 class="p-large">${project}</h3>
+        <p class="p-path">${ic(PROJECTS.find(p => p.id === project).forge ? 'github' : 'folder')}${D.sessions[project].path}</p>
+        <p class="p-foot p-flat">Claude Code starts a new session in this folder on ${esc(host(s).name)}. Approvals come to this iPhone.</p></div>
       ${composer(s, 'compose:' + project, false)}</div>`;
   }
 
@@ -207,75 +247,75 @@
     const n = pending().length, f = s.finished ? 1 : 0;
     const summary = [n ? `${n} need${n === 1 ? 's' : ''} you` : '', f ? '1 finished' : ''].filter(Boolean).join(' · ');
     const cards = pending().map(k => requestCard(s, k, 'inbox')).join('');
-    const fin = f ? `<h4 class="p-sec">Finished</h4><article class="p-notice">${art('done')}<div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss">${ic('x')}</button></article>` : '';
+    const fin = f ? `<h4 class="p-sec p-plain">Finished</h4><article class="p-notice">${art('done')}<div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss">${ic('x')}</button></article>` : '';
     const empty = !n && !f ? `<div class="p-empty"><span class="p-empty-art">${art('done', 3)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
-      <div class="p-bar"></div>
+      <div class="p-bar p-bar-none"></div>
       <div class="p-body"><h3 class="p-large">Inbox</h3>${summary ? `<p class="p-summary ${n ? 'c-needs' : ''}">${summary}</p>` : ''}${cards}${fin}${empty}</div>${tabBar(s)}</div>`;
   }
 
   function hosts(s) {
-    const card = h => `<button type="button" class="p-row host" data-host="${h.id}" aria-pressed="${h.id === s.host}">${ic(h.glyph, 'p-hostglyph')}
-      <span class="p-row-main"><b>${esc(h.name)}</b><span class="p-badge run"><i class="p-dot"></i>Online</span><small>${esc(h.model)}</small></span>${h.id === s.host ? ic('check', 'acc') : ''}${ic('chev', 'p-chev')}</button>`;
+    const card = h => `<button type="button" class="p-row p-hostrow" data-host="${h.id}" aria-pressed="${h.id === s.host}">${ic(h.glyph, 'p-hostglyph')}
+      <span class="p-row-main"><b>${esc(h.name)}</b><span class="p-row-sub"><span class="p-badge"><i class="p-dot"></i>Online</span><small>${esc(h.model)}</small></span></span>${h.id === s.host ? ic('check', 'acc') : ''}${ic('chev', 'p-chev')}</button>`;
     return `<div class="p-scr" data-glow="running">
       <div class="p-bar"><span></span>${glass(ic('gear', 'acc'), 'data-go="settings" aria-label="Settings" class="p-glass p-round"')}</div>
       <div class="p-body"><h3 class="p-large">Hosts</h3>
         <div class="p-group">${HOSTS.map(card).join('')}</div>
         <p class="p-foot">One iPhone per host. Pairing starts in Unibrow on the host.</p>
-        <div class="p-group"><div class="p-row add" aria-hidden="true"><span class="p-addmark">${ic('plus')}</span><b>Pair another host</b></div></div>
+        <div class="p-group p-gap"><div class="p-row p-addrow" aria-hidden="true"><span class="p-addmark">${ic('plus')}</span><b>Pair another host</b></div></div>
       </div>${tabBar(s)}</div>`;
   }
 
   function settings(s) {
     const tile = (id, icon, label) => `<button type="button" role="radio" aria-checked="${s.theme === id}" data-theme="${id}">${ic(icon)}<span>${label}</span>${s.theme === id ? `<i>${ic('check')}</i>` : ''}</button>`;
     const alert = (id, title, text) => `<button type="button" class="p-set-row" role="radio" aria-checked="${s.alerts === id}" data-alerts="${id}"><span><b>${title}</b><small>${text}</small></span>${s.alerts === id ? ic('check', 'acc') : ''}</button>`;
+    const link = (icon, title, href) => `<a class="p-set-row p-set-link" data-href="${href}">${ic(icon, 'acc')}<span>${title}</span>${ic('ext', 'p-ext')}</a>`;
     const bought = s.purchased;
     return `<div class="p-scr" data-glow="amber">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}</div>
       <div class="p-body"><h3 class="p-large">Settings</h3>
-        <h4 class="p-sec plain">Purchase</h4>
-        <div class="p-group"><div class="p-set-row lead"><span class="p-symtile ${bought ? 'ok' : ''}">${ic(bought ? 'seal' : 'lock')}</span><span><b>${s.buying ? 'Purchasing…' : bought ? 'Purchased' : 'Not purchased'}</b><small>${bought ? 'Sessions and requests are open on every host you pair.' : 'A one-time purchase opens sessions and requests on every host you pair.'}</small></span></div>
-          ${bought ? '' : '<button type="button" class="p-set-row link" data-sheet="purchase">See What’s Included</button>'}
-          <button type="button" class="p-set-row link" data-act="restore">Restore Purchases</button></div>
-        <h4 class="p-sec plain">Appearance</h4>
+        <h4 class="p-sec p-plain">Purchase</h4>
+        <div class="p-group"><div class="p-set-row p-set-lead"><span class="p-symtile ${bought ? 'p-ok' : ''}">${ic(bought ? 'seal' : 'lock')}</span><span><b>${s.buying ? 'Purchasing…' : bought ? 'Purchased' : 'Not purchased'}</b><small>${bought ? 'Sessions and requests are open on every host you pair.' : 'Pairing is free. One purchase opens sessions and requests on every host you pair.'}</small></span></div>
+          ${bought ? '' : '<button type="button" class="p-set-row p-set-act" data-sheet="purchase">See What’s Included</button>'}
+          <button type="button" class="p-set-row p-set-act" data-act="restore">Restore Purchases</button></div>
+        <h4 class="p-sec p-plain">Appearance</h4>
         <div class="p-tiles" role="radiogroup" aria-label="Appearance">${tile('system', 'half', 'System')}${tile('light', 'sun', 'Light')}${tile('dark', 'moon', 'Dark')}</div>
-        <h4 class="p-sec plain">Notifications</h4>
+        <h4 class="p-sec p-plain">Notifications</h4>
         <div class="p-group" role="radiogroup" aria-label="Which requests alert">
           ${alert('all', 'All sessions', 'Sessions you run from this iPhone and sessions in a terminal on your macOS host.')}
           ${alert('phone', 'Sessions from this iPhone only', 'Only sessions you run from this iPhone. A terminal session asks on the macOS host.')}
           ${alert('off', 'Off', 'No banner and no sound.')}</div>
-        <p class="p-foot">An alert is a banner with a sound when Claude Code needs you. The Inbox, the number on the app icon and the Live Activity do not depend on it.</p>
-        <h4 class="p-sec plain">About</h4>
-        <div class="p-group"><a class="p-set-row link" data-href="privacy/">Privacy Policy</a><a class="p-set-row link" data-href="terms/">Terms of Use</a><a class="p-set-row link" data-href="support/">Support</a><div class="p-set-row kv"><b>Version</b><small>1.0</small></div></div>
-        <p class="p-about"><b>Unibrow</b>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic.<br>Illustrations by GetIllustrations.com</p>
+        <p class="p-foot">An alert is a banner with a sound when Claude Code needs you. The Inbox, the number on the app icon and the Live Activity show every request, whatever you choose here.</p>
+        <h4 class="p-sec p-plain">About</h4>
+        <div class="p-group">${link('hand', 'Privacy Policy', 'privacy/')}${link('doc', 'Terms of Use', 'terms/')}
+          <a class="p-set-row p-set-link" data-href="support/">${ic('mail', 'acc')}<span>Support<small class="acc">support@getunibrow.app</small></span><em>Copy</em></a>
+          <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>1.0 (42)</small></div></div>
+        <div class="p-about"><img src="${ICON}" alt="" width="44" height="44"><b>Unibrow</b><p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p><span class="acc">Illustrations by GetIllustrations.com</span></div>
       </div>${tabBar(s)}</div>`;
   }
 
   function usageSheet(s) {
     const left = s.usageSide === 'left';
-    const bar = (label, pct, note, reset) => `<div class="p-meter"><div><b>${label} · ${left ? 100 - pct : pct} % ${left ? 'left' : 'used'}</b><em>${note}</em></div><span class="p-track"><i style="width:${left ? 100 - pct : pct}%"></i></span><small>${reset}</small></div>`;
-    const lv = [0, 1, 0, 2, 3, 1, 0, 2, 4, 3, 1, 0, 1, 2, 2, 0, 3, 4, 4, 2, 0, 1, 3, 2, 1, 0, 0, 2, 3, 3, 4, 1, 0, 2, 1, 3, 4, 2, 2, 0, 1, 1, 3, 4, 3, 2, 0, 0, 2, 4, 4, 3, 1, 0, 1, 2, 3, 2, 4, 3, 0, 1, 2, 2, 3, 4, 4, 1, 0, 2, 3, 3, 2, 4, 3, 1, 0, 3, 4, 2, 3, 4, 2, 1];
+    const bar = (label, pct, reset) => `<div class="p-meter"><div><b>${label} · ${left ? 100 - pct : pct} % ${left ? 'left' : 'used'}</b></div><span class="p-track"><i style="width:${left ? 100 - pct : pct}%"></i></span><small>${reset}</small><small class="p-pace">${ic('pace')}At this pace it lasts until it resets</small></div>`;
     return `<div class="p-sheet" role="dialog" aria-label="Usage"><span class="p-grab" aria-hidden="true"></span>
       <div class="p-sheet-h"><b>Usage</b><button type="button" class="p-glass p-done" data-close>Done</button></div>
-      <div class="p-sheet-b"><h4 class="p-sec plain">This conversation</h4>
-        <div class="p-group pad"><div class="p-meter"><div><b>Conversation memory 38 % full</b><em>Plenty of room</em></div><span class="p-track ok"><i style="width:38%"></i></span><small>76k of 200k tokens</small></div></div>
+      <div class="p-sheet-b"><h4 class="p-sec p-plain">This conversation</h4>
+        <div class="p-group p-pad"><div class="p-meter"><div><b>Conversation memory 38 % full</b></div><span class="p-track"><i style="width:38%"></i></span><small>76k of 200k tokens</small></div></div>
         <p class="p-foot">When it is full, Claude Code summarises the conversation to make room.</p>
-        <h4 class="p-sec plain">Max plan</h4>
-        <div class="p-group pad"><div class="p-seg" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="${!left}" data-side="used">Used</button><button type="button" role="radio" aria-checked="${left}" data-side="left">Left</button></div>
-          ${bar('5-hour limit', 42, 'On pace', 'resets in 2 h 10 min')}${bar('Weekly limit', 31, 'On pace', 'resets on Monday')}</div>
-        <h4 class="p-sec plain">Last 12 weeks</h4>
-        <div class="p-group pad"><div class="p-grid" aria-label="Activity over the last 12 weeks, busiest in the last three">${lv.map(v => `<i data-l="${v}"></i>`).join('')}</div></div>
+        <h4 class="p-sec p-plain">Pro plan</h4>
+        <div class="p-group p-pad"><div class="p-seg" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="${!left}" data-side="used">Used</button><button type="button" role="radio" aria-checked="${left}" data-side="left">Left</button></div>
+          ${bar('5-hour limit', 42, 'resets in 2 h 10 min')}${bar('Weekly limit', 18, 'resets in 2 d 22 h')}</div>
+        <p class="p-foot">Shared by every session on this account. Updated 3 min ago.</p>
       </div></div>`;
   }
 
   function purchaseSheet(s) {
     const item = (icon, t, d) => `<li>${ic(icon)}<span><b>${t}</b><small>${d}</small></span></li>`;
-    return `<div class="p-sheet full" role="dialog" aria-label="Purchase">
+    return `<div class="p-sheet p-full" role="dialog" aria-label="Purchase">
       <div class="p-sheet-h"><button type="button" class="p-glass p-round" data-close aria-label="Close">${ic('x')}</button><b>Purchase</b><span></span></div>
       <div class="p-sheet-b"><div class="p-buy-h"><img src="${ICON}" alt="" width="52" height="52"><b>Keep Claude Code working while you’re away</b></div>
         <p class="p-buy-sub">A one-time purchase for every host you pair. No subscription, no account.</p>
-        <ul class="p-buy-list">${item('hand', 'Answer when it asks', 'A session that needs permission no longer waits until you’re back. Approve with Face ID.')}${item('chat', 'See what it is doing', 'Read any session in your projects and follow a running one live as it works.')}${item('compose', 'Start the next task', 'Start a new session or send a message to an open one, in any project on your host.')}${item('display', 'One purchase, every host', 'It covers every macOS host you pair. A second or a new host costs nothing more.')}</ul>
-        <p class="p-foot flat">We run no servers. Your sessions travel through your own private iCloud.</p>
+        <ul class="p-buy-list">${item('hand', 'Answer when it asks', 'Permission requests no longer wait until you’re back. Approve with Face ID.')}${item('chat', 'See what it is doing', 'Read any session in your projects and follow a running one live as it works.')}${item('compose', 'Start the next task', 'Start a new session or send a message to an open one, in any project on your host.')}${item('lock', 'No servers of ours', 'Your sessions travel through your own private iCloud.')}</ul>
         <button type="button" class="p-buy" data-act="buy" ${s.buying ? 'disabled' : ''}>${s.buying ? 'Purchasing…' : 'Buy for $14.99'}</button>
         <p class="p-buy-note">Charged once to your Apple Account. Nothing renews.</p>
         <button type="button" class="p-link" data-act="restore">Restore Purchases</button>
@@ -283,24 +323,25 @@
       </div></div>`;
   }
 
+  // The Live Activity: on the Lock Screen and, opened, in the Dynamic Island. It exists only while something waits.
   function liveCard(s, mode) {
     const key = pending()[0];
-    if (!key) return `<div class="p-live ${mode}"><div class="p-live-top">${art('done')}<span class="p-count ok">${ic('check')}</span></div><small>payments-api · Add VAT fields to invoices</small><b>Nothing is waiting</b><button type="button" class="p-live-open" data-act="unlock">Open</button></div>`;
+    if (!key) return '';
     const r = D.requests[key], n = pending().length;
     return `<div class="p-live ${mode}"><div class="p-live-top">${art(r.kind === 'question' ? 'question' : 'ask')}<span class="p-count">${n}</span></div>
       <small>${r.project} · ${esc(D.sessions[r.project].title)}${n > 1 ? ` · +${n - 1} more` : ''}</small><b>${r.live}</b>
-      ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Open</button>`
-        : `<code>${esc(r.body.split('\n')[0].replace(' && \\', '').replace(/\u200B/g, '\\u{200B}'))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
+      ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Answer…</button>`
+        : `<code>${esc(firstLine(key))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
   }
-  const lock = s => `<div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div>${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'lockcard')}<button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
+  const lock = s => `<div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div>${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'p-lockcard')}<button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
     const key = pending()[0], r = key && D.requests[key];
     return `<div class="p-scr p-homescr"><div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
-      ${s.islandOpen ? `<div class="p-di open">${liveCard(s, 'di')}</div><button type="button" class="p-di-scrim" data-act="island" aria-label="Close the activity"></button>`
-        : `<button type="button" class="p-di" data-act="island" aria-label="${r ? r.live + ': open the activity' : 'Nothing is waiting'}">${art(r ? (r.kind === 'question' ? 'question' : 'ask') : 'done', 1)}<span class="p-count${r ? '' : ' ok'}">${r ? pending().length : ic('check')}</span></button>`}
+      ${!r ? '' : s.islandOpen ? `<div class="p-di p-di-open">${liveCard(s, 'p-di-card')}</div><button type="button" class="p-di-scrim" data-act="island" aria-label="Close the activity"></button>`
+        : `<button type="button" class="p-di" data-act="island" aria-label="${r.live}: open the activity">${art(r.kind === 'question' ? 'question' : 'ask', 1)}<span class="p-count">${pending().length}</span></button>`}
       <button type="button" class="p-home" data-act="unlock" aria-label="Open Unibrow"></button></div>`;
   };
-  const faceid = s => s.faceid ? `<div class="p-faceid ${s.faceid}" role="status"><span>${ic(s.faceid === 'ok' ? 'check' : 'faceid')}</span><b>Face ID</b></div>` : '';
+  const faceid = s => s.faceid ? `<div class="p-faceid p-fid-${s.faceid}" role="status"><span>${ic(s.faceid === 'ok' ? 'check' : 'faceid')}</span><b>Face ID</b></div>` : '';
 
   function screenKey(s) { return s.cover || top(s) || s.tab; }
   function screen(s) {
@@ -379,8 +420,8 @@
       }
       lastKey = key; lastDepth = depth;
       root.dataset.cover = s.cover || '';
-      bar.classList.toggle('light', !!s.cover);
-      bar.classList.toggle('hide', s.cover === 'lock');
+      bar.classList.toggle('p-light', !!s.cover);
+      bar.classList.toggle('p-hide', s.cover === 'lock');
       // Sheets and Face ID live above the screens.
       const want = s.sheet || '';
       if (over.dataset.sheet !== want) {
@@ -389,7 +430,7 @@
       } else if (want) {
         const sh = over.querySelector('.p-sheet'), at = sh.querySelector('.p-sheet-b').scrollTop;
         const tmp = document.createElement('div'); tmp.innerHTML = want === 'usage' ? usageSheet(s) : purchaseSheet(s);
-        tmp.firstElementChild.classList.add('still'); sh.replaceWith(tmp.firstElementChild);
+        tmp.firstElementChild.classList.add('p-still'); sh.replaceWith(tmp.firstElementChild);
         over.querySelector('.p-sheet-b').scrollTop = at;
       }
       over.querySelector('.p-fid').innerHTML = faceid(s);
@@ -489,6 +530,7 @@
       else if (d.deny) return resolve(d.deny, 'deny');
       else if (d.act === 'hostmenu') s.hostMenu = !s.hostMenu;
       else if (d.act === 'menu') s.menu = !s.menu;
+      else if (d.act === 'quiet') { /* drawn as in the app; the demo has nothing behind it */ }
       else if (d.act === 'takeover') { D.takeOver(d.id, 'phone'); say('Taken over: the session continues on the iPhone'); }
       else if (d.act === 'open') { D.openOnHost(d.id, 'phone'); say('Opened on the host: the session continues in Terminal'); }
       else if (d.act === 'stop') D.stop(d.id, 'phone');

@@ -10,9 +10,10 @@
   border: 0; border-radius: 999px; background: rgba(255,236,214,.05); box-shadow: inset 0 0 0 1px var(--line-hi); cursor: pointer; white-space: nowrap;
   color: var(--text-2); font: 600 15px/1 var(--sans); transition: color .25s, background .25s, box-shadow .25s;
 }
-.devs .cg { flex: none; width: 32px; height: 21px; }
-.devs .edge { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.devs .cg { flex: none; width: 34px; height: 24px; }
+.devs .edge { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
 .devs .cut { fill: currentColor; }
+.devs .vent { fill: currentColor; opacity: .55; }
 .devs button:hover { color: var(--text); background: rgba(255,236,214,.09); }
 .devs button[aria-selected="true"] { color: var(--text); background: rgba(248,154,34,.16); box-shadow: inset 0 0 0 1.5px rgba(248,154,34,.75); }
 .devs button[aria-selected="true"] .cut { fill: var(--brand); }
@@ -30,7 +31,6 @@ html:not([data-device]) [data-device-text="macbook"], [data-device="macbook"] [d
 .rig-screen, .rig-headless { transition: opacity .4s ease, transform .6s var(--ease-out), visibility 0s; }
 [data-device="headless"] .rig-screen { opacity: 0; visibility: hidden; transform: scale(.975); transition-delay: 0s, 0s, .4s; }
 .lid { transition: transform 1.1s var(--ease-out), border-radius .5s var(--ease-out); }
-[data-device="imac"] .lid { border-radius: clamp(10px, 1.6vw, 18px); }
 .duo-phone { position: relative; display: grid; place-items: center; isolation: isolate; }
 .duo-phone::before {
   content: ""; position: absolute; inset: 6% -14%; z-index: -1; pointer-events: none;
@@ -51,8 +51,19 @@ html:not([data-device]) [data-device-text="macbook"], [data-device="macbook"] [d
 .b-imac { opacity: 0; transform: translateY(-10px); }
 [data-device="imac"] .b-macbook { opacity: 0; transform: translateY(10px); }
 [data-device="imac"] .b-imac { opacity: 1; transform: none; }
-.b-imac .neck { left: 50%; translate: -50% 0; top: -1px; width: 9%; height: 82%; background: linear-gradient(90deg, #4c4a4e, #a9a6a3 30%, #c9c6c2 50%, #a9a6a3 70%, #4c4a4e); }
-.b-imac .foot { left: 50%; translate: -50% 0; top: 78%; width: 26%; height: 9%; border-radius: 6px 6px 3px 3px; background: linear-gradient(#d9d6d2, #8d8a87); box-shadow: 0 14px 30px 2px rgba(248,154,34,.2); }
+/* The all-in-one: a light body, a thin bezel with a camera dot, a plain chin under the screen, a slim flat stand. */
+.b-imac .chin { left: 3.4%; width: 93.2%; top: -1px; height: 40%; border-radius: 0 0 clamp(8px, 1.3vw, 14px) clamp(8px, 1.3vw, 14px); background: linear-gradient(180deg, #dedddb, #cfcecb 70%, #bdbcb9); box-shadow: inset 0 -1px rgba(0,0,0,.18); }
+.b-imac .neck { left: 50%; translate: -50% 0; top: 39%; width: 19%; height: 47%; background: linear-gradient(180deg, #8f8e8c, #c9c8c5 22%, #d6d5d2 80%, #c4c3c0); }
+.b-imac .foot { left: 50%; translate: -50% 0; top: 85%; width: 21%; height: 5.5%; border-radius: 2px 2px 3px 3px; background: linear-gradient(#f2f1ef, #b9b8b5); box-shadow: 0 16px 34px 4px rgba(248,154,34,.24), 0 3px 6px rgba(0,0,0,.6); }
+[data-device="imac"] .lid {
+  padding: clamp(5px, 1vw, 11px); border-radius: clamp(10px, 1.6vw, 18px) clamp(10px, 1.6vw, 18px) 0 0;
+  background: linear-gradient(180deg, #f3f2f0, #dedddb);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 -18px 90px -34px rgba(248,154,34,.42), 0 40px 90px -40px rgba(0,0,0,.9);
+}
+[data-device="imac"] .lid::before { opacity: 0; }
+.lid::after { content: ""; position: absolute; left: 50%; top: clamp(1.500px, .32vw, 3.500px); width: clamp(2.500px, .4vw, 4.500px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #1b1b1d; opacity: 0; }
+[data-device="imac"] .lid::after { opacity: 1; }
+[data-device="imac"] .stage { border-radius: clamp(2px, .4vw, 5px); }
 
 /* A host without a display: its terminal, and two plain boxes for the machines it runs on. */
 .rig-headless {
@@ -80,27 +91,27 @@ button.t-choice:focus-visible { outline-offset: -2px; border-radius: 6px; }
 @media (pointer: coarse) { .t-choice { min-height: 40px; } }
 .boxes { flex: none; display: flex; align-items: flex-end; justify-content: center; gap: clamp(18px, 3vw, 36px); }
 .boxes.wide { margin: 44px 0 0; }
-.box { position: relative; display: block; border-radius: 9px; background: linear-gradient(180deg, #37322d, #1e1a17 60%, #141110); box-shadow: inset 0 1px rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,236,214,.1), 0 18px 40px -8px rgba(248,154,34,.3); }
-.box.mini { width: clamp(84px, 11vw, 132px); height: clamp(22px, 2.8vw, 34px); }
-.box.studio { width: clamp(84px, 11vw, 132px); height: clamp(40px, 5.2vw, 62px); border-radius: 11px; }
-.box em { position: absolute; right: 12%; bottom: 30%; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand); }
-@media (prefers-reduced-motion: no-preference) { .box em { animation: led 2.6s ease-in-out infinite; } .box.studio em { animation-delay: -1.1s; } }
-@keyframes led { 50% { opacity: .35; } }
+.box-defs { position: absolute; }
+.box { display: block; flex: none; width: clamp(118px, 15vw, 188px); height: auto; overflow: visible; filter: drop-shadow(0 22px 26px rgba(248,154,34,.3)) drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
+@media (prefers-reduced-motion: no-preference) { .box .led { animation: led 3.200s ease-in-out infinite; } .box-studio .led { animation-delay: -1.400s; } }
+@keyframes led { 50% { opacity: .45; } }
 @media (max-width: 640px) {
   .hterm pre, .hterm-live { font-size: 10.6px; line-height: 1.55; }
   .hterm-setup, .hterm-live { padding-inline: 12px; }
 }
 
-/* Sessions the host runs for the iPhone have no window: a label on the desktop stands for each. */
-.runs { position: absolute; left: 2.2cqw; bottom: 2.4cqw; z-index: 3; display: grid; gap: .8cqw; justify-items: start; pointer-events: none; }
-.run { display: inline-flex; align-items: center; gap: .9cqw; padding: .7cqw 1.4cqw .7cqw 1.1cqw; border-radius: 99px; background: rgba(8,6,5,.86); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 10px 24px -8px #000; font: 600 max(9px, 1.25cqw)/1.2 var(--sans); color: rgba(255,255,255,.9); animation: run-in .5s var(--ease-spring) backwards; }
-.run i { width: .9cqw; height: .9cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #2fbf55; box-shadow: 0 0 8px #2fbf55; }
-.run span { color: rgba(255,255,255,.6); font-weight: 500; }
-.run em { font-style: normal; color: var(--brand); }
-@keyframes run-in { from { opacity: 0; transform: translateY(8px) scale(.94); } }
-.win { transition: opacity .5s ease, filter .5s ease; }
-.win.away { opacity: .32; filter: grayscale(1); }
-@media (max-width: 640px) { .run span { display: none; } }
+/* A terminal whose session went to the iPhone: Claude Code has stopped in it. Dimmed, never see-through. */
+.win { transition: filter .5s ease; }
+.win.away { filter: grayscale(1) brightness(.55); }
+
+/* The menu bar is glass over the wallpaper; a connected iPhone puts a green dot on the Unibrow glyph and its name in the menu. */
+.menubar { background: rgba(255,240,226,.2); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); color: rgba(255,255,255,.94); text-shadow: 0 1px 1px rgba(0,0,0,.28); }
+.mb-on { fill: #30d158; }
+.mi-on { flex: none; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: #30d158; }
+/* An island is a pill of its own, clear of the top edge; a notch hangs from the edge. */
+[data-cutout="island"] .island { --gap: 7px; --ch: 27px; }
+[data-cutout="island"] .menubar { height: 41px; }
+[data-cutout="island"] .mb-menu { top: 42px; max-height: calc(100% - 50px); }
 
 /* The story: six captions, each plays its step. */
 .story { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: clamp(26px, 3vw, 40px) 0 0; padding: 0; list-style: none; text-align: left; }
