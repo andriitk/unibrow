@@ -352,3 +352,17 @@
 .p-alert img { flex: none; width: 46px; height: 46px; max-width: none; margin: -4px; }
 .p-alert span { flex: 1; min-width: 0; display: grid; } .p-alert b { font-size: 15.500px; font-weight: 650; } .p-alert small { font-size: 14.500px; color: rgba(255,255,255,.82); }
 .p-alert time { align-self: flex-start; font-size: 13px; color: rgba(255,255,255,.6); }
+
+/* ---------- Pass 3: the phone is one view of the shared scenario ---------- */
+.phone-ui .p-input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; font: inherit; font-size: 17px; color: var(--p-text); }
+.phone-ui .p-input::placeholder { color: var(--p-3); opacity: 1; }
+.p-field:focus-within { box-shadow: 0 0 0 2px #f89a22; }
+.p-warn { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #c2410c; }
+.p-warn .pi { width: 14px; height: 14px; }
+.p-where { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--p-text) 8%, transparent); font-style: normal; font-size: 11px; font-weight: 600; color: var(--p-2); }
+.p-where .pi { width: 12px; height: 12px; }
+.phone-ui button.p-title { display: flex; align-items: center; text-align: left; }
+.p-menu { top: 104px; left: 62px; width: 290px; }
+.p-well code.rm { color: #ff8a80; } .p-well code.add { color: #6ee7a0; }
+.p-well code.pre { white-space: pre-wrap; }
+.p-title > span:nth-child(2) { flex: 1; min-width: 0; display: grid; font-size: 13px; color: var(--p-2); }

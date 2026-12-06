@@ -1241,3 +1241,99 @@ main { overflow-x: clip; }
   .over .icon { display: none; }
   .store { min-height: 62px; border-radius: 30px; }
 }
+
+/* ====================================================================================================
+   Pass 3: fewer words, more shown. The home page's sections after the linked demo, and the short pages.
+   ==================================================================================================== */
+/* A glow is light, not a thing: it never takes a click. (The hero's glow reached over the demo's tabs.) */
+.hero::before, .final::before, .page-top::before, .mac::after, .duo-phone::before, .pdemo-phone::before { pointer-events: none; }
+.hero::before { height: 100%; min-height: 620px; }
+.pos { margin: 22px auto 0; max-width: 24em; font-size: clamp(20px, 2.3vw, 30px); font-weight: 650; line-height: 1.2; letter-spacing: -.018em; color: #ffc57e; text-wrap: balance; }
+.hero .lede { margin-top: 14px; }
+.facts { display: block; max-width: 46em; text-wrap: balance; }
+.sec.tight { padding-top: clamp(48px, 6vw, 80px); }
+
+/* iPhone: a short list beside three screens of the app. */
+.ip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px clamp(32px, 5vw, 90px); }
+.ip h2 { max-width: 9em; }
+.ip .sub { margin-top: 18px; }
+.ticks { display: grid; gap: 0; margin: 26px 0 0; padding: 0; list-style: none; max-width: 30em; }
+.ticks li { position: relative; padding: 13px 0 13px 34px; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.4; color: var(--text); }
+.ticks li::before { content: ""; position: absolute; left: 4px; top: 19px; width: 14px; height: 7px; border: solid var(--brand); border-width: 0 0 2.5px 2.5px; rotate: -45deg; }
+.ip-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; }
+.fan { position: relative; display: flex; justify-content: center; align-items: center; padding: 20px 0; isolation: isolate; }
+.fan::before { content: ""; position: absolute; inset: 0 -6%; z-index: -1; pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgba(248,154,34,.3), rgba(150,58,12,.12) 55%, transparent 76%); filter: blur(10px); }
+.fan .phone { --ps: .46; }
+.fan-a { rotate: -7deg; translate: 0 18px; margin-right: -34px; }
+.fan-b { z-index: 1; }
+.fan-c { rotate: 7deg; translate: 0 18px; margin-left: -34px; }
+@media (max-width: 1100px) { .fan .phone { --ps: .38; } }
+@media (max-width: 900px) { .ip { grid-template-columns: minmax(0, 1fr); } .fan .phone { --ps: .44; } }
+@media (max-width: 560px) { .fan .phone { --ps: .31; } .fan-a { margin-right: -22px; } .fan-c { margin-left: -22px; } }
+
+/* On the host: the notch's four signals in a row, then three cards whose top half is the real card. */
+.sigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 44px 0 0; padding: 0; list-style: none; }
+.sigs li { border-radius: 24px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.sigs .sig-screen { height: 104px; }
+.shown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; text-align: left; }
+.show { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius); overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.show h3 { margin: 26px 26px 0; font: 700 22px/1.2 var(--sans); letter-spacing: -.015em; }
+.show p { margin: 8px 26px 28px; color: var(--text-2); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.show p code { font: .88em var(--mono); color: var(--text); }
+.host-cards .show-art { display: flex; flex-direction: column; height: 250px; overflow: hidden; background: linear-gradient(rgba(0,0,0,.3) 30px, transparent 30px), var(--wall); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.host-cards .ex-island { width: calc(100% - 28px); }
+.trust-cards { margin-top: 44px; }
+.trust-art, .mv { display: flex; align-items: center; justify-content: center; gap: 14px; height: 132px; background: radial-gradient(70% 90% at 50% 0%, rgba(248,154,34,.2), transparent 100%); border-bottom: 1px solid var(--line); }
+.trust-art > span, .mv > .icon, .mv > b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #0b0907; box-shadow: inset 0 0 0 1px var(--line-hi); color: var(--text); font-size: 24px; }
+.mv > .icon { padding: 15px; }
+.mv > b { position: relative; margin-left: -30px; margin-top: -34px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #1c0e00; box-shadow: none; font-size: 15px; }
+.trust-art > span.a { width: auto; height: auto; padding: 8px 20px; border-radius: 999px; background: #4dd973; color: #000; box-shadow: none; font-size: 15px; }
+.trust-art .fid { color: var(--ok); }
+.trust-art .cloud svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.trust-art > i, .mv > i { position: relative; width: clamp(26px, 4vw, 54px); height: 2px; background: repeating-linear-gradient(90deg, var(--line-hi) 0 5px, transparent 5px 9px); }
+@media (prefers-reduced-motion: no-preference) {
+  .trust-art > i::after, .mv > i::after { content: ""; position: absolute; top: -2px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand); animation: hop 2.2s linear infinite; }
+  .trust-art > i + span + i::after { animation-delay: -1.1s; }
+  .trust-art.tap .a { animation: tap 3s var(--ease-out) infinite; }
+  .trust-art.tap .fid { animation: fid 3s var(--ease-out) infinite; }
+}
+@keyframes hop { from { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { left: calc(100% - 6px); opacity: 0; } }
+@keyframes tap { 0%, 30%, 100% { scale: 1; box-shadow: 0 0 0 0 rgba(77,217,115,0); } 15% { scale: .94; box-shadow: 0 0 0 7px rgba(77,217,115,.25); } }
+@keyframes fid { 0%, 25% { opacity: .25; scale: .9; } 45%, 100% { opacity: 1; scale: 1; } }
+.plans.two { max-width: 980px; margin-inline: auto; }
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 72px; }
+.two-up h2 { font-size: clamp(28px, 3.4vw, 42px); }
+.two-up .sub { margin-top: 16px; }
+.exits { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.exits li { display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 14px 0 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-hi); font-size: 14.5px; color: var(--text-2); }
+.exits code { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: rgba(248,154,34,.16); font: 600 13.5px var(--mono); color: var(--brand); }
+.exits li:first-child code { background: rgba(74,222,128,.16); color: var(--ok); }
+.final > .wrap > .cta-row:first-child { margin-top: 0; }
+.faq-page .faq { max-width: none; }
+.page-top .nf-notch { margin-bottom: 28px; }
+#video-block { margin-top: 16px; scroll-margin-top: 90px; }
+@media (max-width: 900px) {
+  .shown { grid-template-columns: 1fr; }
+  .sigs { grid-template-columns: 1fr 1fr; }
+  .two-up { grid-template-columns: 1fr; }
+}
+
+/* The drawings are alive wherever they stand (the loops themselves are generated, above). Drawings that are on
+   screen together start at different points of their loops, so they never move in step. Without the script,
+   and under reduced motion, each one rests on its first frame. */
+.phone .mascot use { animation-delay: -1300ms; }
+.phone .p-scr .mascot use { animation-delay: -700ms; }
+.req .mascot use, .ex-island .req .mascot use { animation-delay: -450ms; }
+.slot + .slot .req .mascot use { animation-delay: -1700ms; }
+.peek .mascot use { animation-delay: -1000ms; }
+.phone .p-card + .p-card .mascot use { animation-delay: -1900ms; }
+.sigs li:nth-child(2) .mascot use { animation-delay: -900ms; }
+.sigs li:nth-child(3) .mascot use { animation-delay: -1500ms; }
+.sigs li:nth-child(4) .mascot use { animation-delay: -300ms; }
+.shown .show:nth-child(2) .mascot use { animation-delay: -1100ms; }
+.shown .show:nth-child(3) .mascot use { animation-delay: -2000ms; }
+html:not(.js) .mascot use { animation: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.rv .hero .pos { animation: rv-hero .8s var(--ease-out) 60ms backwards; }
+}
