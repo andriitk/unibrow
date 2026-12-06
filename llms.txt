@@ -1,0 +1,54 @@
+# Unibrow
+
+> Unibrow is a macOS app that shows Claude Code's permission requests, questions, plans and session states in the notch of a macOS host, so you answer without switching windows. With the iPhone app "Unibrow: Agent Remote" you read your sessions, send messages and approve requests from an iPhone. Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
+
+## Facts
+
+- Maker: Andrii Tkachuk. Support: support@getunibrow.app
+- macOS app: free. Open core under the MIT license (https://github.com/andriitk/unibrow); the iPhone link inside the released app is closed source.
+- iPhone app: "Unibrow: Agent Remote" in the App Store. Free to download and to pair. One in-app purchase of $14.99 (USD), charged once, opens sessions and answers on every paired host. No subscription.
+- Requirements: macOS 14 or later (Apple silicon or Intel) and Claude Code on the host; iOS 26 or later on the iPhone; the same Apple Account with iCloud on both.
+- Install on macOS: `brew install --cask andriitk/unibrow/unibrow`, or download the disk image from https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg. Then open Unibrow and choose Connect, or run `unibrow start` and `unibrow connect`.
+- Works on any macOS host: a MacBook with a notch, a screen without one (a drawn notch), an external display, and a host with no display, managed with the `unibrow` command.
+- Works with Claude Code in any terminal, in the terminals of Cursor, VS Code and JetBrains IDEs, and in the Claude desktop app. Not with cloud sessions or sessions over SSH on another machine.
+
+## Privacy and security
+
+- No account, no analytics, no advertising, no crash reporting, no third-party code in the apps, and no server run by the maker.
+- Without an iPhone, requests stay on the host: Claude Code talks to Unibrow over a local Unix socket. The only network request of the macOS app is the update check against GitHub.
+- With an iPhone, the host and the phone exchange data through the user's own private iCloud database (CloudKit). The maker has no access to it.
+- The host opens no network port. No VPN or relay is involved.
+- Every command from the iPhone is signed with a key in the phone's Secure Enclave. Approving a request needs Face ID each time. Deny needs one tap.
+- The iPhone cannot delete sessions, cannot enable bypass permissions, cannot change Claude Code's settings and cannot browse files. A session started from the phone loads the same settings, rules, hooks and sandbox as one started in the terminal.
+- One iPhone per host; one iPhone can pair with several hosts.
+- The website uses Cloudflare Web Analytics without cookies. The apps do not.
+
+## Pages
+
+- [Home](https://getunibrow.app/): what it is, demos for each kind of host and for the iPhone, price
+- [iPhone app](https://getunibrow.app/iphone/): screens, limits, pairing, price
+- [CLI](https://getunibrow.app/cli/): every `unibrow` command, sample output, exit codes, a host without a display
+- [FAQ](https://getunibrow.app/faq/): 30 questions on privacy, iCloud, price, requirements, removal
+- [Privacy policy](https://getunibrow.app/privacy/)
+- [Terms of use](https://getunibrow.app/terms/)
+- [Support](https://getunibrow.app/support/)
+- [Changelog](https://getunibrow.app/changelog/)
+
+## Source and releases
+
+- [Source code of the open core](https://github.com/andriitk/unibrow)
+- [Releases](https://github.com/andriitk/unibrow/releases)
+- [How it works (architecture)](https://github.com/andriitk/unibrow/blob/main/docs/ARCHITECTURE.md)
+
+## Commands
+
+- `unibrow status`: what runs, what is connected and what needs action
+- `unibrow start` / `unibrow quit`: start or quit the app
+- `unibrow autostart on|off`: start at login
+- `unibrow connect` / `unibrow disconnect`: add or remove Unibrow's hooks in Claude Code's settings
+- `unibrow pair` / `unibrow unpair`: pair or unpair an iPhone
+- `unibrow pause` / `unibrow resume`: pause or resume the iPhone link
+- `unibrow rebuild-index`: scan Claude Code's history again for the iPhone
+- `unibrow update`: install the latest release
+- `unibrow uninstall`: remove Unibrow and everything it keeps
+- `unibrow logs`, `unibrow version`, `unibrow help`

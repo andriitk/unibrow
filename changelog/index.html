@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog: Unibrow</title>
+<meta name="description" content="What changed in every Unibrow release, newest first: the iPhone app, the unibrow command, updates, MCP forms, Impact lines and fixes.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://getunibrow.app/changelog/">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unibrow">
+<meta property="og:title" content="Unibrow changelog">
+<meta property="og:description" content="Every release, newest first, in a reader&#x27;s words.">
+<meta property="og:url" content="https://getunibrow.app/changelog/">
+<meta property="og:image" content="https://getunibrow.app/assets/og.jpg">
+<meta property="og:image:alt" content="The Unibrow app icon, an orange eyebrow over two eyes, above the name Unibrow and the line: Your agents work. Your notch tells you.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getunibrow.app/assets/og.jpg">
+<script>
+/* Before the first paint, so the page never jumps: which host the demo shows (notch or island for the header too),
+   and whether this browser gets the scroll reveal. */
+try { var q = new URLSearchParams(location.search), d = q.get('device') || localStorage.getItem('unibrow.device');
+  if (['macbook', 'island', 'imac', 'mini', 'studio', 'cli'].indexOf(d) < 0) d = (q.get('cutout') || localStorage.getItem('unibrow.cutout')) === 'island' ? 'island' : 'macbook';
+  document.documentElement.dataset.device = d; document.documentElement.dataset.cutout = d === 'island' ? 'island' : 'notch'; } catch (e) {}
+document.documentElement.classList.add('js');
+try { if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rv'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-prompt" viewBox="0 0 24 24"><path d="m5 7.5 4.5 4.5L5 16.5"/><path d="M12.5 17H19"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-lines" viewBox="0 0 24 24"><path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="g-ub" viewBox="0 0 14 8"><path fill="#ffb04a" stroke="none" d="M1 1h12v2h-12zM0 2h1v2h-1zM13 2h1v2h-1z"/><path fill="#fff" stroke="none" d="M3 5h2v2h-2zM9 5h2v2h-2z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-form" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/></symbol>
+  <symbol id="i-octagon" viewBox="0 0 24 24"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></symbol>
+  <symbol id="i-user-q" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9-5.2"/><path d="M15.5 15.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5"/><path d="M18 22h.01"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-iphone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5.2h3"/></symbol>
+</svg>
+
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
+    <nav class="nav-links" aria-label="Site"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="./" aria-current="page">Changelog</a><a href="../support/">Support</a></nav>
+    <a class="nav-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+    <a class="btn btn-ghost nav-phone" href="../iphone/#get" data-appstore>Get the iPhone app</a>
+    <a class="btn btn-primary" href="../#install">Install</a>
+    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-lines"/></svg></button>
+    <div class="nav-panel" id="nav-panel">
+      <nav aria-label="Site, all pages"><a href="../">Unibrow</a><a href="../iphone/">iPhone</a><a href="../cli/">CLI</a><a href="../privacy/">Privacy</a><a href="../faq/">FAQ</a><a href="./" aria-current="page">Changelog</a><a href="../support/">Support</a><a href="https://github.com/andriitk/unibrow">GitHub</a></nav>
+      <a class="btn btn-ghost" href="../iphone/#get" data-appstore>Get the iPhone app</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="page-top slim">
+  <div class="wrap">
+    <h1>Changelog</h1>
+    <p class="lede">What changed in each release, newest first. The full technical notes are on GitHub.</p>
+    <p class="top-link"><a class="tlink" href="https://github.com/andriitk/unibrow/releases">Releases on GitHub</a></p>
+  </div>
+</div>
+<div class="wrap rels">
+<article class="rel" id="vlaunch"><header><h2><span data-cfg="launchVersion">1.0</span></h2><p>December 28, 2026</p></header><div class="rel-body"><p><b>Unibrow comes to the iPhone.</b></p>
+<ul><li><b>Unibrow: Agent Remote</b>, the iPhone app, is in the App Store. See your hosts and their Claude Code sessions as chats, read replies, send messages and approve or deny requests with Face ID. Free to download and pair; one $14.99 purchase opens sessions and answers. No subscription.</li><li><b>Pair iPhone…</b> in the menu replaces "Connect iPhone (Coming Soon)". The host shows a 6-digit code, you type it into the iPhone and compare a check value on both.</li><li><b>No servers.</b> The host and the iPhone talk through your own private iCloud database. Nothing to sign up for, no port to open.</li><li><b>The <code>unibrow</code> command.</b> One command for a terminal and for a macOS host without a display: <code>status</code>, <code>start</code>, <code>quit</code>, <code>autostart</code>, <code>connect</code>, <code>disconnect</code>, <code>pair</code>, <code>unpair</code>, <code>pause</code>, <code>resume</code>, <code>rebuild-index</code>, <code>update</code>, <code>uninstall</code>, <code>logs</code>. Homebrew puts it in your PATH.</li><li><code>unibrow update</code> restarts Unibrow when it was running, so the new version runs at once.</li><li><code>unibrow uninstall</code> removes everything Unibrow keeps, asks first, and removes nothing when its first step fails.</li><li>A session row's badge says "2 agents running".</li><li>The notch draws Unibrow's own mark, an orange brow over two white eyes.</li><li>A new website: this one.</li></ul></div></article><article class="rel" id="v0.4.12"><header><h2>0.4.12</h2><p>December 3, 2026</p></header><div class="rel-body"><ul><li>A request from a subagent says which subagent asks: "subagent: general-purpose", with "#2" when several of that type run in the session.</li><li>Fixed: a background subagent's permission request now stays in the notch until it is answered. It used to close when the main agent finished its reply.</li><li>Fixed: on macOS 27, a dialog that changed height could end the app, and Exact Window Focus needed a restart after you allowed it.</li></ul></div></article><article class="rel" id="v0.4.11"><header><h2>0.4.11</h2><p>December 1, 2026</p></header><div class="rel-body"><ul><li>The menu's "Connect iPhone" line carries an amber Coming Soon label.</li><li>Fixed: quitting from a dialog, after an update or after Uninstall could hang with the menu bar icon left behind.</li><li>Releases are now built, signed and notarized by the maintainer's own release pipeline. Nothing changes in how the app behaves or updates.</li></ul></div></article><article class="rel" id="v0.4.9"><header><h2>0.4.9</h2><p>December 1, 2026</p></header><div class="rel-body"><ul><li>Every dialog is Unibrow's own: dark, compact, one clear main button.</li><li><b>Update to x.y.z</b> installs the update by itself and shows its progress: Download, Check, Restart. If it fails, the dialog says why and offers Try Again.</li><li>Uninstall can no longer be confirmed by pressing Return by accident.</li><li>On a host without Claude Code, Unibrow creates nothing and says once that Claude Code was not found.</li><li>The app's folder is now <code>~/Library/Application Support/Unibrow</code>. The first launch moves the old one.</li></ul></div></article><article class="rel" id="v0.4.8"><header><h2>0.4.8</h2><p>November 30, 2026</p></header><div class="rel-body"><ul><li>The disk image opens as a small window with Unibrow, an arrow and the Applications folder.</li><li>Fixed: Connect stays in the menu after the old Claude Code plugin was removed.</li></ul></div></article><article class="rel" id="v0.4.7"><header><h2>0.4.7</h2><p>November 30, 2026</p></header><div class="rel-body"><ul><li><b>A disk image in every release.</b> Download <code>Unibrow.dmg</code>, open it, drag Unibrow to Applications. Signed and notarized like the Homebrew build.</li><li>The Claude Code plugin is retired. Unibrow connects to Claude Code by itself, so the two ways to install are Homebrew and the download.</li></ul></div></article><article class="rel" id="v0.4.5"><header><h2>0.4.5</h2><p>November 30, 2026</p></header><div class="rel-body"><ul><li>MacBook Pros with an island at the top of the screen: Unibrow tells it from a notch by its shape and floats as a pill around it.</li></ul></div></article><article class="rel" id="v0.4.4"><header><h2>0.4.4</h2><p>November 30, 2026</p></header><div class="rel-body"><ul><li><b>Daily update check.</b> When a new version is out, the menu bar icon gets an orange dot and the menu offers Update to 0.x.y, which updates in one click. The check can be turned off.</li><li>The website moved to getunibrow.app.</li></ul></div></article><article class="rel" id="v0.4.3"><header><h2>0.4.3</h2><p>November 29, 2026</p></header><div class="rel-body"><ul><li><b>Activity</b> in the menu: a square per day for the last half year, coloured by how many prompts you typed. Counted on your host; the totals go nowhere.</li><li><b>Uninstall Unibrow…</b> in the menu: disconnects from Claude Code, moves the app and its folder to the Trash and removes its settings.</li><li><b>Pick the sound.</b> Tink, Pop, Chime, Drop, HUD or Power Up.</li><li>A new app icon, a menu in sections, and an eyebrow that winks when you open it.</li><li>"Connect iPhone (Coming Soon)" appears in the menu.</li></ul></div></article><article class="rel" id="v0.4.2"><header><h2>0.4.2</h2><p>November 29, 2026</p></header><div class="rel-body"><ul><li><b>Update from the menu.</b> Check for Updates downloads a newer version, checks it and restarts Unibrow. The download must match its published checksum, be signed by the same developer and be notarized, or nothing is replaced.</li><li>An installed copy notices a second copy of the app and offers to move it to the Trash.</li></ul></div></article><article class="rel" id="v0.4.1"><header><h2>0.4.1</h2><p>November 29, 2026</p></header><div class="rel-body"><ul><li>Fixed: Disconnect no longer rewrites a settings file that had none of Unibrow's hooks in it.</li></ul></div></article><article class="rel" id="v0.4.0"><header><h2>0.4.0</h2><p>November 29, 2026</p></header><div class="rel-body"><ul><li><b>Connect from the app.</b> Unibrow offers once, on first launch, to add its hooks to <code>~/.claude/settings.json</code>. Your other settings stay as they are, a copy of the file is kept, and Disconnect removes exactly what was added.</li><li><b>Homebrew.</b> <code>brew install --cask andriitk/unibrow/unibrow</code>.</li><li><b>Signed and notarized.</b> Releases are signed with a Developer ID certificate and notarized by Apple.</li><li><b>Check for Updates</b> in the menu.</li><li>A project whose repository is on GitHub shows GitHub's mark in the list.</li></ul></div></article><article class="rel" id="v0.3.2"><header><h2>0.3.2</h2><p>November 26, 2026</p></header><div class="rel-body"><ul><li>Fixed: a session that had published a claude.ai artifact showed every reply as "still running" and never as finished.</li></ul></div></article><article class="rel" id="v0.3.1"><header><h2>0.3.1</h2><p>November 24, 2026</p></header><div class="rel-body"><ul><li>Fixed: a narrow row no longer breaks a button's label into two lines.</li></ul></div></article><article class="rel" id="v0.3.0"><header><h2>0.3.0</h2><p>November 23, 2026</p></header><div class="rel-body"><ul><li><b>Updates.</b> A turn that ends while background agents or shells still run is no longer shown as finished. It shows in blue, "Claude Code replied · 2 agents still working", and turns into Finished when the work is done.</li><li><b>Deny always stops the turn</b>, as a refusal in the terminal does. Rejecting a plan still keeps Claude Code planning.</li><li>A fourth signal beside the notch: a calm blue mark for updates.</li></ul></div></article><article class="rel" id="v0.2.12-to-0.2.15"><header><h2>0.2.12 to 0.2.15</h2><p>November 20, 2026</p></header><div class="rel-body"><ul><li>A <code>Write</code> of an empty file says "Empty file" instead of opening an empty box.</li><li>Small layout fixes in the request card.</li></ul></div></article><article class="rel" id="v0.2.8"><header><h2>0.2.8</h2><p>November 16, 2026</p></header><div class="rel-body"><ul><li><b>The request card reads in plain words.</b> "Runs outside the sandbox", "Runs in the background", "Stops after 15 min". The opened detail is the whole command, wrapped, and "Show full command (6 lines)" says how much there is.</li></ul></div></article><article class="rel" id="v0.2.7"><header><h2>0.2.7</h2><p>November 10, 2026</p></header><div class="rel-body"><ul><li>The count beside the notch turns red while a session that stopped on an error is shown.</li></ul></div></article><article class="rel" id="v0.2.6"><header><h2>0.2.6</h2><p>November 6, 2026</p></header><div class="rel-body"><ul><li><b>MCP server requests in the notch.</b> A form shows as native fields; a sign-in link shows its full URL with the real host highlighted and opens only when you click Open.</li><li><b>Alerts.</b> A red row when a turn stops on an API error (rate limit, overload, sign-in, billing), an orange one when a background agent needs your input.</li><li><b>Impact lines.</b> For <code>git push --force</code>, <code>git reset --hard</code>, <code>rm -r</code> and a few <code>gh</code> commands, the card says what would be touched. Read-only lookups, at most 0.3 s.</li><li><b>Nothing hidden.</b> A long or multi-line command is marked, with "Show full …". Control characters, ANSI escapes and invisible characters are shown escaped.</li><li>Cards show how many subagents are running in the session.</li><li>A card leaves the notch sooner when its request was answered in the terminal.</li></ul></div></article><article class="rel" id="v0.2.2-to-0.2.5"><header><h2>0.2.2 to 0.2.5</h2><p>October 22, 2026</p></header><div class="rel-body"><ul><li>The menu shows the running app version.</li><li>Pause now silences the notch completely, and requests already waiting go back to the terminal the moment you pause.</li><li>Fixed: after an app update, Exact Window Focus could look enabled in System Settings but not work.</li></ul></div></article><article class="rel" id="v0.2.0-and-0.2.1"><header><h2>0.2.0 and 0.2.1</h2><p>October 21, 2026</p></header><div class="rel-body"><ul><li>Universal builds for Apple silicon and Intel in every release.</li><li>The app keeps itself up to date and verifies each download before it replaces anything.</li></ul></div></article><article class="rel" id="v0.1.0"><header><h2>0.1.0</h2><p>October 21, 2026</p></header><div class="rel-body"><p>First public release.</p>
+<ul><li>The notch with collapsed, peek and expanded states, and a drawn notch on displays without one.</li><li>Permission requests from every Claude Code session, grouped by project, with Allow, Always and Deny.</li><li>Answers to Claude Code's questions, including free text, and plan approval with Approve and Keep Planning.</li><li>Quiet green "finished" notices.</li><li>Project, git branch, session tag, subagent and app on every card; a jump to the session's app or its exact window.</li><li>Requests answered in the terminal leave the list.</li><li>Menu bar settings: pause, sound, finished notices, launch at login, Exact Window Focus.</li></ul></div></article>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="../" aria-label="Unibrow home"><img src="../assets/icon-256.png" alt="" width="32" height="32">Unibrow</a>
+        <p>Approve Claude Code from your notch, and from your iPhone. Open core.</p>
+        <a class="foot-gh" href="https://github.com/andriitk/unibrow" aria-label="Unibrow on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+      </div>
+      <nav class="foot-col" aria-label="Product">
+        <h2>Product</h2>
+        <ul>
+          <li><a href="../#install">Install</a></li>
+          <li><a href="../iphone/">iPhone app</a></li>
+          <li><a href="../cli/">CLI</a></li>
+          <li><a href="./" aria-current="page">Changelog</a></li>
+          <li><a href="https://github.com/andriitk/unibrow">Source code</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Help">
+        <h2>Help</h2>
+        <ul>
+          <li><a href="../support/">Support</a></li>
+          <li><a href="../faq/">FAQ</a></li>
+          <li><a href="https://github.com/andriitk/unibrow/issues">Report an issue</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Legal">
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="../privacy/">Privacy</a></li>
+          <li><a href="../terms/">Terms of Use</a></li>
+          <li><a href="https://github.com/andriitk/unibrow/blob/main/LICENSE">MIT license</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bar">
+      <p>© 2026 Unibrow.</p>
+      <p class="built">Built with <svg class="heart" viewBox="0 0 24 22" role="img" aria-label="love"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc068"/><stop offset="1" stop-color="#f08a1f"/></linearGradient></defs><path fill="url(#hg)" d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg> by <a href="https://github.com/andriitk"><img src="../assets/author.jpg" alt="" width="22" height="22">Andrii Tkachuk</a></p>
+    </div>
+    <div class="foot-legal">
+      <p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p>
+      <p>Apple, iPhone, Mac, macOS and App Store are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
+      <p>Illustrations by <a href="https://getillustrations.com" rel="noopener">GetIllustrations.com</a></p>
+      <p>This website counts visits with Cloudflare Web Analytics, without cookies. The apps have no analytics. <a href="../privacy/#website">Details</a></p>
+    </div>
+  </div>
+  <p class="foot-mark" aria-hidden="true">Unibrow</p>
+</footer>
+<!-- The one place for the values that are not final yet (App Store address, versions, publication date). -->
+<script src="../assets/config.js"></script>
+<!-- The released macOS version: a file of this site that a release rewrites. Nothing is asked from another server. -->
+<script src="../assets/version.js"></script>
+<script src="../assets/site.js"></script>
+<!-- Visit counts for this website only (Cloudflare Web Analytics, no cookies). The apps have no analytics. -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8b138249188247de88a2b77939352343"}'></script>
+</body>
+</html>
