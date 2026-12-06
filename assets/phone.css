@@ -39,7 +39,7 @@
 .phone[data-theme="light"] .phone-ui {
   --p-ground: #FBF6F0; --p-surface: #fff; --p-inset: #F4ECE2; --p-bubble: #FBE3C6; --p-text: #0d0a07; --p-2: #5C5046; --p-3: #6E6257;
   --p-hair: #EADFD3; --p-acc: #8A4D00; --p-run: #18692B; --p-needs: #A03C00; --p-upd: #1A56B0; --p-danger: #B0231A;
-  --p-glass: rgba(255,255,255,.7); --p-glass-line: rgba(60,40,20,.14); --p-glow: .5; --p-code: #F2F2F5; --p-code-line: #DDD8D2;
+  --p-tabsel: rgba(40,25,10,.08); --p-glass: rgba(255,255,255,.7); --p-glass-line: rgba(60,40,20,.14); --p-glow: .5; --p-code: #F2F2F5; --p-code-line: #DDD8D2;
 }
 .phone-ui button, .phone-ui a { font: inherit; color: inherit; letter-spacing: inherit; -webkit-tap-highlight-color: transparent; }
 .phone-ui button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
@@ -144,10 +144,11 @@
 
 /* Tab bar */
 .p-tabs { position: absolute !important; z-index: 10; left: 50%; bottom: 22px; display: flex; padding: 4px; transform: translateX(-50%); border-radius: 999px; background: var(--p-glass); box-shadow: inset 0 0 0 1px var(--p-glass-line), inset 0 1px rgba(255,255,255,.4), 0 10px 30px -10px rgba(40,20,0,.4); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
-.phone-ui .p-tab { position: relative; display: grid; justify-items: center; gap: 1px; width: 86px; padding: 7px 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0; }
-.p-tab .pi { width: 28px; height: 26px; }
-.p-tab.p-on { color: var(--p-acc); background: color-mix(in srgb, var(--p-text) 8%, transparent); }
-.p-tab em { position: absolute; top: 2px; left: 50%; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: #ff3b30; color: #fff; font: 600 12px/18px var(--sans); text-align: center; }
+.phone-ui .p-tab { position: relative; display: grid; justify-items: center; gap: 1px; width: 88px; padding: 5px 0 6px; border-radius: 999px; font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .01em; }
+.p-tab .pi { width: 30px; height: 30px; }
+/* The chosen tab sits in a capsule a shade darker than the bar, as the app's does. */
+.p-tab.p-on { color: var(--p-acc); background: var(--p-tabsel, rgba(0,0,0,.4)); }
+.p-tab em { position: absolute; top: 2px; left: 50%; min-width: 18px; height: 18px; margin-left: 9px; padding: 0 5px; border-radius: 999px; background: #ff3b30; color: #fff; font: 500 13px/18px var(--sans); text-align: center; }
 
 /* A session */
 .p-ring { width: 22px; height: 22px; fill: none; stroke-width: 3; transform: rotate(-90deg); }
@@ -434,3 +435,7 @@ a.p-set-link { cursor: pointer; }
 @media (max-width: 560px) { .pdemo-phone, .ihero .pdemo-phone { padding-inline: 0; } }
 @media (max-width: 430px) { .phone.duo, .phone.big { --ps: .72; } }
 @media (max-width: 374px) { .phone.duo, .phone.big { --ps: .62; } }
+
+/* A pushed screen's name, centred in its bar (the app's inline navigation title). */
+.p-bar:has(.p-navt) { position: relative; }
+.p-bar .p-navt { position: absolute; left: 64px; right: 64px; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

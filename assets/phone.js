@@ -22,6 +22,10 @@
     gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     folder: '<path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/>',
     tray: '<path fill="currentColor" stroke="none" d="M6.3 5h11.400l3.300 7.500v4.300A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800v-4.300zm1.300 2-2.300 5.300h3.900a2.800 2.800 0 0 0 5.600 0h3.900L16.400 7z"/>',
+    // The tab bar's own three glyphs, drawn for it: a folder, a tray with papers, a display on its stand. Filled, as a tab bar shows them.
+    tabfolder: '<g fill="currentColor" stroke="none"><path d="M1.5 6.7A2.7 2.7 0 0 1 4.2 4h4.5c.7 0 1.4.3 1.9.8L11.900 6h7.900a2.700 2.700 0 0 1 2.700 2.700v.6h-21z"/><path d="M1.500 10.600h21v7.200a2.700 2.700 0 0 1-2.700 2.700H4.200a2.700 2.700 0 0 1-2.700-2.700z"/></g>',
+    tabtray: '<g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M6.500 3.900h11a1.700 1.700 0 0 1 1.560 1.030l3.240 7.470H1.700l3.240-7.470A1.700 1.700 0 0 1 6.500 3.900zM6.900 6h10.200v1.150H6.900zM6 8.400h12v1.150H6z"/><path d="M1.500 13.600h7.700a2.800 2.800 0 0 0 5.600 0h7.700v4.400a2.700 2.700 0 0 1-2.700 2.700H4.200a2.700 2.700 0 0 1-2.700-2.700z"/></g>',
+    tabdisplay: '<g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M3.700 3.200h16.600a2.200 2.200 0 0 1 2.200 2.200v10a2.200 2.200 0 0 1-2.200 2.200H3.700a2.200 2.200 0 0 1-2.200-2.200v-10a2.200 2.200 0 0 1 2.200-2.200zM4.200 5.100a.800.800 0 0 0-.800.800v8.100a.800.800 0 0 0 .800.800h15.600a.800.800 0 0 0 .800-.800V5.900a.800.800 0 0 0-.800-.800z"/><rect x="3.400" y="5.100" width="17.200" height="9.700" rx=".8" opacity=".36"/><path d="M9.900 17.400h4.200v1.700h2.200a.900.900 0 0 1 0 1.800H7.700a.900.900 0 0 1 0-1.800h2.200z"/></g>',
     display: '<rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/>',
     laptop: '<path d="M6 6.500h12a1 1 0 0 1 1 1v7.500H5V7.500a1 1 0 0 1 1-1z"/><path d="M2.500 17.500h19"/>',
     mini: '<rect x="3" y="8.500" width="18" height="7" rx="2.200"/><path d="M6.500 12h.01M9.300 12h.01M17 12h.500"/>',
@@ -68,8 +72,8 @@
   // ---------- Demo data (fictional). Requests, sessions and their state live in the shared store (demo.js). ----------
   const D = (typeof window !== 'undefined' && window.UnibrowDemo) || require('./demo.js');
   const HOSTS = [
-    { id: 'studio', name: 'MacBook Pro M4', model: 'MacBook Pro', glyph: 'laptop' },
-    { id: 'closet', name: 'Mac mini M6', model: 'Mac mini', glyph: 'mini' }
+    { id: 'studio', name: 'MacBook Pro M4', model: 'MacBook Pro', chip: 'M4', glyph: 'laptop' },
+    { id: 'closet', name: 'Mac mini M6', model: 'Mac mini', chip: 'M6', glyph: 'mini' }
   ];
   const PROJECTS = [
     { id: 'payments-api', forge: true, time: 'just now' },
@@ -98,7 +102,7 @@
   function tabBar(s) {
     const n = pending().length + (s.finished ? 1 : 0);
     const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' p-on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
-    return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'folder', 'Projects')}${t('inbox', 'tray', 'Inbox')}${t('hosts', 'display', 'Hosts')}</nav>`;
+    return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'tabfolder', 'Projects')}${t('inbox', 'tabtray', 'Inbox')}${t('hosts', 'tabdisplay', 'Hosts')}</nav>`;
   }
   const host = s => HOSTS.find(h => h.id === s.host);
   const glass = (inner, attrs = '') => `<button type="button" class="p-glass" ${attrs}>${inner}</button>`;
@@ -273,9 +277,9 @@
   function hostDetail(s, id) {
     const h = HOSTS.find(x => x.id === id), kv = (k, v) => `<div class="p-set-row p-kv"><span>${k}</span><small>${v}</small></div>`;
     return `<div class="p-scr" data-glow="running">
-      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}</div>
+      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}<b class="p-navt">${esc(h.name)}</b></div>
       <div class="p-body"><div class="p-hosthero">${ic(h.glyph, 'acc')}<b>${esc(h.name)}</b><span class="p-badge"><i class="p-dot"></i>Online</span></div>
-        <div class="p-group">${kv('Model', esc(h.model))}${kv('Last seen', 'Just now')}${kv('Paired', '28 Nov 2026')}${kv('Unibrow', '1.0')}</div>
+        <div class="p-group">${kv('Model', esc(h.model))}${kv('Chip', esc(h.chip))}${kv('Last seen', 'Just now')}${kv('Paired', '28 Nov 2026')}${kv('Unibrow', '1.0.0')}</div>
         <div class="p-group p-gap"><button type="button" class="p-set-row p-danger" data-act="quiet">Disconnect</button></div>
         <p class="p-foot">This iPhone forgets ${esc(h.name)} and deletes its keys; ${esc(h.name)} deletes its data from iCloud. Pairing again needs a new code from the host.</p>
       </div>${tabBar(s)}</div>`;
@@ -304,7 +308,7 @@
         <h4 class="p-sec p-plain">About</h4>
         <div class="p-group">${link('hand', 'Privacy Policy', 'privacy/')}${link('doc', 'Terms of Use', 'terms/')}
           <a class="p-set-row p-set-link" data-href="support/">${ic('mail', 'acc')}<span>Support<small class="acc">support@getunibrow.app</small></span><em>Copy</em></a>
-          <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>1.0 (42)</small></div></div>
+          <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>1.0.0 (42)</small></div></div>
         <div class="p-about"><img src="${ICON}" alt="" width="44" height="44"><b>Unibrow</b><p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p><span class="acc">Illustrations by GetIllustrations.com</span></div>
       </div>${tabBar(s)}</div>`;
   }
