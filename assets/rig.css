@@ -52,12 +52,15 @@ html:not([data-device]) [data-device-text="macbook"], [data-device="macbook"] [d
 [data-device="imac"] .b-macbook { opacity: 0; transform: translateY(10px); }
 [data-device="imac"] .b-imac { opacity: 1; transform: none; }
 /* The all-in-one: a light body, a thin bezel with a camera dot, a plain chin under the screen, a slim flat stand. */
-.b-imac .chin { left: 3.4%; width: 93.2%; top: -1px; height: 40%; border-radius: 0 0 clamp(8px, 1.3vw, 14px) clamp(8px, 1.3vw, 14px); background: linear-gradient(180deg, #dedddb, #cfcecb 70%, #bdbcb9); box-shadow: inset 0 -1px rgba(0,0,0,.18); }
-.b-imac .neck { left: 50%; translate: -50% 0; top: 39%; width: 19%; height: 47%; background: linear-gradient(180deg, #8f8e8c, #c9c8c5 22%, #d6d5d2 80%, #c4c3c0); }
-.b-imac .foot { left: 50%; translate: -50% 0; top: 85%; width: 21%; height: 5.5%; border-radius: 2px 2px 3px 3px; background: linear-gradient(#f2f1ef, #b9b8b5); box-shadow: 0 16px 34px 4px rgba(248,154,34,.24), 0 3px 6px rgba(0,0,0,.6); }
+.b-imac .chin { left: 3.4%; width: 93.2%; top: -1px; height: 40%; border-radius: 0 0 clamp(8px, 1.3vw, 14px) clamp(8px, 1.3vw, 14px);
+  background: linear-gradient(90deg, rgba(0,0,0,.2), rgba(0,0,0,0) 7%, rgba(255,255,255,.2) 46%, rgba(0,0,0,0) 93%, rgba(0,0,0,.2)), linear-gradient(180deg, #b9babd, #a6a7ab 55%, #86878b);
+  box-shadow: inset 0 -1px rgba(0,0,0,.3), inset 0 1px rgba(0,0,0,.14); }
+.b-imac .neck { left: 50%; translate: -50% 0; top: 39%; width: 19%; height: 47%;
+  background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,0) 26%), linear-gradient(90deg, #77787c, #a9aaae 16%, #c3c4c7 48%, #a4a5a9 84%, #707175); }
+.b-imac .foot { left: 50%; translate: -50% 0; top: 85%; width: 21%; height: 5.5%; border-radius: 2px 2px 3px 3px; background: linear-gradient(#cfd0d2, #85868a); box-shadow: 0 16px 34px 4px rgba(248,154,34,.24), 0 3px 6px rgba(0,0,0,.6); }
 [data-device="imac"] .lid {
   padding: clamp(5px, 1vw, 11px); border-radius: clamp(10px, 1.6vw, 18px) clamp(10px, 1.6vw, 18px) 0 0;
-  background: linear-gradient(180deg, #f3f2f0, #dedddb);
+  background: linear-gradient(90deg, rgba(0,0,0,.16), rgba(0,0,0,0) 5%, rgba(255,255,255,.16) 46%, rgba(0,0,0,0) 95%, rgba(0,0,0,.16)), linear-gradient(180deg, #d3d4d6, #bdbec1 60%, #b9babd);
   box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 -18px 90px -34px rgba(248,154,34,.42), 0 40px 90px -40px rgba(0,0,0,.9);
 }
 [data-device="imac"] .lid::before { opacity: 0; }
@@ -104,14 +107,12 @@ button.t-choice:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .win { transition: filter .5s ease; }
 .win.away { filter: grayscale(1) brightness(.55); }
 
-/* The menu bar is glass over the wallpaper; a connected iPhone puts a green dot on the Unibrow glyph and its name in the menu. */
-.menubar { background: rgba(255,240,226,.2); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); color: rgba(255,255,255,.94); text-shadow: 0 1px 1px rgba(0,0,0,.28); }
+/* The menu bar has no band of its own: the wallpaper runs to the top edge and the titles sit straight on it.
+   A connected iPhone puts a green dot on the Unibrow glyph and its name in the menu. */
+.menubar { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: rgba(255,255,255,.96); font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .mb-on { fill: #30d158; }
 .mi-on { flex: none; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: #30d158; }
 /* An island is a pill of its own, clear of the top edge; a notch hangs from the edge. */
-[data-cutout="island"] .island { --gap: 7px; --ch: 27px; }
-[data-cutout="island"] .menubar { height: 41px; }
-[data-cutout="island"] .mb-menu { top: 42px; max-height: calc(100% - 50px); }
 
 /* The story: six captions, each plays its step. */
 .story { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: clamp(26px, 3vw, 40px) 0 0; padding: 0; list-style: none; text-align: left; }
@@ -144,3 +145,47 @@ html:not(.js) .story button { cursor: default; }
 /* Without the script the demo is a picture: nothing that needs it is offered. */
 html:not(.js) #demo-pause, html:not(.js) #demo-replay, html:not(.js) #demo-status, html:not(.js) .hterm-live { display: none; }
 html:not(.js) .hterm-setup { border-bottom: 0; }
+
+/* The laptop: a thin bright silver rim, a narrow black bezel with even corners, a hinge line, and the deck at a shallow angle. */
+.lid { padding: clamp(5px, 1vw, 11px); border-radius: clamp(11px, 1.9vw, 21px); }
+.lid::before {
+  padding: clamp(1px, .11vw, 1.4px);
+  background: linear-gradient(180deg, #dddcda 0%, #bcbbbb 10%, #98979a 55%, #848386 90%, #a9a8a9 100%);
+}
+.stage { border-radius: clamp(7px, 1.15vw, 12px); }
+.hinge { width: 88.4%; height: clamp(2px, .3vw, 3.5px); border-radius: 0; background: linear-gradient(#060607, #2b2b2e 55%, #0c0c0d); }
+.b-macbook .deck { margin-top: 0; -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 16%, rgba(0,0,0,.42) 52%, rgba(0,0,0,.1) 80%, transparent 97%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.9) 16%, rgba(0,0,0,.42) 52%, rgba(0,0,0,.1) 80%, transparent 97%); }
+
+/* Closed sizes follow the product on a 14 to 16 inch screen: a notch is about an eighth of the screen's width and gains a
+   wing each side while something waits; an island is a short pill under the top edge. Only the open card is large. */
+.island { --cw: clamp(118px, 18.4cqw, 240px); --ch: 28px; }
+.island[data-state="idle"] { --cw: clamp(78px, 12.2cqw, 160px); }
+.menubar { height: 28px; }
+.wings { padding-inline: calc((var(--w) - var(--cw)) / 2 + 9px); }
+[data-cutout="island"] .island { --cw: clamp(66px, 9cqw, 120px); --gap: 5px; --ch: 24px; }
+[data-cutout="island"] .island[data-state="idle"] { --cw: clamp(40px, 4.4cqw, 60px); }
+[data-cutout="island"] .wings { padding-inline: calc((var(--w) - var(--cw)) / 2 + 6px); }
+[data-cutout="island"] .island.open .wings, [data-cutout="island"] .island.peeking .wings { padding-inline: 18px; }
+[data-cutout="island"] .menubar { height: 34px; }
+[data-cutout="island"] .mb-menu { top: 35px; max-height: calc(100% - 43px); }
+/* Closed, the wing holds the mascot and the count only; the app's name appears when the card opens. */
+.island:not(.open) .wing-l .label { max-width: 0; margin-left: -8px; overflow: hidden; }
+/* Terminal windows: each shows whole lines only, and no window covers another's text. */
+.w1 { top: 12%; height: auto; --h: 27cqw; }
+.w2 { top: 17%; height: auto; --h: 24cqw; }
+.w3 { top: 60.5%; height: auto; --h: 20.5cqw; }
+.tl { flex: none; height: calc(var(--h) - 62px); height: round(down, calc(var(--h) - 62px), 1.6em); -webkit-mask-image: none; mask-image: none; }
+
+/* Opening and closing, as one sequence. One mascot: the wing's, which slides with the wing. The peek row and the card
+   never show together: whatever is leaving fades first, the shape grows, and the new content fades in once it fits. */
+.pk-b.pk-mono { font-family: var(--mono); }
+.peek { padding: 0 16px 12px; transition: opacity .12s; }
+.island.peeking .peek { transition: opacity .22s .3s; }
+.panel { transition: opacity .12s, transform .2s var(--ease-out); }
+.island.open .panel { transition: opacity .24s .3s, transform .4s .26s var(--ease-out); }
+.island { transition: clip-path .5s .1s var(--ease-out), top .5s var(--ease-spring); }
+.island.peeking { transition-delay: 0s; }
+.island.open { transition: clip-path .5s .1s var(--ease-out), top .5s var(--ease-spring); }
+/* The card covers the menu titles, as the real one does. They step aside for it instead of being cut mid-word. */
+.menubar .l { transition: opacity .18s; }
+.stage:has(.island.peeking) .menubar .l, .stage:has(.island.open) .menubar .l { opacity: 0; }

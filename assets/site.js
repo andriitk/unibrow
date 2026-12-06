@@ -13,7 +13,7 @@
   if (/^https:\/\//.test(cfg.appStoreUrl || '')) document.querySelectorAll('a[data-appstore]').forEach(a => { a.href = cfg.appStoreUrl; a.rel = 'noopener'; });
 
   // The two apps as structured data, on the home page only (the same facts as its visible text).
-  if (document.getElementById('price') && document.getElementById('host')) {
+  if (document.getElementById('rig') && document.getElementById('host')) {
     const app = (name, os, version, url, license) => ({ '@type': 'SoftwareApplication', name, operatingSystem: os, applicationCategory: 'DeveloperApplication',
       softwareVersion: version, downloadUrl: url, license, author: { '@type': 'Person', name: 'Andrii Tkachuk' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
@@ -44,22 +44,6 @@
     });
   });
 
-  // Install pill: Homebrew turns the pill into the command line; the cross or Esc turns it back.
-  document.querySelectorAll('[data-get]').forEach(box => {
-    const opener = box.querySelector('[data-brew-open]'), copy = box.querySelector('[data-copy]');
-    const set = (v, focus) => {
-      box.classList.toggle('brew', v);
-      opener.setAttribute('aria-expanded', String(v));
-      if (focus) (v ? copy : opener).focus();
-    };
-    box.classList.add('js');
-    opener.addEventListener('click', () => set(true, true));
-    box.querySelector('[data-brew-close]').addEventListener('click', () => set(false, true));
-    box.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && box.classList.contains('brew')) { e.preventDefault(); set(false, true); }
-    });
-  });
-
   // Header menu on narrow screens: the notch opens downwards, like the list in the app.
   const menuBtn = document.querySelector('.nav-menu'), nav = document.querySelector('.nav-in');
   if (menuBtn) {
@@ -76,7 +60,7 @@
 (() => {
   if (!document.documentElement.classList.contains('rv')) return;
   const kinds = {
-    up: '.problem .big, .sec h2, .sec .sub, .rest > div, .trust-list li, .faq details, .final h2, .final .sub, .final .get, .steps li, .cta-row, .foot-brand, .foot-col, .plan, .spec, .sample, .rel, .pdemo-list, .cmds h3, .tbl-x, .num li, .prose > h2',
+    up: '.problem .big, .sec h2, .sec .sub, .rest > div, .trust-list li, .faq details, .final h2, .final .sub, .final .cta, .steps li, .cta-row, .foot-brand, .foot-col, .plan, .spec, .sample, .rel, .pdemo-list, .cmds h3, .tbl-x, .num li, .prose > h2',
     soft: '.vcap, .final .facts, .foot-bar, .foot-legal, .fine, .limits, .plans-line, .more, .more-link, .name',
     media: '.video, .final img, .pdemo-phone',
     card: '.sig, .ex',

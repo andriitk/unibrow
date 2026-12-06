@@ -958,10 +958,29 @@ h1 { font-size: clamp(42px, 6.7vw, 100px); }
 .over a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: #ffc57e; border-radius: 10px; }
 .over a:hover { color: #ffd9a8; }
 .over .icon { font-size: 17px; }
-.get { max-width: 1010px; }
-.pill-label { white-space: nowrap; }
-.get-row { display: flex; align-items: stretch; gap: 12px; }
-.get-row .pill { flex: 1; min-width: 0; }
+/* Getting it: two buttons of one size side by side, and the Homebrew command as one quiet line under them,
+   the same width. Nothing stretches: the group is as wide as its two buttons. */
+.cta { display: grid; gap: 10px; width: fit-content; max-width: 100%; margin: 32px auto 0; }
+.cta-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cta .btn-dl, .cta .store { min-height: 62px; padding: 0 28px 0 24px; border-radius: 999px; justify-content: center; white-space: nowrap; }
+.cta .store { gap: 11px; font-size: 17px; }
+.cta-brew { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 6px 0 22px; border-radius: 999px; background: rgba(10,7,5,.55); box-shadow: inset 0 0 0 1px var(--line); }
+.cta-brew code { flex: 1; min-width: 0; font: 13.500px/1.4 var(--mono); color: var(--text-2); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cta-brew .p { color: var(--brand); user-select: none; }
+.cta-brew .copy { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 600 13.500px/1 var(--sans); color: var(--text-2); transition: background .2s, color .2s; }
+.cta-brew .copy:hover { background: rgba(255,236,214,.1); color: var(--text); }
+.cta-brew .copy[data-done] { color: var(--ok); }
+.cta-brew .copy .icon { font-size: 15px; }
+.cta + .facts { margin-top: 16px; }
+.final .cta { margin-top: 34px; }
+@media (max-width: 640px) {
+  .cta { width: 100%; }
+  .cta-btns { grid-template-columns: 1fr; }
+  .cta-brew { border-radius: 18px; padding: 6px 4px 6px 16px; }
+  .cta-brew code { white-space: normal; overflow-wrap: anywhere; font-size: 12.500px; }
+  .cta-brew .copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cta-brew .copy { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+}
 .store {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px; flex: none; min-height: 68px; padding: 0 28px 0 22px;
   border-radius: 34px; background: rgba(10,7,5,.82); box-shadow: inset 0 0 0 1px var(--line-hi);
@@ -974,10 +993,6 @@ h1 { font-size: clamp(42px, 6.7vw, 100px); }
 .store-icon { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--brand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .facts.two { display: block; max-width: 44em; margin-top: 6px; text-wrap: balance; }
 .btn-dl.solo { min-height: 68px; border-radius: 34px; }
-@media (max-width: 900px) {
-  .get { max-width: 620px; }
-  .get-row { flex-direction: column; }
-}
 
 /* ---------- Sections ---------- */
 .name { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15.5px; font-weight: 600; color: #ffc57e; }
@@ -994,7 +1009,6 @@ h2.narrow { max-width: 17em; }
 .rest p + p { margin-top: 12px; }
 .reading p { margin: 16px 0 0; max-width: 40em; color: var(--text-2); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 .reading p:first-child { margin-top: 0; }
-.final .get { margin-top: 34px; }
 
 /* The iPhone section: the list of screens beside the phone. The list is the demo's tab list. */
 .pdemo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px clamp(40px, 7vw, 120px); align-items: center; margin-top: clamp(48px, 6vw, 84px); }
@@ -1263,13 +1277,13 @@ main { overflow-x: clip; }
 .ip-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; }
 .fan { position: relative; display: flex; justify-content: center; align-items: center; padding: 20px 0; isolation: isolate; }
 .fan::before { content: ""; position: absolute; inset: 0 -6%; z-index: -1; pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgba(248,154,34,.3), rgba(150,58,12,.12) 55%, transparent 76%); filter: blur(10px); }
-.fan .phone { --ps: .46; }
-.fan-a { rotate: -7deg; translate: 0 18px; margin-right: -34px; }
+.fan .phone { --ps: .42; }
+.fan-a { rotate: -5deg; translate: 0 16px; margin-right: 2px; }
 .fan-b { z-index: 1; }
-.fan-c { rotate: 7deg; translate: 0 18px; margin-left: -34px; }
-@media (max-width: 1100px) { .fan .phone { --ps: .38; } }
+.fan-c { rotate: 5deg; translate: 0 16px; margin-left: 2px; }
+@media (max-width: 1100px) { .fan .phone { --ps: .33; } }
 @media (max-width: 900px) { .ip { grid-template-columns: minmax(0, 1fr); } .fan .phone { --ps: .44; } }
-@media (max-width: 560px) { .fan .phone { --ps: .31; } .fan-a { margin-right: -22px; } .fan-c { margin-left: -22px; } }
+@media (max-width: 560px) { .fan .phone { --ps: .25; } .fan-a { rotate: -4deg; margin-right: 4px; } .fan-c { rotate: 4deg; margin-left: 4px; } }
 
 /* On the host: the notch's four signals in a row, then three cards whose top half is the real card. */
 .sigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 44px 0 0; padding: 0; list-style: none; }
@@ -1283,6 +1297,15 @@ main { overflow-x: clip; }
 .host-cards .show-art { display: flex; flex-direction: column; height: 250px; overflow: hidden; background: linear-gradient(rgba(0,0,0,.3) 30px, transparent 30px), var(--wall); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .host-cards .ex-island { width: calc(100% - 28px); }
 .trust-cards { margin-top: 44px; }
+.shown.four { grid-template-columns: repeat(4, 1fr); }
+.shown.four h3 { margin: 22px 22px 0; font-size: 20px; }
+.shown.four p { margin: 8px 22px 24px; font-size: 15.500px; }
+/* What is not there: the things other remotes ask you to open or to create, struck out. */
+.trust-art.absent { gap: 10px; }
+.trust-art.absent b { position: relative; display: grid; place-items: center; height: 38px; padding: 0 13px; border-radius: 11px; background: #0b0907; box-shadow: inset 0 0 0 1px var(--line-hi); font: 600 13.500px/1 var(--mono); color: var(--text-2); }
+.trust-art.absent b::after { content: ""; position: absolute; left: -5px; right: -5px; top: 50%; height: 1.500px; margin-top: -1px; border-radius: 2px; background: var(--brand); rotate: -14deg; box-shadow: 0 0 10px rgba(248,154,34,.6); }
+@media (max-width: 1100px) { .shown.four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .shown.four { grid-template-columns: 1fr; } }
 .trust-art, .mv { display: flex; align-items: center; justify-content: center; gap: 14px; height: 132px; background: radial-gradient(70% 90% at 50% 0%, rgba(248,154,34,.2), transparent 100%); border-bottom: 1px solid var(--line); }
 .trust-art > span, .mv > .icon, .mv > b { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #0b0907; box-shadow: inset 0 0 0 1px var(--line-hi); color: var(--text); font-size: 24px; }
 .mv > .icon { padding: 15px; }
@@ -1337,3 +1360,13 @@ html:not(.js) .mascot use { animation: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
   html.rv .hero .pos { animation: rv-hero .8s var(--ease-out) 60ms backwards; }
 }
+
+@media (prefers-reduced-motion: no-preference) { html.rv .hero .cta { animation: rv-hero .8s var(--ease-out) 140ms backwards; } }
+/* A closing block that is only a row of buttons keeps the page's rhythm: it used to add a section's gap on top of its own padding. */
+.final.bare { margin-top: clamp(20px, 3vw, 44px); padding: clamp(48px, 6vw, 84px) 0 clamp(64px, 8vw, 100px); }
+.shown.four .trust-art > i { width: clamp(18px, 2.2vw, 34px); }
+.shown.four .trust-art { gap: 10px; }
+/* The closing block follows the last section at the sections' own distance (its glow needs no extra gap). */
+.final { margin-top: clamp(36px, 4.5vw, 64px); }
+/* The steps follow a two-column block that ends on a short column: pull them up to the common rhythm. */
+#limits + #setup { margin-top: clamp(-72px, -4.6vw, -40px); }

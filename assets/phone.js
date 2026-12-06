@@ -210,8 +210,10 @@
 
   function chat(s, id) {
     const st = D.statusOf(id), se = D.session(id), where = D.state.where[id];
-    const items = `<p class="p-begin">${ic('flag')}Beginning of the session</p><p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
-      + se.steps.map(x => toolRow(x[0], x[1], x[3], x[4])).join('') + (se.mid ? `<p class="p-say">${esc(se.mid)}</p>` : '');
+    // The still picture cannot scroll to the latest line, so it shows a shorter beginning.
+    const steps = s.brief ? se.steps.slice(0, 2) : se.steps;
+    const items = `${s.brief ? '' : `<p class="p-begin">${ic('flag')}Beginning of the session</p>`}<p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
+      + steps.map(x => toolRow(x[0], x[1], x[3], x[4])).join('') + (se.mid && !s.brief ? `<p class="p-say">${esc(se.mid)}</p>` : '');
     const log = (D.state.log[id] || []).map(logItem).join('');
     const cards = D.pendingFor(id).map(k => requestCard(s, k, 'chat')).join('');
     const working = st === 'running';
@@ -255,7 +257,7 @@
   }
 
   function hosts(s) {
-    const card = h => `<button type="button" class="p-row p-hostrow" data-host="${h.id}" aria-pressed="${h.id === s.host}">${ic(h.glyph, 'p-hostglyph')}
+    const card = h => `<button type="button" class="p-row p-hostrow${h.id === s.host ? ' p-cur' : ''}" data-go="host:${h.id}">${ic(h.glyph, 'p-hostglyph')}
       <span class="p-row-main"><b>${esc(h.name)}</b><span class="p-row-sub"><span class="p-badge"><i class="p-dot"></i>Online</span><small>${esc(h.model)}</small></span></span>${h.id === s.host ? ic('check', 'acc') : ''}${ic('chev', 'p-chev')}</button>`;
     return `<div class="p-scr" data-glow="running">
       <div class="p-bar"><span></span>${glass(ic('gear', 'acc'), 'data-go="settings" aria-label="Settings" class="p-glass p-round"')}</div>
@@ -263,6 +265,19 @@
         <div class="p-group">${HOSTS.map(card).join('')}</div>
         <p class="p-foot">One iPhone per host. Pairing starts in Unibrow on the host.</p>
         <div class="p-group p-gap"><div class="p-row p-addrow" aria-hidden="true"><span class="p-addmark">${ic('plus')}</span><b>Pair another host</b></div></div>
+      </div>${tabBar(s)}</div>`;
+  }
+
+  // A host's own screen: what it is and when it was seen. Choosing the current host is not done here
+  // (that is the host button on Projects).
+  function hostDetail(s, id) {
+    const h = HOSTS.find(x => x.id === id), kv = (k, v) => `<div class="p-set-row p-kv"><span>${k}</span><small>${v}</small></div>`;
+    return `<div class="p-scr" data-glow="running">
+      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}</div>
+      <div class="p-body"><div class="p-hosthero">${ic(h.glyph, 'acc')}<b>${esc(h.name)}</b><span class="p-badge"><i class="p-dot"></i>Online</span></div>
+        <div class="p-group">${kv('Model', esc(h.model))}${kv('Last seen', 'Just now')}${kv('Paired', '28 Nov 2026')}${kv('Unibrow', '1.0')}</div>
+        <div class="p-group p-gap"><button type="button" class="p-set-row p-danger" data-act="quiet">Disconnect</button></div>
+        <p class="p-foot">This iPhone forgets ${esc(h.name)} and deletes its keys; ${esc(h.name)} deletes its data from iCloud. Pairing again needs a new code from the host.</p>
       </div>${tabBar(s)}</div>`;
   }
 
@@ -324,19 +339,39 @@
   }
 
   // The Live Activity: on the Lock Screen and, opened, in the Dynamic Island. It exists only while something waits.
+  // The Lock Screen and Home Screen wallpaper: our own drawing. Broad sheets that overlap like curved glass, each with
+  // a thin lit edge, in the ember palette; dark at the top so the clock reads, the light sits low on the left.
+  const WALL = `<svg class="p-wall" viewBox="0 0 440 956" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+    <linearGradient id="pw-0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1a0a"/><stop offset=".5" stop-color="#1d0d07"/><stop offset="1" stop-color="#0b0605"/></linearGradient>
+    <radialGradient id="pw-g" cx="0" cy=".42" r=".8"><stop offset="0" stop-color="#f89a22" stop-opacity=".62"/><stop offset=".45" stop-color="#c2500f" stop-opacity=".2"/><stop offset="1" stop-color="#c2500f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pw-a" x1=".1" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#6b2f10"/><stop offset=".55" stop-color="#3a180a"/><stop offset="1" stop-color="#1a0b06"/></linearGradient>
+    <linearGradient id="pw-b" x1="0" y1=".1" x2="1" y2=".9"><stop offset="0" stop-color="#e8801a" stop-opacity=".9"/><stop offset=".35" stop-color="#8a3a10"/><stop offset="1" stop-color="#2a1108"/></linearGradient>
+    <linearGradient id="pw-c" x1=".9" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#b9560f"/><stop offset=".4" stop-color="#5a240c"/><stop offset="1" stop-color="#170a06"/></linearGradient>
+    <linearGradient id="pw-d" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ffb347" stop-opacity=".85"/><stop offset=".3" stop-color="#a8480f"/><stop offset="1" stop-color="#1c0c06"/></linearGradient>
+    <linearGradient id="pw-e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".1"/><stop offset=".45" stop-color="#ffe9cc" stop-opacity=".95"/><stop offset="1" stop-color="#ffd9a6" stop-opacity=".15"/></linearGradient>
+    <filter id="pw-s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <linearGradient id="pw-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090403" stop-opacity=".7"/><stop offset=".3" stop-color="#090403" stop-opacity=".12"/><stop offset=".62" stop-color="#090403" stop-opacity="0"/><stop offset="1" stop-color="#090403" stop-opacity=".66"/></linearGradient>
+    </defs>
+    <rect width="440" height="956" fill="url(#pw-0)"/><rect width="440" height="956" fill="url(#pw-g)"/>
+    <g fill="#060302" opacity=".55" filter="url(#pw-s)"><path d="M470 150C380 250 300 250 200 330S20 520-30 640V990H470Z"/><path d="M-30 520C90 480 190 560 290 640S420 800 470 800V990H-30Z"/><path d="M470 520C400 640 290 690 210 790S150 920 130 990H470Z"/></g>
+    <path fill="url(#pw-a)" d="M470 120C390 230 300 240 200 316S10 500-30 610V990H470Z"/><path fill="none" stroke="url(#pw-e)" stroke-width="1.6" d="M470 120C390 230 300 240 200 316S10 500-30 610"/>
+    <path fill="url(#pw-b)" d="M-30 486C90 450 196 530 294 610S420 770 470 772V990H-30Z"/><path fill="none" stroke="url(#pw-e)" stroke-width="1.8" d="M-30 486C90 450 196 530 294 610S420 770 470 772"/>
+    <path fill="url(#pw-c)" d="M470 486C404 616 296 664 214 764S150 900 128 990H470Z"/><path fill="none" stroke="url(#pw-e)" stroke-width="1.5" d="M470 486C404 616 296 664 214 764S150 900 128 990"/>
+    <path fill="url(#pw-d)" opacity=".8" d="M-30 742C60 730 130 790 176 860S214 960 222 990H-30Z"/><path fill="none" stroke="url(#pw-e)" stroke-width="1.4" d="M-30 742C60 730 130 790 176 860S214 960 222 990"/>
+    <rect width="440" height="956" fill="url(#pw-t)"/></svg>`;
   function liveCard(s, mode) {
     const key = pending()[0];
     if (!key) return '';
     const r = D.requests[key], n = pending().length;
     return `<div class="p-live ${mode}"><div class="p-live-top">${art(r.kind === 'question' ? 'question' : 'ask')}<span class="p-count">${n}</span></div>
-      <small>${r.project} · ${esc(D.sessions[r.project].title)}${n > 1 ? ` · +${n - 1} more` : ''}</small><b>${r.live}</b>
+      <small>${r.project} · ${esc(D.sessions[r.project].title)}${n > 1 ? ` · +${n - 1} more` : ''}</small><span class="p-live-t"><b>${r.live}</b>${r.outside ? '<i>Outside sandbox</i>' : ''}</span>
       ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Answer…</button>`
         : `<code>${esc(firstLine(key))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
   }
-  const lock = s => `<div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div>${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'p-lockcard')}<button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
+  const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
     const key = pending()[0], r = key && D.requests[key];
-    return `<div class="p-scr p-homescr"><div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
+    return `<div class="p-scr p-homescr">${WALL}<div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
       ${!r ? '' : s.islandOpen ? `<div class="p-di p-di-open">${liveCard(s, 'p-di-card')}</div><button type="button" class="p-di-scrim" data-act="island" aria-label="Close the activity"></button>`
         : `<button type="button" class="p-di" data-act="island" aria-label="${r.live}: open the activity">${art(r.kind === 'question' ? 'question' : 'ask', 1)}<span class="p-count">${pending().length}</span></button>`}
       <button type="button" class="p-home" data-act="unlock" aria-label="Open Unibrow"></button></div>`;
@@ -349,6 +384,7 @@
     if (name === 'sessions') return sessions(s, arg(k));
     if (name === 'chat') return chat(s, arg(k));
     if (name === 'compose') return compose(s, arg(k));
+    if (name === 'host') return hostDetail(s, arg(k));
     return ({ projects, inbox, hosts, settings, lock, island })[name](s);
   }
   // Which of the page's captions (the list beside the phone, if there is one) the phone is showing now.
@@ -357,7 +393,7 @@
     if (s.sheet === 'usage') return 'usage';
     const k = screenKey(s), name = k.split(':')[0];
     if (name === 'chat') return D.pendingFor(arg(k)).length ? 'approve' : 'chat';
-    return ({ projects: 'sessions', sessions: 'sessions', compose: 'chat', inbox: 'inbox', hosts: 'hosts', settings: 'settings', lock: 'lock', island: 'lock' })[name];
+    return ({ projects: 'sessions', sessions: 'sessions', compose: 'chat', inbox: 'inbox', hosts: 'hosts', settings: 'settings', lock: 'lock', island: 'lock', host: 'hosts' })[name];
   }
   let ICON = 'assets/icon-256.png';
   // The still that is in the page before this script runs, and stays without it: the Inbox with two requests.
@@ -365,7 +401,7 @@
     if (icon) ICON = icon;
     const s = fresh(); D.state.pending.push('bash', 'edit');
     if (shot === 'sessions') { s.tab = 'projects'; s.stack = ['sessions:payments-api']; }
-    if (shot === 'chat') { s.tab = 'projects'; s.stack = ['chat:payments-api']; }
+    if (shot === 'chat') { s.tab = 'projects'; s.stack = ['chat:payments-api']; s.brief = true; }
     if (shot === 'lock') s.cover = 'lock';
     const h = (shot === 'lock' ? '' : statusBar()) + `<div class="p-layer">${screen(s)}</div>`;
     D.state.pending.length = 0; return h;

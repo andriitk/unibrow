@@ -362,7 +362,7 @@
   // PeekRow: the drawing, "project · what", one line of it. Then the list opens, as it does on hover.
   function showPeek(p) {
     if (island.classList.contains('open')) return;
-    peekEl.innerHTML = `${mark(p.slot)}<div><div class="pk-t">${esc(p.title)}</div><div class="pk-b${p.code ? ' code' : ''}">${p.html ? p.body : esc(p.body)}</div></div>`;
+    peekEl.innerHTML = `<div><div class="pk-t">${esc(p.title)}</div><div class="pk-b${p.code ? ' pk-mono' : ''}">${p.html ? p.body : esc(p.body)}</div></div>`;
     island.classList.add('peeking');
     later(() => setOpen(true), 1700);
   }

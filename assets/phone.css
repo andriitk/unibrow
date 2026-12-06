@@ -328,7 +328,7 @@
 .p-hostrow { min-height: 84px; }
 .p-hostrow .p-row-main { gap: 6px; }
 .p-hostglyph { width: 38px; height: 38px; color: var(--p-2); stroke-width: 1.400; }
-.p-hostrow[aria-pressed="true"] .p-hostglyph { color: var(--p-acc); }
+.p-hostrow.p-cur .p-hostglyph { color: var(--p-acc); }
 .p-hostrow .p-row-sub { gap: 10px; }
 .p-hostrow small { font-size: 14px; color: var(--p-2); }
 .p-hostrow + .p-hostrow::before { left: 66px; }
@@ -411,3 +411,22 @@ a.p-set-link { cursor: pointer; }
 .p-about span { display: grid; align-items: center; min-height: 44px; font-size: 13px; }
 .p-pace { display: flex; align-items: center; gap: 8px; padding-top: 6px; } .p-pace .pi { width: 16px; height: 16px; }
 .p-meter + .p-meter { padding-top: 14px; border-top: 1px solid var(--p-hair); }
+.p-hosthero { display: grid; justify-items: center; gap: 8px; padding: 14px 0 22px; }
+.p-hosthero .pi { width: 64px; height: 64px; stroke-width: 1.100; }
+.p-hosthero b { font-size: 22px; font-weight: 700; }
+.p-kv { justify-content: space-between; } .p-kv > span { flex: none; font-weight: 400; } .p-kv small { font-size: 16px; }
+.phone-ui button.p-danger { color: var(--p-danger); }
+
+/* Lock Screen and Home Screen: our own wallpaper; the notification sits right above the Live Activity, at the bottom. */
+.p-lock, .p-homescr { background: #120805; }
+.p-wall { position: absolute !important; inset: 0; width: 100%; height: 100%; max-width: none; }
+.p-lock-clock { margin-top: 84px; color: rgba(255,240,222,.92); text-shadow: 0 2px 18px rgba(0,0,0,.25); }
+.p-lock-clock span { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.p-lock-clock b { margin-top: 2px; font-size: 118px; font-weight: 650; letter-spacing: -.035em; }
+.p-lock-stack { position: absolute !important; left: 14px; right: 14px; bottom: 92px; display: grid; gap: 10px; }
+.phone-ui .p-lock-stack .p-alert { position: relative; inset: auto; }
+.p-lock-stack .p-live.p-lockcard { position: relative !important; inset: auto; }
+.p-live-t { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.p-live-t b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-live-t i { flex: none; padding: 2px 7px; border-radius: 999px; background: #f89a22; color: #000; font-size: 11px; font-weight: 650; font-style: normal; }
+.p-live .p-live-t b { font-size: 15px; }
