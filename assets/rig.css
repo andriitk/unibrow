@@ -187,6 +187,9 @@ html:not(.js) .hterm-setup { border-bottom: 0; }
 .island { transition: clip-path .5s .1s var(--ease-out), top .5s var(--ease-spring); }
 .island.peeking { transition-delay: 0s; }
 .island.open { transition: clip-path .5s .1s var(--ease-out), top .5s var(--ease-spring); }
-/* The card covers the menu titles, as the real one does. They step aside for it instead of being cut mid-word. */
-.menubar .l { transition: opacity .18s; }
-.stage:has(.island.peeking) .menubar .l, .stage:has(.island.open) .menubar .l { opacity: 0; }
+/* The black shape lies on top of the menu bar, as the real one does. The titles stay where they are and the shape
+   simply covers what is under it. The peek is one line of a command, so it is kept narrow. */
+.island { --pw: clamp(220px, 33cqw, 380px); }
+/* On a narrow screen the open card reaches under the eyebrow in the menu bar: the count moves aside on the island
+   tab too, as it already does on the notch tab. */
+@media (max-width: 640px) { [data-cutout="island"] .island.open .wings { padding-right: 56px; } }

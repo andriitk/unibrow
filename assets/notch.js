@@ -904,6 +904,7 @@
     renderMenu();
   });
   document.addEventListener('unibrow:device', () => { scheduleAuto(); syncLive(); });
+
   raise(terms['payments-api']);
   renderStatus();
 
