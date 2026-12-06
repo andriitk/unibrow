@@ -5,7 +5,7 @@
    - publicationDate: the "Last updated" date of the privacy policy and the terms. */
 window.UNIBROW = {
   appStoreUrl: 'https://apps.apple.com/app/id0000000000',
-  launchVersion: '1.0',
-  iphoneVersion: '1.0',
+  launchVersion: '1.0.0',
+  iphoneVersion: '1.0.0',
   publicationDate: 'December 28, 2026'
 };
