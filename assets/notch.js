@@ -104,9 +104,8 @@
   };
 
   // ----- The script
-  const bashCmd = 'npm run db:migrate -- --env staging && \\\n  npm run db:seed -- --only vat_rates && \\\n  npm test -- invoices && \\\n  git status --short';
-  const sneaky = 'pip install reque\u200Bsts';
-  const plan = '# Speed up the evaluator\n1. Cache embeddings by document hash\n2. Batch model calls in groups of 32\n3. Add a retry budget for timeouts\n4. Compare run time on the 1k sample';
+  const D = window.UnibrowDemo;
+  const bashCmd = D.requests.bash.body, sneaky = D.requests.hidden.body, plan = D.requests.plan.body;
   const q = (sel, s) => s.querySelector(sel);
   const press = el => { if (!el) return; el.classList.add('press'); autoT.push(setTimeout(() => { el.classList.remove('press'); el.click(); }, 200)); };
   const more = s => press(q('[data-act=more][aria-expanded=false]', s));
@@ -165,7 +164,7 @@
 
   // Each scene arrives once the notch is clear; items in one scene queue up.
   // The tour ends on an update (background agents still run) that the real finish then replaces.
-  const scenes = [['bash', 'edit'], ['question'], ['hidden'], ['plan'], ['form', 'limit'], ['agent'], ['update']];
+  Object.keys(TERM).forEach(k => { if (D.requests[k] && D.requests[k].yes) TERM[k].yes = [['', D.requests[k].yes]]; });
 
   // ---------- Terminals ----------
   // One window per project. `work`: the spinner turns, the word changes, seconds count, a tool call is added now
@@ -296,15 +295,16 @@
 
   // ----- State
   // `notice`: null, 'update' or 'finished' (one session's notice; the finish replaces the update in place).
-  let queue = [], notice = null, sceneIx = -1, started = false;
+  let queue = [], notice = null, started = false;
   // What the menu bar menu shows and changes (StatusMenu.MenuState).
   const menu = { open: false, paused: false, playSound: true, sound: 'Tink', showFinished: true, windowFocus: true, launchAtLogin: true, checking: false };
   let flowT = [], autoT = [];
   let hovered = false, focused = false, userPaused = false, engagedUntil = 0, inView = false;
   const later = (fn, ms) => flowT.push(setTimeout(fn, reduce ? Math.min(ms, 600) : ms));
   const clearAuto = () => { autoT.forEach(clearTimeout); autoT = []; };
-  const offstage = () => ['mini', 'cli'].includes(document.documentElement.dataset.device);
-  const paused = () => userPaused || offstage() || hovered || focused || menu.open || menu.paused || Date.now() < engagedUntil;
+  const paused = () => userPaused || hovered || focused || menu.open || menu.paused || Date.now() < engagedUntil;
+  const headless = () => document.documentElement.dataset.device === 'headless';
+  let remote = false;
   const canAuto = () => !reduce && inView && !document.hidden && !paused();
   const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
@@ -368,7 +368,6 @@
   }
 
   function arrive(key) {
-    if (key === 'update') return showNotice('update');
     const it = items[key];
     const slot = document.createElement('div');
     slot.className = 'slot';
@@ -421,17 +420,13 @@
     scheduleAuto();
   }
 
-  function nextScene() {
-    if (sceneIx >= scenes.length - 1) return;
-    sceneIx++;
-    scenes[sceneIx].forEach((key, k) => later(() => arrive(key), k * 1500));
-  }
-
   // An answered card just goes, as in the app: nothing is written in the notch.
   // What the answer did is said in the line under the MacBook.
   function resolve(slot, note) {
     if (slot.dataset.gone) return;
     slot.dataset.gone = '1';
+    // The answer belongs to the scenario: the iPhone and the terminal view follow it from there.
+    if (!remote && D.requests[slot.dataset.key]) D.answer(slot.dataset.key, slot._how || 'allow', 'notch', slot._extra);
     const hadFocus = slot.contains(document.activeElement);
     slot.querySelector('.inner').inert = true;
     clearAuto();
@@ -457,7 +452,6 @@
     if (hadFocus) (queue.find(sl => !sl.dataset.gone)?.querySelector('button:not([disabled])') || wings).focus();
     if (!queue.length) {
       if (!hovered && !focused && !reduce) setOpen(false);
-      later(nextScene, reduce ? 0 : 1100);
     }
     scheduleAuto();
   }
@@ -468,35 +462,19 @@
     update();
     if (hadFocus) wings.focus();
     if (!queue.length && !hovered && !focused) setOpen(false);
-    if (sceneIx >= scenes.length - 1) statusEl.textContent = 'That’s the whole tour. Replay to see it again.';
     scheduleAuto();
   }
 
-  function scheduleAuto() {
-    clearAuto();
-    renderStatus();
-    if (!canAuto()) return;
-    const head = queue[0];
-    // Still peeking: the list opens first.
-    const wait = island.classList.contains('open') ? 0 : 1900;
-    if (head && !head.dataset.gone) {
-      head._it.auto.forEach(([ms, fn]) => autoT.push(setTimeout(() => fn(head), ms + wait)));
-    } else if (notice === 'update') {
-      autoT.push(setTimeout(() => showNotice('finished'), 4200 + wait));
-    } else if (notice === 'finished') {
-      autoT.push(setTimeout(() => setOpen(false), 3600), setTimeout(restart, 6200));
-    } else if (sceneIx >= scenes.length - 1 && !queue.length) {
-      autoT.push(setTimeout(restart, 1800));
-    }
-  }
+  // What plays by itself is the story in the scenario; here only its permission to play is kept up to date.
+  function scheduleAuto() { clearAuto(); renderStatus(); D.kick(); }
 
-  function restart() {
+  function wipe() {
     flowT.forEach(clearTimeout); flowT = []; clearAuto();
-    queue = []; notice = null; sceneIx = -1;
+    queue = []; notice = null;
     reqsEl.innerHTML = ''; alertsEl.innerHTML = ''; finEl.innerHTML = '';
     clearTimeout(tuckT); resetTerms();
     setOpen(false); update();
-    later(nextScene, reduce ? 0 : 900);
+    runsEl.innerHTML = ''; Object.values(terms).forEach(t => { t.el.classList.remove('away'); t.app = t.el.dataset.app; t.el.querySelector('.wa').textContent = t.app; });
     renderStatus();
   }
 
@@ -510,7 +488,8 @@
       : reduce ? 'Reduced motion is on, so nothing plays by itself. Every button works.'
       : userPaused ? 'Paused. Click anything in the notch yourself, or press Play.'
       : paused() ? 'Paused while you try it. Every button works.'
-      : 'Plays by itself. Hover or tap the notch to try it yourself.';
+      : D.busy() ? 'Paused while you try it. Every button works, on both sides.'
+      : 'Plays by itself. Answer on either side: the other one follows.';
   }
 
   // Elapsed time on every card, like the app's 1-second timeline.
@@ -543,6 +522,7 @@
       if (!questionReady(slot)) { say('Pick an option or type your own answer first.'); return; }
       const pick = q('[data-act=opt][aria-pressed=true]', slot);
       const answer = pick ? pick.querySelector('span').firstChild.textContent : q('.other input', slot).value.trim();
+      slot._extra = pick ? { pick: +pick.dataset.i } : { answer };
       tAnswer(terms[it.project], [['', `  ⎿ ${answer}`]]);
       return resolve(slot, `Submit: “${answer}” goes back to Claude Code.`);
     }
@@ -561,6 +541,7 @@
     const it = slot && slot._it;
     const term = it && terms[it.project], td = slot && TERM[slot.dataset.key];
     const fresh = slot && !slot.dataset.gone;
+    if (slot) slot._how = { allow: 'allow', always: 'always', deny: 'deny', submit: 'submit', term: 'allow', decline: 'deny', cancel: 'deny' }[b.dataset.act] || slot._how;
     switch (b.dataset.act) {
       case 'jump':
         showTerminal(it ? it.project : 'aurora-web', b);
@@ -845,15 +826,89 @@
   });
 
   pauseBtn.addEventListener('click', () => { userPaused = !userPaused; scheduleAuto(); syncLive(); });
-  replayBtn.addEventListener('click', () => { userPaused = false; restart(); syncLive(); });
+  replayBtn.addEventListener('click', () => { userPaused = false; D.restart(true); syncLive(); });
   document.addEventListener('visibilitychange', () => { scheduleAuto(); syncLive(); });
 
   new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
-    if (inView && !started) { started = true; restart(); }
+    if (inView && !started) { started = true; wipe(); D.start(); }
     scheduleAuto(); syncLive();
   }, { threshold: .3 }).observe(stage);
-  // Another host was picked in the switcher: a host without a display has no notch to play in.
+  // ---------- The link with the scenario (demo.js) and, through it, with the iPhone ----------
+  // Sessions that run for the iPhone have no window on the host: a small label on the desktop stands for each.
+  const runsEl = document.createElement('div');
+  runsEl.className = 'runs'; runsEl.setAttribute('aria-hidden', 'true');
+  stage.appendChild(runsEl);
+  const pill = id => runsEl.querySelector(`[data-id="${id}"]`);
+  function addPill(id) {
+    if (pill(id)) return;
+    const se = D.session(id), el = document.createElement('span');
+    el.className = 'run'; el.dataset.id = id;
+    el.innerHTML = `<i></i><b>${esc(D.projectOf(id))}</b><span>${esc(se.title)}</span><em>runs for the iPhone</em>`;
+    runsEl.appendChild(el);
+  }
+  D.host({ headless, canAuto: () => !reduce && inView && !document.hidden && !paused() });
+  D.on(ev => {
+    const term = ev.request && terms[ev.request.project];
+    switch (ev.type) {
+      case 'reset': wipe(); break;
+      case 'add': arrive(ev.key); break;
+      case 'answer': {
+        // Answered somewhere else (on the iPhone, or in the terminal of a host without a display): the card goes here too.
+        if (ev.source === 'notch') break;
+        const slot = queue.find(sl => sl.dataset.key === ev.key && !sl.dataset.gone);
+        if (!slot) break;
+        remote = true;
+        if (ev.request.kind === 'question' && ev.how !== 'deny') {
+          tAnswer(term, [['', `  ⎿ ${ev.request.options[ev.extra.pick || 0][0]}`]]); resolve(slot);
+        } else if (ev.how === 'deny') {
+          tAnswer(term, [['', ev.request.kind === 'plan' ? '  ⎿ Plan rejected: keep planning' : '  ⎿ Denied']], ev.request.kind === 'command' ? 'stop' : 'work'); resolve(slot);
+        } else { tAnswer(term, TERM[ev.key].yes); resolve(slot); }
+        remote = false;
+        narrate(ev.source === 'phone'
+          ? (ev.how === 'deny' ? 'Denied on the iPhone: the card is gone here too.' : 'Approved on the iPhone with Face ID: the card is gone here too.')
+          : 'Answered in the terminal: the iPhone’s card is gone too.');
+        break;
+      }
+      case 'auto-host': {
+        // The story answers this one on the host, where the visitor can see it happen.
+        if (headless() || ev.handled) break;
+        const slot = queue.find(sl => sl.dataset.key === ev.key && !sl.dataset.gone);
+        if (!slot) break;
+        ev.handled = true;
+        setOpen(true);
+        autoT.push(setTimeout(() => more(slot), 500), setTimeout(() => act(ev.how)(slot), 2300));
+        break;
+      }
+      case 'send': {
+        const t = terms[ev.project];
+        if (t) { tAnswer(t, [['me', '> ' + ev.text]]); spotlight(ev.project); narrate('Sent from the iPhone: the message is in the session on the host.'); }
+        break;
+      }
+      case 'new': addPill('new'); narrate('New session from the iPhone: it runs on the host, with no window.'); break;
+      case 'gone': pill(ev.id)?.remove(); break;
+      case 'stop': if (terms[ev.project]) tAnswer(terms[ev.project], [['', '  ⎿ Interrupted · What should Claude do instead?']], 'stop'); break;
+      case 'takeover': {
+        const t = terms[ev.id];
+        if (!t) break;
+        t.el.classList.add('away'); t.state = 'stop'; t.stat.hidden = true;
+        addPill(ev.id);
+        narrate(`Take over: Claude Code stops in ${headless() ? 'the terminal' : t.app}, and the session goes on for the iPhone.`);
+        break;
+      }
+      case 'open': {
+        const t = terms[ev.id];
+        pill(ev.id)?.remove();
+        if (t) {
+          t.el.classList.remove('away'); t.app = 'Terminal'; t.el.querySelector('.wa').textContent = 'Terminal';
+          t.secs = 0; tWork(t);
+          if (!ev.quiet) { spotlight(ev.id); narrate('Open on Host: the iPhone stops running the session, and it continues in Terminal.'); }
+        } else if (!ev.quiet) narrate('Open on Host: the session opens in Terminal on the host.');
+        break;
+      }
+      case 'touch': renderStatus(); break;
+    }
+  });
   document.addEventListener('unibrow:device', () => { scheduleAuto(); syncLive(); });
   raise(terms['payments-api']);
   renderStatus();

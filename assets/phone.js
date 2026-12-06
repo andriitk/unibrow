@@ -1,6 +1,7 @@
 /* The iPhone demo: the app's screens rebuilt in HTML, driven by one small state object.
    Everything shown is fictional demo data. The screens follow the app (Projects, Sessions, a session,
    Inbox, Hosts, Settings, Usage, Purchase, the Lock Screen activity and the Dynamic Island).
+   It is one view of the shared scenario in demo.js (the host demo is the other).
    Markup: <div class="phone" data-phone> … a still of the Inbox … </div>, and optionally a list of
    moments: <div data-phone-moments> <button role="tab" data-moment="chat">…</button> … </div>.
    Without this script the still stays. */
@@ -51,74 +52,61 @@
   const art = (slot, k = 2) => `<svg class="mascot" width="${ART[slot][0] * k}" height="${ART[slot][1] * k}" viewBox="0 0 ${ART[slot][0]} ${ART[slot][1]}" aria-hidden="true"><use href="#m-${slot}"/></svg>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // ---------- Demo data (fictional) ----------
+  // ---------- Demo data (fictional). Requests, sessions and their state live in the shared store (demo.js). ----------
+  const D = (typeof window !== 'undefined' && window.UnibrowDemo) || require('./demo.js');
   const HOSTS = [
     { id: 'studio', name: 'Studio MacBook Pro', model: 'MacBook Pro (14-inch, 2024)', glyph: 'laptop' },
     { id: 'closet', name: 'Closet Mac mini', model: 'Mac mini (2024) · no display', glyph: 'mini' }
   ];
   const PROJECTS = [
-    { id: 'payments-api', forge: true, branch: 'feat/vat-fields', time: 'just now' },
-    { id: 'aurora-web', forge: false, branch: 'main', time: '6 min ago', running: 1 },
-    { id: 'ml-pipeline', forge: true, branch: 'perf/eval', time: '12 min ago', background: 1 },
-    { id: 'docs-site', forge: false, branch: '', time: '3 d ago' }
+    { id: 'payments-api', forge: true, time: 'just now' },
+    { id: 'aurora-web', forge: false, time: 'just now' },
+    { id: 'ml-pipeline', forge: true, time: '2 min ago' },
+    { id: 'docs-site', forge: false, time: '3 d ago', idle: true }
   ];
-  const CMD = 'npm run db:migrate -- --env staging';
-  const REQS = {
-    cmd: { kind: 'command', title: 'Run this command?', session: 'Add VAT fields to invoices', project: 'payments-api', tool: 'Bash', body: CMD, live: 'Claude Code asks to run a command' },
-    question: { kind: 'question', title: 'Claude Code asks', session: 'Dashboard charts', project: 'aurora-web', q: 'Which chart library should the dashboard use?', options: ['Recharts', 'visx'], live: 'Claude Code asks a question' }
+  const EARLIER = {
+    'payments-api': ['🚦', 'Rate limiter for refunds', '25 Nov', 'Done: refunds now share the limiter with payouts.'],
+    'aurora-web': ['🧭', 'Dashboard filters', '2 Dec', 'The filters keep their state in the URL now.'],
+    'ml-pipeline': ['🧪', 'Fix the flaky eval test', '30 Nov', 'Done: the test waits for the cache to warm up.']
   };
-  // The session's turn, step by step. `wait` holds the turn until the request is answered.
-  const TURN = [
-    { t: 'me', text: 'Add VAT fields to invoices and migrate staging.' },
-    { t: 'say', text: 'I’ll add the fields to the invoice model, write the migration, then run it on staging.', word: 'Brewing' },
-    { t: 'step', icon: 'doc', text: 'Read 3 files', word: 'Brewing' },
-    { t: 'step', icon: 'pencil', text: 'Edited model.ts', sub: 'src/invoices/model.ts', word: 'Simmering' },
-    { t: 'step', icon: 'pencil', text: 'Created 0042_vat_fields.sql', sub: 'migrations/0042_vat_fields.sql', word: 'Simmering' },
-    { t: 'say', text: 'The model and the migration are ready. Staging is next: that needs your approval.', word: 'Percolating' },
-    { t: 'ask' },
-    { t: 'step', icon: 'term', text: 'Ran npm run db:migrate', ok: true, word: 'Crunching' },
-    { t: 'say', text: 'The migration is applied on staging. All 14 invoice tests pass.', word: 'Crunching' },
-    { t: 'end', text: 'Crunched for 41s' }
-  ];
-  const ASK_AT = TURN.findIndex(s => s.t === 'ask');
-  const MOMENTS = ['hosts', 'sessions', 'chat', 'approve', 'lock', 'usage', 'settings', 'purchase'];
+  const top = s => (s.stack.length ? s.stack[s.stack.length - 1] : '');
+  const arg = k => k.slice(k.indexOf(':') + 1);
 
   const fresh = () => ({
-    tab: 'projects', stack: [], sheet: null, cover: null, islandOpen: false, hostMenu: false,
+    tab: 'inbox', stack: [], sheet: null, cover: null, islandOpen: false, hostMenu: false, menu: false,
     host: 'studio', theme: 'light', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
-    pending: ['cmd', 'question'], finished: true, picked: null,
-    step: ASK_AT, denied: false, faceid: null
+    finished: true, picked: {}, draft: '', faceid: null
   });
 
   // ---------- Pieces ----------
   const statusBar = (time = '9:41') => `<div class="p-status" aria-hidden="true"><b>${time}</b><span class="p-sig"><i></i><i></i><i></i><i></i></span><svg class="p-wifi" viewBox="0 0 20 15"><path d="M10 13.500 12.600 10.400a3.600 3.600 0 0 0-5.200 0z"/><path d="M4.800 7.600a7.300 7.300 0 0 1 10.400 0l1.600-1.900a9.800 9.800 0 0 0-13.600 0z"/><path d="M1.300 3.700a12.300 12.300 0 0 1 17.400 0L20 2.100a14.400 14.400 0 0 0-20 0z" opacity="1"/></svg><span class="p-batt"><i></i></span></div>`;
 
   function tabBar(s) {
-    const n = s.pending.length + (s.finished ? 1 : 0);
+    const n = pending().length + (s.finished ? 1 : 0);
     const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
     return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'folder', 'Projects')}${t('inbox', 'tray', 'Inbox')}${t('hosts', 'display', 'Hosts')}</nav>`;
   }
   const host = s => HOSTS.find(h => h.id === s.host);
   const glass = (inner, attrs = '') => `<button type="button" class="p-glass" ${attrs}>${inner}</button>`;
-  const needs = s => (s.pending.includes('cmd') ? 1 : 0);
-  const sessionState = s => {
-    if (s.denied) return 'rest';
-    if (s.pending.includes('cmd')) return 'needs';
-    return s.step < TURN.length - 1 ? 'running' : 'rest';
-  };
+  const pending = () => D.state.pending;
+  const ringOf = st => ({ needs: 'needs', running: 'running' }[st] || '');
+  // The sessions of a project: the one started from this iPhone (if any), then the one that runs in a terminal.
+  const sessionIds = project => (D.state.fresh && D.state.fresh.project === project ? ['new'] : []).concat(project);
 
   function projects(s) {
     const h = host(s), closet = s.host === 'closet';
     const rows = (closet ? PROJECTS.slice(1, 3) : PROJECTS).map(p => {
-      const n = !closet && p.id === 'payments-api' ? needs(s) : 0, run = closet ? 0 : (p.running || 0) + (p.id === 'payments-api' && sessionState(s) === 'running' ? 1 : 0) + (p.id === 'payments-api' ? 1 : 0);
-      const ring = n ? 'needs' : run ? 'running' : p.background && !closet ? 'update' : '';
-      const words = [n ? `<span class="c-needs">${n} needs you</span>` : '', run ? `<span class="c-run">${run} running</span>` : '', p.background && !closet ? `<span class="c-upd">${p.background} in background</span>` : ''].join('');
-      return `<button type="button" class="p-row" ${p.id === 'payments-api' && !closet ? 'data-go="sessions"' : 'data-dead'}>
+      const ids = p.idle || closet ? [] : sessionIds(p.id);
+      const n = ids.reduce((k, id) => k + D.pendingFor(id).length, 0), run = ids.filter(id => D.statusOf(id) === 'running').length;
+      const ring = n ? 'needs' : run ? 'running' : '';
+      const words = [n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : '', run ? `<span class="c-run">${run} running</span>` : ''].join('');
+      const branch = D.sessions[p.id] ? D.sessions[p.id].branch : '';
+      return `<button type="button" class="p-row" ${p.idle || closet ? 'data-dead' : `data-go="sessions:${p.id}"`}>
         <span class="p-tile ${ring}">${ic(p.forge ? 'github' : 'folder')}</span>
         <span class="p-row-main"><span class="p-row-top"><b>${p.id}</b><time>${p.time}</time></span>
-        <span class="p-row-sub">${p.branch ? `<span class="p-branch">${ic('branch')}${p.branch}</span>` : ''}${words}</span></span>${ic('chev', 'p-chev')}</button>`;
+        <span class="p-row-sub">${branch ? `<span class="p-branch">${ic('branch')}${branch}</span>` : ''}${words}</span></span>${ic('chev', 'p-chev')}</button>`;
     }).join('');
-    return `<div class="p-scr" data-glow="${!closet && needs(s) ? 'needs' : 'amber'}">
+    return `<div class="p-scr" data-glow="${!closet && pending().length ? 'needs' : 'amber'}">
       <div class="p-bar"><button type="button" class="p-glass p-hostbtn" data-act="hostmenu" aria-expanded="${s.hostMenu}" aria-label="Host: ${esc(h.name)}">${ic(h.glyph)}<i class="p-dot"></i><b>${esc(h.name)}</b>${ic('down', 'sm')}</button><span class="p-glass p-round" aria-hidden="true">${ic('search')}</span></div>
       ${s.hostMenu ? `<div class="p-pop" role="menu" aria-label="Paired hosts">${HOSTS.map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === s.host}" data-host="${x.id}">${ic(x.glyph)}<span><b>${esc(x.name)}</b><small><i class="p-dot"></i>Online</small></span>${x.id === s.host ? ic('check', 'acc') : ''}</button>`).join('')}<button type="button" role="menuitem" class="p-pop-add" data-tab="hosts">${ic('plus')}Pair Another Host</button></div>` : ''}
       <div class="p-body"><h3 class="p-large">Projects</h3>
@@ -127,71 +115,99 @@
       </div>${tabBar(s)}</div>`;
   }
 
-  function sessions(s) {
-    const st = sessionState(s);
+  const lastLine = id => {
+    const p = D.pendingFor(id)[0], log = D.state.log[id] || [], last = log[log.length - 1], se = D.session(id);
+    if (p) return 'Approve: ' + (D.requests[p].kind === 'question' ? D.requests[p].q : D.requests[p].body.split('\n')[0].replace(' && \\', ''));
+    if (last) return last.t === 'me' ? last.text : last.t === 'reply' ? last.text.slice(0, last.shown) || 'Thinking…' : last.t === 'end' ? se.reply : last.phone;
+    return se.steps.length ? se.steps[se.steps.length - 1][1] + '…' : 'Thinking…';
+  };
+  function sessions(s, project) {
     const row = (go, emoji, ring, title, time, line, mark) => `<button type="button" class="p-row chat" ${go ? `data-go="${go}"` : 'data-dead'}>
       <span class="p-ava ${ring}" aria-hidden="true">${emoji}</span>
-      <span class="p-row-main"><span class="p-row-top"><b>${title}</b><time class="${ring ? 'acc' : ''}">${time}</time></span>
-      <span class="p-row-line ${ring === 'needs' ? 'c-needs' : ''}">${line}</span></span>${mark || ''}${ic('chev', 'p-chev')}</button>`;
-    const vat = { needs: ['needs', 'Approve: ' + CMD], running: ['running', 'Editing model.ts…'], rest: ['', s.denied ? 'Stopped. Nothing was run on staging.' : 'The migration is applied on staging. All 14 invoice tests pass.'] }[st];
-    const vatRow = row('chat', '🧾', vat[0], 'Add VAT fields to invoices', '9:41', esc(vat[1]), st === 'needs' ? `<span class="p-mark needs">${ic('hand')}</span>` : st === 'running' ? `<span class="p-mark run">${ic('bolt')}</span>` : '');
-    const webhook = row('', '🩹', 'running', 'Fix the flaky webhook test', '9:38', 'Searching for “retry”…', `<span class="p-mark run">${ic('bolt')}</span>`);
+      <span class="p-row-main"><span class="p-row-top"><b>${esc(title)}</b><time class="${ring ? 'acc' : ''}">${time}</time></span>
+      <span class="p-row-line ${ring === 'needs' ? 'c-needs' : ''}">${esc(line)}</span></span>${mark || ''}${ic('chev', 'p-chev')}</button>`;
+    const by = { needs: '', running: '', rest: '' };
+    sessionIds(project).forEach(id => {
+      const st = D.statusOf(id), se = D.session(id), k = st === 'needs' ? 'needs' : st === 'running' ? 'running' : 'rest';
+      by[k] += row('chat:' + id, se.emoji, ringOf(st), se.title, '9:41', lastLine(id), st === 'needs' ? `<span class="p-mark needs">${ic('hand')}</span>` : st === 'running' ? `<span class="p-mark run">${ic('bolt')}</span>` : '');
+    });
+    const e = EARLIER[project];
     const sec = (cls, icon, label, rows) => rows ? `<h4 class="p-sec ${cls}">${icon ? ic(icon) : ''}${label}</h4><div class="p-group">${rows}</div>` : '';
-    return `<div class="p-scr" data-glow="${st === 'needs' ? 'needs' : 'amber'}">
-      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Projects" class="p-glass p-round"')}<span class="p-glass p-pair" aria-hidden="true">${ic('compose')}${ic('search')}</span></div>
-      <div class="p-body"><h3 class="p-large">payments-api</h3>
-        <p class="p-path">${ic('github')}~/Developer/payments-api</p>
-        <p class="p-words">${st === 'needs' ? '<span class="c-needs">1 needs you</span>' : ''}<span class="c-run">${st === 'running' ? 2 : 1} running</span></p>
-        ${sec('c-needs', 'hand', 'Needs you', st === 'needs' ? vatRow : '')}
-        ${sec('c-run', '', 'Running', (st === 'running' ? vatRow : '') + webhook)}
-        ${sec('', '', 'Earlier', (st === 'rest' ? vatRow : '') + row('', '🚦', '', 'Rate limiter for refunds', '25 Nov', 'Done: refunds now share the limiter with payouts, and the tests cover the burst case.'))}
+    const n = D.pendingFor(project).length, run = sessionIds(project).filter(id => D.statusOf(id) === 'running').length;
+    return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
+      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Projects" class="p-glass p-round"')}<span class="p-glass p-pair"><button type="button" data-go="compose:${project}" aria-label="New session">${ic('compose')}</button><span aria-hidden="true">${ic('search')}</span></span></div>
+      <div class="p-body"><h3 class="p-large">${project}</h3>
+        <p class="p-path">${ic(PROJECTS.find(p => p.id === project).forge ? 'github' : 'folder')}${D.sessions[project].path}</p>
+        <p class="p-words">${n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : ''}${run ? `<span class="c-run">${run} running</span>` : ''}</p>
+        ${sec('c-needs', 'hand', 'Needs you', by.needs)}${sec('c-run', '', 'Running', by.running)}
+        ${sec('', '', 'Earlier', by.rest + row('', e[0], '', e[1], e[2], e[3]))}
       </div>${tabBar(s)}</div>`;
   }
 
-  function requestCard(s, id, where) {
-    const r = REQS[id];
-    const place = where === 'inbox' ? `${esc(r.session)} · ${r.project} · just now` : 'just now';
+  // One request, as the app's card shows it: what is asked, the exact command or change, Deny and Approve.
+  function requestCard(s, key, where) {
+    const r = D.requests[key], se = D.sessions[r.project];
+    const place = where === 'inbox' ? `${esc(se.title)} · ${r.project} · just now` : 'just now';
     const head = `<div class="p-card-h">${art(r.kind === 'question' ? 'question' : 'ask')}<div><b>${r.title}</b><small>${place}</small></div></div>`;
-    if (r.kind === 'command') return `<article class="p-card" data-req="${id}">${head}
-      <div class="p-well"><span class="p-well-cap">${ic('term')}${r.tool}</span><code>${esc(r.body)}</code></div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${id}">Deny</button><button type="button" class="p-approve" data-approve="${id}">${ic('faceid')}Approve</button></div>
-      <button type="button" class="p-again" data-approve="${id}"><b>Don’t ask again this session</b><code>npm run db:migrate *</code></button></article>`;
-    return `<article class="p-card" data-req="${id}">${head}
+    const warn = r.warn ? `<span class="p-warn">${ic('warn')}${r.warn}</span>` : '';
+    if (r.kind === 'question') {
+      const pick = s.picked[key];
+      return `<article class="p-card" data-req="${key}">${head}
       <p class="p-card-note">Your answer goes to Claude Code and the session continues.</p>
       <p class="p-q">${esc(r.q)}</p>
-      <div class="p-opts" role="radiogroup" aria-label="${esc(r.q)}">${r.options.map(o => `<button type="button" role="radio" aria-checked="${s.picked === o}" data-pick="${o}"><i></i>${o}</button>`).join('')}</div>
-      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${id}">Decline</button><button type="button" class="p-approve" data-approve="${id}" ${s.picked ? '' : 'disabled'}>${ic('faceid')}Send</button></div></article>`;
+      <div class="p-opts" role="radiogroup" aria-label="${esc(r.q)}">${r.options.map((o, i) => `<button type="button" role="radio" aria-checked="${pick === i}" data-pick="${key}:${i}"><i></i>${o[0]}</button>`).join('')}</div>
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">Decline</button><button type="button" class="p-approve" data-approve="${key}" data-how="submit" ${pick === undefined ? 'disabled' : ''}>${ic('faceid')}Send</button></div></article>`;
+    }
+    const shown = r.body.replace(/​/g, '\\u{200B}');
+    const well = r.kind === 'edit'
+      ? `<div class="p-well"><span class="p-well-cap">${ic('pencil')}${r.tool}</span><code>${esc(r.body)}</code><code class="rm">− ${esc(r.rm)}</code><code class="add">+ ${esc(r.add)}</code></div>`
+      : `<div class="p-well"><span class="p-well-cap">${ic(r.kind === 'plan' ? 'doc' : 'term')}${r.tool}</span><code class="pre">${esc(shown)}</code></div>`;
+    return `<article class="p-card" data-req="${key}">${head}${warn}${well}
+      <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">${r.kind === 'plan' ? 'Keep Planning' : 'Deny'}</button><button type="button" class="p-approve" data-approve="${key}" data-how="allow">${ic('faceid')}Approve</button></div>
+      ${r.rule ? `<button type="button" class="p-again" data-approve="${key}" data-how="always"><b>Don’t ask again this session</b><code>${esc(r.rule)}</code></button>` : ''}</article>`;
   }
 
-  function chat(s) {
-    const st = sessionState(s);
-    const items = TURN.slice(0, s.step + 1).map((it, i) => {
-      if (it.t === 'me') return `<p class="p-me">${esc(it.text)}</p>`;
-      if (it.t === 'say') return `<p class="p-say">${esc(it.text)}</p>`;
-      if (it.t === 'step') return `<div class="p-step">${ic(it.icon)}<span><b>${esc(it.text)}</b>${it.sub ? `<code>${esc(it.sub)}</code>` : ''}</span>${it.ok ? ic('check', 'ok') : ''}</div>`;
-      if (it.t === 'ask') return s.pending.includes('cmd') ? requestCard(s, 'cmd', 'chat') : '';
-      if (it.t === 'end') return `<div class="p-end"><span class="p-copy" aria-hidden="true">${ic('copy')}</span><span class="p-files">${ic('doc')}3 files <i class="ok">+38</i> <i class="bad">−12</i></span><span class="p-crunch">✻ ${it.text}</span></div>`;
-      return '';
-    }).join('');
-    const denied = s.denied ? `<p class="p-say">Stopped. Nothing was run on staging.</p><div class="p-end"><span class="p-crunch">✻ Stopped</span></div>` : '';
-    const cur = TURN[Math.min(s.step + 1, TURN.length - 1)];
+  const logItem = e => e.t === 'me' ? `<p class="p-me">${esc(e.text)}</p>`
+    : e.t === 'reply' ? `<p class="p-say"${e.done ? '' : ' data-reply-live'}>${esc(e.text.slice(0, e.shown))}</p>`
+    : e.t === 'end' ? `<div class="p-end"><span class="p-copy" aria-hidden="true">${ic('copy')}</span><span class="p-crunch">✻ ${e.text}</span></div>`
+    : `<div class="p-step">${ic(e.ok ? 'term' : 'x')}<span><b>${esc(e.phone)}</b></span>${e.ok ? ic('check', 'ok') : ''}</div>`;
+
+  function chat(s, id) {
+    const st = D.statusOf(id), se = D.session(id), where = D.state.where[id], compose = id === 'compose';
+    const items = `<p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
+      + se.steps.map(x => `<div class="p-step">${ic(x[0])}<span><b>${esc(x[1])}</b></span></div>`).join('');
+    const log = (D.state.log[id] || []).map(logItem).join('');
+    const cards = D.pendingFor(id).map(k => requestCard(s, k, 'chat')).join('');
     const working = st === 'running';
-    const waiting = st === 'needs';
-    const line = working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>${cur.word || 'Brewing'}…</p>` : '';
-    const stateLine = { needs: '<span class="c-needs">Needs you</span>', running: '<span class="c-run">Running</span>', rest: '<span>Finished</span>' }[st];
+    const line = working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>Brewing…</p>` : '';
+    const stateLine = { needs: '<span class="c-needs">Needs you</span>', running: '<span class="c-run">Running</span>' }[st] || `<span>${st === 'stopped' ? 'Stopped' : 'Finished'}</span>`;
+    const move = where === 'phone'
+      ? (D.headless() ? '' : `<button type="button" role="menuitem" data-act="open" data-id="${id}">${ic('display')}<span><b>Open on Host</b><small>The phone stops running this session and it opens in Terminal.</small></span></button>`)
+      : `<button type="button" role="menuitem" data-act="takeover" data-id="${id}">${ic('hand')}<span><b>Take over</b><small>Continue this terminal session on the phone</small></span></button>`;
+    const menu = s.menu && move ? `<div class="p-pop p-menu" role="menu" aria-label="Session">${move}</div>` : '';
     return `<div class="p-scr p-chat" data-glow="${st === 'needs' ? 'needs' : 'amber'}" data-edge="bottom" data-live="${working}">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to the sessions" class="p-glass p-round"')}
-        <span class="p-glass p-title"><span class="p-ava sm ${st === 'rest' ? '' : st}" aria-hidden="true">🧾</span><span><b>Add VAT fields to invoices</b>${stateLine}</span></span>
-        <button type="button" class="p-glass p-ctx" data-sheet="usage" aria-label="Usage: conversation memory 38 % full"><svg viewBox="0 0 24 24" class="p-ring" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" stroke-dasharray="38 100"/></svg>38%${ic('dots')}</button></div>
-      <div class="p-body p-stream" data-stream>${items}${denied}${line}</div>
-      <div class="p-composer"><span class="p-glass p-round" aria-hidden="true">${ic('plus')}</span><span class="p-glass p-field"><span>Message Claude Code</span>${working || waiting ? `<button type="button" class="p-stop" data-act="stop" aria-label="Stop the turn">${ic('stop')}</button>` : `<button type="button" class="p-send" data-act="replay" aria-label="Send the message again">${ic('up')}</button>`}</span></div></div>`;
+        <button type="button" class="p-glass p-title" ${move ? `data-act="menu" aria-expanded="${s.menu}" aria-label="${esc(se.title)}: session menu"` : `data-dead aria-label="${esc(se.title)}"`}><span class="p-ava sm ${ringOf(st)}" aria-hidden="true">${se.emoji}</span><span><b>${esc(se.title)}</b>${stateLine}</span><i class="p-where">${where === 'phone' ? ic('laptop') + 'iPhone' : esc(se.app)}</i></button>
+        <button type="button" class="p-glass p-ctx" data-sheet="usage" aria-label="Usage: conversation memory 38 % full"><svg viewBox="0 0 24 24" class="p-ring" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500" pathLength="100" stroke-dasharray="38 100"/></svg>38%</button></div>${menu}
+      <div class="p-body p-stream" data-stream>${items}${log}${cards}${line}</div>
+      ${composer(s, id, working && !s.draft)}</div>`;
+  }
+  const composer = (s, id, stop) => `<form class="p-composer" data-send="${id}"><span class="p-glass p-round" aria-hidden="true">${ic('plus')}</span><span class="p-glass p-field"><input class="p-input" type="text" name="m" autocomplete="off" enterkeyhint="send" aria-label="Message Claude Code" placeholder="${esc(id.indexOf('compose') ? D.session(id).next : D.fresh.text)}" value="${esc(s.draft)}">${stop ? `<button type="button" class="p-stop" data-act="stop" data-id="${id}" aria-label="Stop the turn">${ic('stop')}</button>` : `<button type="submit" class="p-send" aria-label="Send the message">${ic('up')}</button>`}</span></form>`;
+
+  // "New session": started from the phone, in a project the host already knows.
+  function compose(s, project) {
+    return `<div class="p-scr p-chat" data-glow="amber" data-edge="bottom">
+      <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to the sessions" class="p-glass p-round"')}
+        <span class="p-glass p-title"><span class="p-ava sm" aria-hidden="true">${ic('compose')}</span><span><b>New session</b><span>${project}</span></span></span><span></span></div>
+      <div class="p-body p-stream" data-stream><div class="p-empty"><span class="p-empty-art">${art('question', 3)}</span><b>New session</b><span>Starts in ${project} on ${esc(host(s).name)}, with that project’s own rules and tools.</span></div></div>
+      ${composer(s, 'compose:' + project, false)}</div>`;
   }
 
   function inbox(s) {
-    const n = s.pending.length, f = s.finished ? 1 : 0;
+    const n = pending().length, f = s.finished ? 1 : 0;
     const summary = [n ? `${n} need${n === 1 ? 's' : ''} you` : '', f ? '1 finished' : ''].filter(Boolean).join(' · ');
-    const cards = s.pending.map(id => requestCard(s, id, 'inbox')).join('');
-    const fin = f ? `<h4 class="p-sec">Finished</h4><article class="p-notice done">${art('done')}<div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss">${ic('x')}</button></article>` : '';
+    const cards = pending().map(k => requestCard(s, k, 'inbox')).join('');
+    const fin = f ? `<h4 class="p-sec">Finished</h4><article class="p-notice">${art('done')}<div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss">${ic('x')}</button></article>` : '';
     const empty = !n && !f ? `<div class="p-empty"><span class="p-empty-art">${art('done', 3)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
       <div class="p-bar"></div>
@@ -268,37 +284,51 @@
   }
 
   function liveCard(s, mode) {
-    const id = s.pending[0];
-    if (!id) return `<div class="p-live ${mode}"><div class="p-live-top">${art('done')}<span class="p-count ok">${ic('check')}</span></div><small>payments-api · Add VAT fields to invoices</small><b>Nothing is waiting</b><button type="button" class="p-live-open" data-act="unlock">Open</button></div>`;
-    const r = REQS[id];
-    return `<div class="p-live ${mode}"><div class="p-live-top">${art(r.kind === 'question' ? 'question' : 'ask')}<span class="p-count">${s.pending.length}</span></div>
-      <small>${r.project} · ${esc(r.session)}${s.pending.length > 1 ? ` · +${s.pending.length - 1} more` : ''}</small><b>${r.live}</b>
-      ${r.kind === 'command' ? `<code>${esc(r.body)}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${id}">Deny</button><button type="button" class="p-live-ok" data-approve="${id}">Approve</button></div>` : `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Open</button>`}</div>`;
+    const key = pending()[0];
+    if (!key) return `<div class="p-live ${mode}"><div class="p-live-top">${art('done')}<span class="p-count ok">${ic('check')}</span></div><small>payments-api · Add VAT fields to invoices</small><b>Nothing is waiting</b><button type="button" class="p-live-open" data-act="unlock">Open</button></div>`;
+    const r = D.requests[key], n = pending().length;
+    return `<div class="p-live ${mode}"><div class="p-live-top">${art(r.kind === 'question' ? 'question' : 'ask')}<span class="p-count">${n}</span></div>
+      <small>${r.project} · ${esc(D.sessions[r.project].title)}${n > 1 ? ` · +${n - 1} more` : ''}</small><b>${r.live}</b>
+      ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Open</button>`
+        : `<code>${esc(r.body.split('\n')[0].replace(' && \\', '').replace(/\u200B/g, '\\u{200B}'))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
   }
-  const lock = s => `<div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div>${s.pending.length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'lockcard')}<button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
+  const lock = s => `<div class="p-scr p-lock"><div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div>${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${liveCard(s, 'lockcard')}<button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
-    const id = s.pending[0], r = id && REQS[id];
+    const key = pending()[0], r = key && D.requests[key];
     return `<div class="p-scr p-homescr"><div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
       ${s.islandOpen ? `<div class="p-di open">${liveCard(s, 'di')}</div><button type="button" class="p-di-scrim" data-act="island" aria-label="Close the activity"></button>`
-        : `<button type="button" class="p-di" data-act="island" aria-label="${r ? r.live + ': open the activity' : 'Nothing is waiting'}">${art(r ? (r.kind === 'question' ? 'question' : 'ask') : 'done', 1)}<span class="p-count${r ? '' : ' ok'}">${r ? s.pending.length : ic('check')}</span></button>`}
+        : `<button type="button" class="p-di" data-act="island" aria-label="${r ? r.live + ': open the activity' : 'Nothing is waiting'}">${art(r ? (r.kind === 'question' ? 'question' : 'ask') : 'done', 1)}<span class="p-count${r ? '' : ' ok'}">${r ? pending().length : ic('check')}</span></button>`}
       <button type="button" class="p-home" data-act="unlock" aria-label="Open Unibrow"></button></div>`;
   };
   const faceid = s => s.faceid ? `<div class="p-faceid ${s.faceid}" role="status"><span>${ic(s.faceid === 'ok' ? 'check' : 'faceid')}</span><b>Face ID</b></div>` : '';
 
-  function screenKey(s) { return s.cover || (s.stack.length ? s.stack[s.stack.length - 1] : s.tab); }
+  function screenKey(s) { return s.cover || top(s) || s.tab; }
   function screen(s) {
-    const k = screenKey(s);
-    return ({ projects, sessions, chat, inbox, hosts, settings, lock, island })[k](s);
+    const k = screenKey(s), name = k.split(':')[0];
+    if (name === 'sessions') return sessions(s, arg(k));
+    if (name === 'chat') return chat(s, arg(k));
+    if (name === 'compose') return compose(s, arg(k));
+    return ({ projects, inbox, hosts, settings, lock, island })[name](s);
   }
+  // Which of the page's captions (the list beside the phone, if there is one) the phone is showing now.
   function momentOf(s) {
     if (s.sheet === 'purchase') return 'purchase';
     if (s.sheet === 'usage') return 'usage';
-    const k = screenKey(s);
-    if (k === 'chat') return s.pending.includes('cmd') && s.step >= ASK_AT ? 'approve' : 'chat';
-    return ({ projects: 'sessions', sessions: 'sessions', inbox: 'approve', hosts: 'hosts', settings: 'settings', lock: 'lock', island: 'lock' })[k];
+    const k = screenKey(s), name = k.split(':')[0];
+    if (name === 'chat') return D.pendingFor(arg(k)).length ? 'approve' : 'chat';
+    return ({ projects: 'sessions', sessions: 'sessions', compose: 'chat', inbox: 'inbox', hosts: 'hosts', settings: 'settings', lock: 'lock', island: 'lock' })[name];
   }
   let ICON = 'assets/icon-256.png';
-  const still = (icon) => { if (icon) ICON = icon; const s = fresh(); s.tab = 'inbox'; return statusBar() + `<div class="p-layer">${screen(s)}</div>`; };
+  // The still that is in the page before this script runs, and stays without it: the Inbox with two requests.
+  const still = (icon, shot) => {
+    if (icon) ICON = icon;
+    const s = fresh(); D.state.pending.push('bash', 'edit');
+    if (shot === 'sessions') { s.tab = 'projects'; s.stack = ['sessions:payments-api']; }
+    if (shot === 'chat') { s.tab = 'projects'; s.stack = ['chat:payments-api']; }
+    if (shot === 'lock') s.cover = 'lock';
+    const h = (shot === 'lock' ? '' : statusBar()) + `<div class="p-layer">${screen(s)}</div>`;
+    D.state.pending.length = 0; return h;
+  };
 
   if (typeof document === 'undefined') { module.exports = { still }; return; }
 
@@ -311,6 +341,7 @@
     const scope = root.closest('[data-phone-scope]') || document;
     const moments = [...scope.querySelectorAll('[data-moment]')];
     const live = scope.querySelector('[data-phone-live]');
+    const linked = 'linked' in root.dataset;
     let s = fresh(), timers = [], lastKey = null, lastDepth = 0;
     const later = (fn, ms) => { const t = setTimeout(fn, reduce ? Math.min(ms, 60) : ms); timers.push(t); return t; };
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
@@ -327,20 +358,24 @@
       theme();
       const key = screenKey(s), depth = s.cover ? 9 : s.stack.length;
       const html = screen(s);
-      const old = layer.firstElementChild;
+      const old = layer.lastElementChild;
+      const typing = old && document.activeElement && document.activeElement.classList.contains('p-input') && ui.contains(document.activeElement);
+      const caret = typing ? document.activeElement.selectionStart : 0;
       const keep = old && key === lastKey ? [...old.querySelectorAll('.p-body')].map(b => b.scrollTop) : null;
       if (old && key !== lastKey && !reduce) {
         const dir = how || (depth > lastDepth ? 'push' : depth < lastDepth ? 'pop' : 'fade');
         const next = document.createElement('div');
         next.innerHTML = html;
         const el = next.firstElementChild;
+        [...layer.children].forEach(c => { if (c !== old) c.remove(); });
         el.classList.add('in-' + dir); old.classList.add('out-' + dir); old.inert = true;
         layer.appendChild(el);
         setTimeout(() => old.remove(), 420);
         setTimeout(() => el.classList.remove('in-' + dir), 440);
       } else {
         layer.innerHTML = html;
-        if (keep) layer.querySelectorAll('.p-body').forEach((b, i) => { b.scrollTop = keep[i] || 0; });
+        if (keep) layer.querySelectorAll('.p-body:not([data-stream])').forEach((b, i) => { b.scrollTop = keep[i] || 0; });
+        if (typing) { const inp = layer.querySelector('.p-input'); if (inp) { inp.focus({ preventScroll: true }); try { inp.setSelectionRange(caret, caret); } catch (e) {} } }
       }
       lastKey = key; lastDepth = depth;
       root.dataset.cover = s.cover || '';
@@ -352,10 +387,10 @@
         over.dataset.sheet = want;
         over.innerHTML = want ? `<button type="button" class="p-scrim" data-close aria-label="Close"></button>${want === 'usage' ? usageSheet(s) : purchaseSheet(s)}<div class="p-fid"></div>` : '<div class="p-fid"></div>';
       } else if (want) {
-        const sh = over.querySelector('.p-sheet'), top = sh.querySelector('.p-sheet-b').scrollTop;
+        const sh = over.querySelector('.p-sheet'), at = sh.querySelector('.p-sheet-b').scrollTop;
         const tmp = document.createElement('div'); tmp.innerHTML = want === 'usage' ? usageSheet(s) : purchaseSheet(s);
         tmp.firstElementChild.classList.add('still'); sh.replaceWith(tmp.firstElementChild);
-        over.querySelector('.p-sheet-b').scrollTop = top;
+        over.querySelector('.p-sheet-b').scrollTop = at;
       }
       over.querySelector('.p-fid').innerHTML = faceid(s);
       layer.inert = !!s.sheet || !!s.faceid;
@@ -370,77 +405,94 @@
     }
     const say = t => { if (live) { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); } };
 
-    // The turn in the session: one step at a time, held at the request until it is answered.
-    function run() {
-      clear();
-      const tick = () => {
-        if (s.denied || s.step >= TURN.length - 1) return;
-        s.step += 1;
-        if (TURN[s.step].t === 'ask') { s.pending.unshift('cmd'); paint(); say('Claude Code asks to run a command'); return; }
-        paint();
-        later(tick, TURN[s.step].t === 'say' ? 1500 : 1000);
-      };
-      later(tick, 900);
-    }
-    function startTurn(at = 0) { clear(); s.step = at; s.denied = false; s.pending = s.pending.filter(x => x !== 'cmd'); if (at < ASK_AT) run(); else s.pending.unshift('cmd'); }
-
-    function resolve(id, ok) {
-      const done = () => {
-        s.pending = s.pending.filter(x => x !== id); s.faceid = null;
-        if (id === 'question') s.picked = null;
-        if (id === 'cmd') {
-          if (ok) { if (s.step < ASK_AT) s.step = ASK_AT; run(); } else { clear(); s.step = Math.max(s.step, ASK_AT); s.denied = true; }
-        }
-        say(ok ? 'Approved' : 'Denied');
-        if (s.cover === 'island' && s.islandOpen && !s.pending.length) s.islandOpen = false;
-        paint();
-      };
-      if (!ok) return done();
+    // Approve asks for Face ID, every time; Deny is one tap. The answer goes to the store, which every view follows.
+    function resolve(key, how) {
+      if (!pending().includes(key) || s.faceid) return;
+      const extra = { pick: s.picked[key] };
+      if (how === 'deny') { D.answer(key, 'deny', 'phone', extra); return say('Denied'); }
       s.faceid = 'scan'; paint();
-      later(() => { s.faceid = 'ok'; paint(); later(done, 520); }, 760);
+      // Face ID is a step of the answer, not decoration: it is shown for its full time under reduced motion too.
+      const hold = (fn, ms) => timers.push(setTimeout(fn, ms));
+      hold(() => { s.faceid = 'ok'; paint(); hold(() => { s.faceid = null; delete s.picked[key]; if (!D.answer(key, how, 'phone', extra)) paint(); say('Approved'); }, 520); }, 760);
     }
-
+    function send(form) {
+      const id = form.dataset.send, text = s.draft; s.draft = '';
+      if (id.indexOf('compose:') === 0) { s.stack[s.stack.length - 1] = 'chat:new'; D.newSession(arg(id), text, 'phone'); }
+      else D.send(id, text, 'phone');
+      paint();
+    }
+    const home = () => { s.cover = null; s.sheet = null; s.menu = false; s.hostMenu = false; s.islandOpen = false; };
     const go = {
-      hosts() { s.cover = null; s.sheet = null; s.tab = 'hosts'; s.stack = []; },
-      sessions() { s.cover = null; s.sheet = null; s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions']; },
-      chat() { go.sessions(); s.stack = ['sessions', 'chat']; startTurn(0); },
-      approve() { go.sessions(); s.stack = ['sessions', 'chat']; startTurn(ASK_AT); },
-      inbox() { s.cover = null; s.sheet = null; s.tab = 'inbox'; s.stack = []; if (!s.pending.length) { s.pending = ['cmd', 'question']; s.finished = true; s.step = ASK_AT; s.denied = false; clear(); } },
-      lock() { s.sheet = null; s.cover = 'lock'; if (!s.pending.length) { s.pending = ['cmd', 'question']; s.step = ASK_AT; s.denied = false; clear(); } },
-      island() { go.lock(); s.cover = 'island'; s.islandOpen = false; },
-      usage() { go.sessions(); s.stack = ['sessions', 'chat']; s.sheet = 'usage'; },
-      settings() { s.cover = null; s.sheet = null; s.tab = 'hosts'; s.stack = ['settings']; },
+      hosts() { home(); s.tab = 'hosts'; s.stack = []; },
+      sessions() { home(); s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:payments-api']; },
+      chat() { home(); s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:payments-api', 'chat:payments-api']; },
+      approve() { if (!pending().length) D.play(1); const p = D.requests[pending()[0] || 'bash'].project; home(); s.tab = 'projects'; s.stack = ['sessions:' + p, 'chat:' + p]; },
+      inbox() { if (!pending().length) D.play(1); home(); s.tab = 'inbox'; s.stack = []; },
+      lock() { if (!pending().length) D.play(1); home(); s.cover = 'lock'; },
+      usage() { go.chat(); s.sheet = 'usage'; },
+      settings() { home(); s.tab = 'hosts'; s.stack = ['settings']; },
       purchase() { go.settings(); s.purchased = false; s.buying = false; s.sheet = 'purchase'; }
     };
-    function moment(m) { s.hostMenu = false; go[m](); paint(m === 'lock' || m === 'island' ? 'fade' : undefined); }
+    function moment(m) { clear(); go[m](); paint(m === 'lock' ? 'fade' : undefined); }
 
+    // The store changed (here, on the host, or by the story playing): show it.
+    D.on(ev => {
+      if (ev.type === 'touch' || ev.type === 'step' || ev.type === 'auto-host') return;
+      if (ev.type === 'stream') { const p = layer.querySelector('.p-scr:last-child [data-reply-live]'); if (p && screenKey(s) === 'chat:' + ev.project) { p.textContent = ev.reply.text.slice(0, ev.reply.shown); const st = p.closest('[data-stream]'); st.scrollTop = st.scrollHeight; } return; }
+      if (ev.type === 'auto') {
+        // The story asks this iPhone to do the step itself, so the visitor sees where it is done.
+        if (!linked || ev.handled || s.faceid) return;
+        ev.handled = true; clear(); home();
+        if (ev.act === 'answer') { s.tab = 'inbox'; s.stack = []; paint(); later(() => resolve(ev.key, ev.how), 900); }
+        else if (ev.act === 'new') { s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:' + ev.project]; paint();
+          later(() => { s.stack.push('compose:' + ev.project); s.draft = ''; paint(); }, 800);
+          later(() => { s.draft = ev.text; paint(); }, 1700);
+          later(() => { const f = layer.querySelector('.p-scr:last-child form[data-send]'); if (f && top(s).indexOf('compose:') === 0) send(f); }, 2500); }
+        else { s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:' + D.projectOf(ev.project || ev.id), 'chat:' + (ev.project || ev.id)]; paint();
+          later(() => { s.menu = true; paint(); }, 900);
+          later(() => { s.menu = false; if (ev.act === 'takeover') D.takeOver(ev.project, 'phone'); else D.openOnHost(ev.id, 'phone'); paint(); }, 2000); }
+        return;
+      }
+      if (ev.type === 'reset') { clear(); s.faceid = null; s.picked = {}; s.menu = false; if (top(s) === 'chat:new' || top(s).indexOf('compose:') === 0) s.stack = []; if (linked && !D.busy()) { home(); s.tab = 'inbox'; s.stack = []; } }
+      if (ev.type === 'gone' && top(s) === 'chat:new') s.stack.pop();
+      if (ev.type === 'add') say(ev.request.live);
+      if (s.cover === 'island' && s.islandOpen && !pending().length) s.islandOpen = false;
+      paint();
+    });
+
+    ui.addEventListener('input', e => { if (e.target.classList.contains('p-input')) { const was = !!s.draft; s.draft = e.target.value; if (was !== !!s.draft) paint(); } });
+    ui.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('form[data-send]')) send(e.target); });
     ui.addEventListener('click', e => {
       const b = e.target.closest('button, a[data-href]'); if (!b || !ui.contains(b) || b.disabled) return;
       const d = b.dataset;
+      if (e.isTrusted) { clear(); D.touch(); }
       if (d.href) { location.href = base + d.href; return; }
-      if ('dead' in d) return;
+      if ('dead' in d || b.type === 'submit') return;
       if (s.hostMenu && !('host' in d) && d.act !== 'hostmenu') s.hostMenu = false;
+      if (s.menu && d.act !== 'menu') s.menu = false;
       if ('close' in d) { s.sheet = null; s.buying = false; }
-      else if ('back' in d) s.stack.pop();
+      else if ('back' in d) { s.stack.pop(); s.draft = ''; }
       else if (d.tab) { s.tab = d.tab; s.stack = []; }
-      else if (d.go) s.stack.push(d.go);
+      else if (d.go) { s.stack.push(d.go); s.draft = ''; }
       else if (d.sheet) s.sheet = d.sheet;
       else if (d.host) { s.host = d.host; s.hostMenu = false; }
       else if (d.theme) s.theme = d.theme;
       else if (d.alerts) s.alerts = d.alerts;
       else if (d.side) s.usageSide = d.side;
-      else if (d.pick) s.picked = d.pick;
+      else if (d.pick) { const [k, i] = d.pick.split(':'); s.picked[k] = +i; }
       else if (d.approve && s.cover) {
         // On the Lock Screen and in the Dynamic Island, Approve opens the app: a yes needs Face ID.
         s.cover = null; s.islandOpen = false; s.tab = 'inbox'; s.stack = []; paint('fade');
-        return later(() => resolve(d.approve, true), 520);
+        return later(() => resolve(d.approve, d.how || 'allow'), 520);
       }
-      else if (d.approve) return resolve(d.approve, true);
-      else if (d.deny) return resolve(d.deny, false);
+      else if (d.approve) return resolve(d.approve, d.how || 'allow');
+      else if (d.deny) return resolve(d.deny, 'deny');
       else if (d.act === 'hostmenu') s.hostMenu = !s.hostMenu;
+      else if (d.act === 'menu') s.menu = !s.menu;
+      else if (d.act === 'takeover') { D.takeOver(d.id, 'phone'); say('Taken over: the session continues on the iPhone'); }
+      else if (d.act === 'open') { D.openOnHost(d.id, 'phone'); say('Opened on the host: the session continues in Terminal'); }
+      else if (d.act === 'stop') D.stop(d.id, 'phone');
       else if (d.act === 'dismiss') s.finished = false;
-      else if (d.act === 'stop') { clear(); s.denied = true; s.pending = s.pending.filter(x => x !== 'cmd'); }
-      else if (d.act === 'replay') startTurn(0);
       else if (d.act === 'island') s.islandOpen = !s.islandOpen;
       else if (d.act === 'home') { s.cover = 'island'; s.islandOpen = false; }
       else if (d.act === 'unlock') { s.cover = null; s.islandOpen = false; if (d.to) { s.tab = d.to; s.stack = []; } }
@@ -449,30 +501,37 @@
       paint();
       // Keep the keyboard where the person was: the same control if it still exists, else the screen.
       if (!ui.contains(document.activeElement) || document.activeElement === document.body) {
-        const again = [...ui.querySelectorAll('button, a')].find(x => !x.disabled && !x.closest('[inert]') && x.dataset && Object.keys(d).every(k => x.dataset[k] === d[k]) && Object.keys(d).length);
+        const again = [...ui.querySelectorAll('button, a')].find(x => !x.disabled && !x.closest('[inert]') && x.dataset && Object.keys(d).length && Object.keys(d).every(k => x.dataset[k] === d[k]));
         (again || ui.querySelector('.p-over .p-sheet button, .p-layer .p-scr:last-child button') || ui).focus({ preventScroll: true });
       }
     });
     ui.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && (s.sheet || s.hostMenu || s.islandOpen)) { s.sheet = null; s.hostMenu = false; s.islandOpen = false; paint(); }
+      if (e.key === 'Escape' && (s.sheet || s.hostMenu || s.islandOpen || s.menu)) { s.sheet = null; s.hostMenu = false; s.islandOpen = false; s.menu = false; paint(); }
     });
+    // While a person is on the phone, the story waits.
+    root.addEventListener('pointerenter', () => D.touch(4000));
+    root.addEventListener('pointermove', () => { if (!D.busy()) D.touch(4000); });
+    root.addEventListener('focusin', () => D.touch());
+    document.addEventListener('unibrow:device', () => { s.menu = false; paint(); });
     // The side button locks and wakes the phone.
-    root.querySelectorAll('[data-phone-side]').forEach(b => b.addEventListener('click', () => { if (s.cover === 'lock') s.cover = null; else go.lock(); paint('fade'); }));
+    root.querySelectorAll('[data-phone-side]').forEach(b => b.addEventListener('click', () => { clear(); D.touch(); if (s.cover === 'lock') s.cover = null; else { home(); s.cover = 'lock'; } paint('fade'); }));
 
     moments.forEach((b, i) => {
-      b.addEventListener('click', () => moment(b.dataset.moment));
+      b.addEventListener('click', () => { D.touch(); moment(b.dataset.moment); });
       b.addEventListener('keydown', e => {
         const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
         const to = e.key === 'Home' ? 0 : e.key === 'End' ? moments.length - 1 : step ? (i + step + moments.length) % moments.length : null;
         if (to === null) return;
-        e.preventDefault(); moments[to].focus(); moment(moments[to].dataset.moment);
-        moments[to].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        e.preventDefault(); moments[to].focus(); D.touch(); moment(moments[to].dataset.moment);
       });
     });
     if (matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (s.theme === 'system') theme(); });
 
-    const first = root.dataset.start && go[root.dataset.start] ? root.dataset.start : 'sessions';
-    go[first](); paint();
+    const first = root.dataset.start && go[root.dataset.start] ? root.dataset.start : 'inbox';
+    if (first === 'inbox') { s.tab = 'inbox'; } else go[first]();
+    paint();
+    // Alone on a page (no host beside it), the phone starts the story itself once it is seen.
+    if (!document.getElementById('stage')) new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { D.start(); io.disconnect(); } }, { threshold: .3 }).observe(root);
     root.unibrowPhone = { moment, state: () => s };
   });
 })();

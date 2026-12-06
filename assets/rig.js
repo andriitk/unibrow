@@ -1,98 +1,113 @@
-/* The host switcher on the home page, and the terminal that types the real commands (home and CLI pages). */
+/* The linked demo on the home page: the four host tabs, the story's six steps, and the terminal of a host
+   without a display. The terminal is one more view of the scenario in demo.js, next to the notch and the iPhone. */
 (() => {
-  const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ---------- Terminal: three steps; a command is typed, its output arrives line by line ----------
-  const terms = [...document.querySelectorAll('[data-cli-term]')].map(el => {
-    const tabs = [...el.querySelectorAll('[role="tab"]')], pres = [...el.querySelectorAll('pre[data-step]')];
-    const live = el.querySelector('.term-live'), body = el.querySelector('.term-body');
-    let step = 0, timers = [], inView = false, held = false, enabled = !el.closest('.rig-headless'), follow = true, played = false;
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const stop = () => { timers.forEach(clearTimeout); timers = []; };
-    const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
-
-    function show(i, focus) {
-      step = i; stop();
-      tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-      pres.forEach((p, k) => p.classList.toggle('on', k === i));
-      body.setAttribute('aria-labelledby', tabs[i].id); body.removeAttribute('aria-label');
-      body.scrollTop = 0;
-      if (reduce) { el.classList.remove('typing'); live.hidden = true; return; }
-      el.classList.add('typing'); live.hidden = false; live.classList.remove('done'); live.innerHTML = '';
-      const lines = pres[i].innerHTML.split('\n');
-      let n = 0, done = '';
-      const put = (extra = '') => { live.innerHTML = done + extra; body.scrollTop = body.scrollHeight; };
-      const next = () => {
-        if (n >= lines.length) { live.classList.add('done'); played = true; if (follow) later(() => { if (!held) show((step + 1) % pres.length); else later(next, 1200); }, 3200); return; }
-        const line = lines[n++];
-        if (line.startsWith('<span class="t-p">')) {
-          const text = plain(line).slice(2); let c = 0;
-          const type = () => {
-            put('<span class="t-p">$ </span><span class="t-c">' + text.slice(0, c).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>');
-            if (c++ < text.length) later(type, 26 + (c % 5) * 9);
-            else { done += line + '\n'; later(next, 420); }
-          };
-          later(type, n === 1 ? 500 : 700);
-        } else {
-          done += line + '\n'; put();
-          later(next, /Waiting|Looking|Starting|Pairing|Adding/.test(line) ? 900 : line.trim() ? 150 : 60);
-        }
-      };
-      next();
-    }
-    const sync = () => { if (enabled && inView && !document.hidden) { if (!timers.length && !played) show(step); } else if (!played) { stop(); } };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { follow = false; played = false; show(i); });
-      t.addEventListener('keydown', e => {
-        const to = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
-        if (to < 0) return;
-        e.preventDefault(); follow = false; played = false; show(to, true);
-      });
-    });
-    el.addEventListener('pointerenter', () => { held = true; });
-    el.addEventListener('pointerleave', () => { held = false; });
-    el.addEventListener('focusin', () => { held = true; });
-    el.addEventListener('focusout', () => { held = false; });
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: .25 }).observe(el);
-    document.addEventListener('visibilitychange', sync);
-    // First state: the first step, whole (it is typed once the terminal is seen).
-    tabs.forEach((t, k) => { t.tabIndex = k ? -1 : 0; }); pres[0].classList.add('on');
-    if (reduce) show(0);
-    return { el, enable(v) { enabled = v; if (v) { follow = true; played = false; stop(); step = 0; sync(); } else { stop(); played = false; } } };
-  });
-
-  // ---------- Host switcher ----------
+  const D = window.UnibrowDemo, root = document.documentElement;
   const tabs = [...document.querySelectorAll('.devs [role="tab"]')];
-  if (!tabs.length) return;
-  const rig = document.getElementById('rig'), screen = rig.querySelector('.rig-screen'), headless = rig.querySelector('.rig-headless');
-  const live = document.getElementById('dev-live'), ctl = document.querySelector('.rig-foot .stage-ctl'), more = document.querySelector('.rig-foot .term-more');
-  const rigTerm = terms.find(t => headless.contains(t.el));
-  const hostName = rig.querySelector('[data-term-host]');
-  const isHeadless = d => d === 'mini' || d === 'cli';
+  if (!D || !tabs.length) return;
+  const rig = document.getElementById('rig'), screen = rig.querySelector('.rig-screen'), headlessEl = rig.querySelector('.rig-headless');
+  const live = document.getElementById('dev-live'), out = document.getElementById('hterm-live'), title = document.getElementById('hterm-title');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const isHeadless = () => root.dataset.device === 'headless';
 
-  function set(device, { focus, quiet } = {}) {
-    const tab = tabs.find(t => t.dataset.device === device) || tabs[0]; device = tab.dataset.device;
+  // ---------- Host tabs ----------
+  function set(device, focus, quiet) {
+    const tab = tabs.find(t => t.dataset.device === device) || tabs[0];
+    device = tab.dataset.device;
     root.dataset.device = device; root.dataset.cutout = device === 'island' ? 'island' : 'notch';
-    try { localStorage.setItem('unibrow.device', device); localStorage.setItem('unibrow.cutout', root.dataset.cutout); } catch {}
+    try { localStorage.setItem('unibrow.device', device); localStorage.setItem('unibrow.cutout', root.dataset.cutout); } catch (e) {}
     tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     if (focus) tab.focus();
     rig.setAttribute('aria-labelledby', tab.id);
-    const h = isHeadless(device);
-    screen.inert = h; headless.inert = !h; ctl.inert = h; more.inert = !h;
-    if (hostName) hostName.parentElement.firstChild.textContent = device === 'mini' ? 'ssh · ' : '';
-    if (hostName) hostName.textContent = device === 'mini' ? 'Mac mini' : 'Terminal';
-    if (rigTerm) rigTerm.enable(h);
+    const h = device === 'headless';
+    screen.inert = h; headlessEl.inert = !h;
+    render();
     document.dispatchEvent(new CustomEvent('unibrow:device', { detail: device }));
-    if (!quiet && live) { const t = document.querySelector(`[data-device-text="${device}"]`); live.textContent = t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; }
+    if (!quiet && live) { const t = document.querySelector('[data-device-text="' + device + '"]'); live.textContent = t ? t.textContent.trim() : ''; }
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => set(t.dataset.device));
     t.addEventListener('keydown', e => {
-      const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+      const n = tabs.length;
+      const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % n : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
       if (to < 0) return;
-      e.preventDefault(); set(tabs[to].dataset.device, { focus: true });
+      e.preventDefault(); set(tabs[to].dataset.device, true);
     });
   });
-  set(root.dataset.device || 'macbook', { quiet: true });
+
+  // ---------- The story: every caption is a button that plays its step ----------
+  const steps = [...document.querySelectorAll('.story [data-step]')];
+  function showStep(n) {
+    steps.forEach(b => { const k = +b.dataset.step; b.classList.toggle('past', k < n); if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
+  steps.forEach(b => b.addEventListener('click', () => { if (+b.dataset.step <= D.steps) D.play(+b.dataset.step); }));
+
+  // ---------- The terminal of a host without a display ----------
+  let shown = 'payments-api', pin = null, pressT = [];
+  const HOW = { command: ['allow', 'always', 'deny'], edit: ['allow', 'always', 'deny'], plan: ['allow', 'deny'] };
+  function render() {
+    if (!out) return;
+    const st = D.state, key = st.pending[0];
+    if (pin) shown = pin;
+    else if (key) shown = D.requests[key].project;
+    else if (D.sessions[st.focus] && st.where[st.focus] !== 'phone') shown = st.focus;
+    const se = D.sessions[shown], had = out.contains(document.activeElement);
+    const L = [];
+    L.push('<span class="t-p">$ </span><span class="t-c">cd ' + esc(se.path) + ' &amp;&amp; claude</span>');
+    L.push('<span class="t-c">&gt; ' + esc(se.prompt) + '</span>');
+    se.steps.forEach(x => L.push('<span class="t-dim">' + esc(x[2]) + '</span>'));
+    (st.log[shown] || []).slice(-5).forEach(e => {
+      if (e.t === 'res') L.push('<span class="' + (e.ok ? 't-ok' : 't-bad') + '">' + esc(e.term) + '</span>');
+      else if (e.t === 'me') L.push('<span class="t-c">&gt; ' + esc(e.text) + '</span>');
+      else if (e.t === 'reply') L.push('● <span' + (e.done ? '' : ' data-reply') + '>' + esc(e.text.slice(0, e.shown)) + '</span>');
+      else if (e.t === 'end') L.push('<span class="t-dim">✻ ' + esc(e.text) + '</span>');
+    });
+    let ask = '';
+    const mine = D.pendingFor(shown)[0];
+    if (mine && st.where[shown] !== 'phone') {
+      const r = D.requests[mine];
+      if (r.pre) L.push('<span class="t-c">' + esc(r.pre) + '</span>');
+      if (r.call) L.push('<span class="t-h">' + esc(r.call) + '</span>');
+      ask = '<div class="t-ask" role="group" aria-label="' + esc(r.ask) + '"><p>' + esc(r.ask) + '</p>' + r.choices.map((c, i) => {
+        const q = r.kind === 'question', dead = q && i >= r.options.length;
+        if (dead) return '<span class="t-choice dead"><i>  </i>' + (i + 1) + '. ' + esc(c) + '</span>';
+        return '<button type="button" class="t-choice" data-key="' + mine + '" data-how="' + (q ? 'submit' : HOW[r.kind][i]) + '" data-pick="' + i + '"><i>' + (i ? '  ' : '❯ ') + '</i>' + (i + 1) + '. ' + esc(c) + '</button>';
+      }).join('') + '</div>';
+    } else if (st.status[shown] === 'running') L.push('<span class="t-go">✳ Brewing…</span>');
+    out.innerHTML = '<pre>' + L.join('\n') + '</pre>' + ask;
+    if (title) title.textContent = 'ssh · ' + shown;
+    if (had) { const b = out.querySelector('button.t-choice'); if (b) b.focus({ preventScroll: true }); }
+  }
+  if (out) {
+    out.addEventListener('click', e => {
+      const b = e.target.closest('button.t-choice'); if (!b) return;
+      pressT.forEach(clearTimeout); pressT = [];
+      D.answer(b.dataset.key, b.dataset.how, 'term', { pick: +b.dataset.pick });
+    });
+    const hterm = document.getElementById('hterm');
+    ['pointerdown', 'pointermove', 'focusin'].forEach(n => hterm.addEventListener(n, () => { if (isHeadless()) D.touch(4000); }));
+  }
+
+  D.on(ev => {
+    if (ev.type === 'touch') return;
+    if (ev.type === 'step') return showStep(ev.step);
+    if (ev.type === 'reset') { pressT.forEach(clearTimeout); pressT = []; shown = 'payments-api'; pin = null; showStep(0); }
+    // A message from the iPhone: the terminal shows that session until the reply is in, then goes back to what waits.
+    if (ev.type === 'send' && D.sessions[ev.project] && D.state.where[ev.project] !== 'phone') pin = ev.project;
+    if (ev.type === 'sent' && ev.project === pin) pressT.push(setTimeout(() => { pin = null; render(); }, 2200));
+    if (ev.type === 'add' || ev.type === 'takeover') pin = null;
+    if (ev.type === 'stream') {
+      const el = out && ev.project === shown && out.querySelector('[data-reply]');
+      if (el) el.textContent = ev.reply.text.slice(0, ev.reply.shown);
+      return;
+    }
+    if (ev.type === 'auto-host' && isHeadless() && !ev.handled) {
+      // The story answers this one in the terminal: the first choice is pressed, as a person would press 1.
+      ev.handled = true;
+      pressT.push(setTimeout(() => { const b = out.querySelector('button.t-choice[data-key="' + ev.key + '"]'); if (b) b.classList.add('press'); }, 1500));
+      pressT.push(setTimeout(() => D.answer(ev.key, ev.how, 'term', {}), 2300));
+    }
+    render();
+  });
+
+  set(root.dataset.device || 'macbook', false, true);
 })();
