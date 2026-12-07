@@ -886,7 +886,7 @@
         remote = false;
         narrate(ev.source === 'phone'
           ? (ev.how === 'deny' ? 'Denied on the iPhone: the card is gone here too.' : 'Approved on the iPhone with Face ID: the card is gone here too.')
-          : 'Answered in the terminal: the iPhone’s card is gone too.');
+          : 'Answered in the terminal: the card on the iPhone is gone too.');
         break;
       }
       case 'auto-host': {

@@ -95,7 +95,7 @@
   function tabBar(s) {
     const n = pending().length + D.noticesHere().length;
     const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' p-on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
-    return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'tabfolder', 'Projects')}${t('inbox', 'tabtray', 'Inbox')}${t('hosts', 'tabdisplay', 'Hosts')}</nav>`;
+    return `<div class="p-tabs" role="group" aria-label="Unibrow tabs">${t('projects', 'tabfolder', 'Projects')}${t('inbox', 'tabtray', 'Inbox')}${t('hosts', 'tabdisplay', 'Hosts')}</div>`;
   }
   const host = () => D.host;
   const glass = (inner, attrs = '') => `<button type="button" class="p-glass" ${attrs}>${inner}</button>`;
