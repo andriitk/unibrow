@@ -1482,3 +1482,6 @@ html:not(.js) .mascot use { animation: none; }
 }
 /* The neutral repository glyph is a line drawing; the folder and GitHub's mark are filled. */
 .proj .icon.mark-neutral, .proj .icon:has(use[href="#i-repo"]) { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* "Get the iPhone app" in the page: the header's button, at the height of the buttons it stands beside. */
+.btn-get { min-height: 56px; padding-inline: 26px; font-size: 16px; }
