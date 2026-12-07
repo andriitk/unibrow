@@ -1542,6 +1542,8 @@ html:not(.js) .mascot use { animation: none; }
 @keyframes m-error3 { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-50px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-50px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-25px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-50px); } }
 .mascot use[href="#m-update2"] { animation: m-update2 2800ms step-end infinite; }
 @keyframes m-update2 { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-56px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-56px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-28px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-56px); } }
+.mascot use[href="#m-faq"] { animation: m-faq 2800ms step-end infinite; }
+@keyframes m-faq { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-46px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-46px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-23px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-46px); } }
 .mascot use[href="#m-p-zhar"] { animation: m-p-zhar 2800ms step-end infinite; }
 @keyframes m-p-zhar { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-40px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-40px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-20px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-40px); } }
 .mascot use[href="#m-p-bublik"] { animation: m-p-bublik 2800ms step-end infinite; }
