@@ -6,7 +6,7 @@
 
 - Maker: Andrii Tkachuk. Support: support@getunibrow.app
 - macOS app: free. Open core under the MIT license (https://github.com/andriitk/unibrow); the iPhone link inside the released app is closed source.
-- iPhone app: "Unibrow: Agent Remote" in the App Store. Free to download and to pair. One in-app purchase of $14.99 (USD), charged once, opens sessions and answers on every paired host. No subscription.
+- iPhone app: "Unibrow: Agent Remote" on the App Store. Free to download and to pair. One in-app purchase of $14.99 (USD), charged once, opens sessions and answers on every paired host. No subscription.
 - Requirements: macOS 14 or later (Apple silicon or Intel) and Claude Code on the host; iOS 26 or later on the iPhone; the same Apple Account with iCloud on both.
 - Install on macOS: `brew install --cask andriitk/unibrow/unibrow`, or download the disk image from https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg. Then open Unibrow and choose Connect, or run `unibrow start` and `unibrow connect`.
 - Works on any macOS host: a MacBook with a notch, a screen without one (a drawn notch), an external display, and a host with no display, managed with the `unibrow` command.
