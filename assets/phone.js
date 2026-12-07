@@ -330,7 +330,7 @@
         <div class="p-group">${link('hand', 'Privacy Policy', 'privacy/')}${link('doc', 'Terms of Use', 'terms/')}
           <a class="p-set-row p-set-link" data-href="support/">${ic('mail', 'acc')}<span>Support<small class="acc">support@getunibrow.app</small></span><em>Copy</em></a>
           <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>${esc(CFGV.iphone)}</small></div></div>
-        <div class="p-about"><img src="${ICON}" alt="" width="44" height="44"><b>Unibrow</b><p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p><span class="acc">Illustrations by GetIllustrations.com</span></div>
+        <div class="p-about"><img src="${ICON}" alt="" width="44" height="44"><b>Unibrow</b><p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p></div>
       </div>${tabBar(s)}</div>`;
   }
 
