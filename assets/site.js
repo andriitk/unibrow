@@ -9,18 +9,19 @@
   document.querySelectorAll('[data-version-line]').forEach(e => { e.textContent = 'Version ' + APP_VERSION + '. '; });
   // Launch version, iPhone version, publication date: the page holds a fallback, the config file the real value.
   document.querySelectorAll('[data-cfg]').forEach(e => { const v = cfg[e.dataset.cfg]; if (v) e.textContent = v; });
-  // App Store buttons: one address for all of them. Without it they keep leading to the iPhone page.
-  if (/^https:\/\//.test(cfg.appStoreUrl || '')) document.querySelectorAll('a[data-appstore]').forEach(a => { a.href = cfg.appStoreUrl; a.rel = 'noopener'; });
+  // The "Get the iPhone app" buttons are written by the generator from the same value (appStoreUrl): empty = "Coming soon".
+  const onStore = /^https:\/\/apps\.apple\.com\//.test(cfg.appStoreUrl || '');
 
-  // The two apps as structured data, on the home page only (the same facts as its visible text).
+  // The apps as structured data, on the home page only (the same facts as its visible text). The iPhone app is
+  // listed only once it is on the App Store: nothing here may say it can be downloaded before that.
   if (document.getElementById('rig') && document.getElementById('host')) {
     const app = (name, os, version, url, license) => ({ '@type': 'SoftwareApplication', name, operatingSystem: os, applicationCategory: 'DeveloperApplication',
       softwareVersion: version, downloadUrl: url, license, author: { '@type': 'Person', name: 'Andrii Tkachuk' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       app('Unibrow', 'macOS 14 or later', cfg.launchVersion || APP_VERSION, 'https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg', 'https://github.com/andriitk/unibrow/blob/main/LICENSE'),
-      Object.assign(app('Unibrow: Agent Remote', 'iOS 26 or later', cfg.iphoneVersion, cfg.appStoreUrl, 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'),
-        { description: 'Free to download and pair. One in-app purchase of 14.99 USD, one time, opens sessions and answers.' })] });
+      ...(onStore ? [Object.assign(app('Unibrow: Agent Remote', 'iOS 26 or later', cfg.iphoneVersion, cfg.appStoreUrl, 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'),
+        { description: 'Free to download and pair. One in-app purchase of 14.99 USD, one time, opens sessions and answers.' })] : [])] });
     document.head.appendChild(ld);
   }
 
