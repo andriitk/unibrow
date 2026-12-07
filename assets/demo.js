@@ -454,7 +454,26 @@ window.UnibrowDemo = (() => {
   }
   const stopClock = () => { timers.forEach(clearTimeout); timers = []; clearTimeout(dirT); streams.forEach(s => s.flush()); streams = []; };
 
+  // Which Geezer stands for an item. One rule for the host and the iPhone, so the same item shows the same one on
+  // both. The casting rule: the ded says the kind of work (Zhar runs, Bublik stands at the gate, Dyak writes ...);
+  // where a kind has two drawings they take turns.
+  const nth = (key, same) => Object.keys(requests).filter(same).indexOf(key);
+  function artOf(key) {
+    const r = requests[key]; if (!r) return 'ask';
+    if (r.kind === 'question' || r.kind === 'form') return 'question';
+    if (r.kind === 'plan') return 'plan';
+    if (r.kind === 'fetch') return 'web';
+    if (r.kind === 'edit') return nth(key, k => requests[k].kind === 'edit') % 2 ? 'write2' : 'write';
+    if (r.outside) return nth(key, k => requests[k].outside) % 2 ? 'gate2' : 'gate';
+    const c = String(r.call || '');
+    return /\bgit\b/.test(c) ? 'git' : /\btest\b/.test(c) ? 'test' : /\binstall\b/.test(c) ? 'grow' : 'run';
+  }
+  function noticeArt(n) {
+    const i = [...String(n.session)].reduce((a, c) => a + c.charCodeAt(0), 0);
+    return n.kind === 'finished' ? ['done', 'done2', 'done3'][i % 3] : n.kind === 'failed' ? ['error', 'error2', 'error3'][i % 3] : ['update', 'update2'][i % 2];
+  }
   const api = {
+    artOf, noticeArt,
     hosts: HOSTS, sessions, requests, stepInfo, stepOf,
     get host() { return cur(); },
     hostOf: id => byId[(requests[id] || sessions[id] || api.session(id)).host],
