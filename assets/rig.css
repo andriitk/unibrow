@@ -175,6 +175,19 @@ html:not(.js) .hterm-setup { border-bottom: 0; }
 .w1 { top: 12%; height: auto; --h: 27cqw; }
 .w2 { top: 17%; height: auto; --h: 24cqw; }
 .w3 { top: 60.5%; height: auto; --h: 20.5cqw; }
+/* Nothing of a window lies half under the peek card: the upper windows start below its lower edge. A window that
+   starts lower gives up a line instead of running into the one under it, and the third sits a little lower. */
+@media (min-width: 641px) {
+  .w1 { top: max(12%, 86px); --h: min(27cqw, 34.6cqw - 68px); }
+  .w2 { top: max(17%, 104px); --h: min(24cqw, 34.6cqw - 86px); }
+  .w3 { top: calc(60.5% + 20px); --h: min(20.5cqw, 21.9cqw - 11px); }
+}
+/* Narrow: three windows one under another, none over another. The first holds the whole question. */
+@media (max-width: 640px) {
+  .w1 { top: 88px; --h: 43cqw; }
+  .w2 { top: calc(88px + 43cqw - 14px); --h: 27cqw; }
+  .w3 { top: calc(88px + 70cqw - 22px); --h: 27cqw; }
+}
 .tl { flex: none; height: calc(var(--h) - 62px); height: round(down, calc(var(--h) - 62px), 1.6em); -webkit-mask-image: none; mask-image: none; }
 
 /* Opening and closing, as one sequence. One mascot: the wing's, which slides with the wing. The peek row and the card
