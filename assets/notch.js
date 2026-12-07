@@ -4,7 +4,8 @@
 (() => {
   const stageEl = document.getElementById('stage');
   if (!stageEl) return;
-  const APP_VERSION = window.UNIBROW_APP_VERSION;
+  // The demo's host is paired with an iPhone (its menu has the Remote section), so it shows the launch version, from the config.
+  const APP_VERSION = ((window.UNIBROW || {}).versions || {}).launch || window.UNIBROW_APP_VERSION;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // The lid opens once, when the MacBook comes into view.

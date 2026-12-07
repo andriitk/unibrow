@@ -1,15 +1,26 @@
-/* The values that are not final yet, each in this one place. Every page reads them from here:
-   - appStoreUrl: THE switch for the iPhone app. Empty until the app is on the App Store:
-     every "Get the iPhone app" button then carries "Coming soon" and leads to the iPhone
-     page, and the site says "coming to the App Store". Filled with the app's
-     https://apps.apple.com/... address: the tag is gone and the buttons lead to the store.
-     Change it in the generator's parts/config.js and run gen.py: the pages, llms.txt and
-     the changelog are written from this one value.
-   - launchVersion / iphoneVersion: shown wherever the copy names the launch release.
-   - publicationDate: the "Last updated" date of the privacy policy and the terms. */
+/* The values the owner sets. Change them in the generator's parts/config.js and run gen.py:
+   the pages, the changelog, llms.txt and version.js are all written from here.
+
+   - stage: THE switch.
+       'prelaunch'  the macOS app is public, the iPhone app is not on the App Store yet:
+                    every "Get the iPhone app" button carries "Coming soon" and leads to the
+                    iPhone page, the site says "coming to the App Store", pairing "arrives
+                    with the iPhone app", the changelog holds the prelaunch release only.
+       'launch'     the iPhone app is on the App Store: the tag is gone, the buttons lead to
+                    appStoreUrl, the changelog gets the launch release on top.
+   - appStoreUrl: the app's https://apps.apple.com/... address. Empty in 'prelaunch',
+     required in 'launch'. The generator refuses any other combination.
+   - versions: the macOS app's version in each stage. iphoneVersion: the iPhone app's.
+   - publicationDate: the day this stage is published, like 'December 15, 2026'. It is the
+     "Last updated" date of the privacy policy and the terms and the date of the newest
+     changelog entry. `gen.py --release` refuses to build while it is empty; a plain
+     `gen.py` is a local preview and uses today's date.
+   - prelaunchDate: needed in 'launch' only: the day the prelaunch release was published. */
 window.UNIBROW = {
+  stage: 'prelaunch',
   appStoreUrl: '',
-  launchVersion: '1.0.0',
+  versions: { prelaunch: '0.5.0', launch: '1.0.0' },
   iphoneVersion: '1.0.0',
-  publicationDate: 'December 28, 2026'
+  publicationDate: '',
+  prelaunchDate: ''
 };

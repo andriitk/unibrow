@@ -300,7 +300,7 @@
     return `<div class="p-scr" data-glow="running">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}<b class="p-navt">${esc(h.name)}</b></div>
       <div class="p-body"><div class="p-hosthero">${ic(h.glyph, 'acc')}<b>${esc(h.name)}</b><span class="p-badge"><i class="p-dot"></i>Online</span></div>
-        <div class="p-group">${kv('Model', esc(h.model))}${kv('Chip', esc(h.chip))}${kv('Last seen', 'Just now')}${kv('Paired', h.paired)}${kv('Unibrow', '1.0.0')}</div>
+        <div class="p-group">${kv('Model', esc(h.model))}${kv('Chip', esc(h.chip))}${kv('Last seen', 'Just now')}${kv('Paired', h.paired)}${kv('Unibrow', esc(CFGV.launch))}</div>
         <div class="p-group p-gap"><button type="button" class="p-set-row p-danger" data-act="quiet">Disconnect</button></div>
         <p class="p-foot">This iPhone forgets ${esc(h.name)} and deletes its keys; ${esc(h.name)} deletes its data from iCloud. Pairing again needs a new code from the host.</p>
       </div>${tabBar(s)}</div>`;
@@ -329,7 +329,7 @@
         <h4 class="p-sec p-plain">About</h4>
         <div class="p-group">${link('hand', 'Privacy Policy', 'privacy/')}${link('doc', 'Terms of Use', 'terms/')}
           <a class="p-set-row p-set-link" data-href="support/">${ic('mail', 'acc')}<span>Support<small class="acc">support@getunibrow.app</small></span><em>Copy</em></a>
-          <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>1.0.0 (42)</small></div></div>
+          <div class="p-set-row p-set-link">${ic('info', 'p-mute')}<span>Version</span><small>${esc(CFGV.iphone)}</small></div></div>
         <div class="p-about"><img src="${ICON}" alt="" width="44" height="44"><b>Unibrow</b><p>Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</p><span class="acc">Illustrations by GetIllustrations.com</span></div>
       </div>${tabBar(s)}</div>`;
   }
@@ -420,6 +420,8 @@
     if (name === 'chat') return D.pendingFor(arg(k)).length ? 'approve' : 'chat';
     return ({ projects: 'sessions', sessions: 'sessions', compose: 'chat', inbox: 'inbox', hosts: 'hosts', settings: 'settings', lock: 'lock', island: 'lock', host: 'hosts' })[name];
   }
+  // Versions drawn inside the iPhone app come from the config: a paired host runs the launch version at least.
+  const CFGV = (c => ({ launch: (c.versions || {}).launch || '', iphone: c.iphoneVersion || '' }))((typeof window !== 'undefined' && window.UNIBROW) || {});
   let ICON = 'assets/icon-256.png';
   // The still that is in the page before this script runs, and stays without it: the Inbox with two requests.
   const still = (icon, shot) => {

@@ -46,9 +46,9 @@
 - `unibrow start` / `unibrow quit`: start or quit the app
 - `unibrow autostart on|off`: start at login
 - `unibrow connect` / `unibrow disconnect`: add or remove Unibrow's hooks in Claude Code's settings
-- `unibrow pair` / `unibrow unpair`: pair or unpair an iPhone
-- `unibrow pause` / `unibrow resume`: pause or resume the iPhone link
-- `unibrow rebuild-index`: scan Claude Code's history again for the iPhone
+- `unibrow pair` / `unibrow unpair`: pair or unpair an iPhone (arrives with the iPhone app)
+- `unibrow pause` / `unibrow resume`: pause or resume the iPhone link (arrives with the iPhone app)
+- `unibrow rebuild-index`: scan Claude Code's history again for the iPhone (arrives with the iPhone app)
 - `unibrow update`: install the latest release
 - `unibrow uninstall`: remove Unibrow and everything it keeps
 - `unibrow logs`, `unibrow version`, `unibrow help`

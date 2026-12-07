@@ -2,15 +2,13 @@
    the install pill, the header menu on narrow screens and the scroll reveal. */
 (() => {
   const cfg = window.UNIBROW || {};
-  // The version the demo's menu and the download buttons show. If the file is missing or does not hold a version, this one is shown.
-  const APP_VERSION = /^\d+\.\d+\.\d+$/.test(window.UNIBROW_VERSION) ? window.UNIBROW_VERSION : '0.4.12';
+  // The macOS app's version: version.js, which the generator writes from the config's stage.
+  const APP_VERSION = /^\d+\.\d+\.\d+$/.test(window.UNIBROW_VERSION) ? window.UNIBROW_VERSION : ((cfg.versions || {})[cfg.stage] || '');
   window.UNIBROW_APP_VERSION = APP_VERSION;
   document.querySelectorAll('[data-version]').forEach(e => { e.textContent = 'Version ' + APP_VERSION; });
   document.querySelectorAll('[data-version-line]').forEach(e => { e.textContent = 'Version ' + APP_VERSION + '. '; });
-  // Launch version, iPhone version, publication date: the page holds a fallback, the config file the real value.
-  document.querySelectorAll('[data-cfg]').forEach(e => { const v = cfg[e.dataset.cfg]; if (v) e.textContent = v; });
-  // The "Get the iPhone app" buttons are written by the generator from the same value (appStoreUrl): empty = "Coming soon".
-  const onStore = /^https:\/\/apps\.apple\.com\//.test(cfg.appStoreUrl || '');
+  // The "Get the iPhone app" buttons and every stage-dependent sentence are written by the generator from cfg.stage.
+  const onStore = cfg.stage === 'launch';
 
   // The apps as structured data, on the home page only (the same facts as its visible text). The iPhone app is
   // listed only once it is on the App Store: nothing here may say it can be downloaded before that.
@@ -19,7 +17,7 @@
       softwareVersion: version, downloadUrl: url, license, author: { '@type': 'Person', name: 'Andrii Tkachuk' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
     const ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-      app('Unibrow', 'macOS 14 or later', cfg.launchVersion || APP_VERSION, 'https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg', 'https://github.com/andriitk/unibrow/blob/main/LICENSE'),
+      app('Unibrow', 'macOS 14 or later', APP_VERSION, 'https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg', 'https://github.com/andriitk/unibrow/blob/main/LICENSE'),
       ...(onStore ? [Object.assign(app('Unibrow: Agent Remote', 'iOS 26 or later', cfg.iphoneVersion, cfg.appStoreUrl, 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'),
         { description: 'Free to download and pair. One in-app purchase of 14.99 USD, one time, opens sessions and answers.' })] : [])] });
     document.head.appendChild(ld);
