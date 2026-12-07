@@ -27,6 +27,9 @@
     tabtray: '<g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M6.500 3.900h11a1.700 1.700 0 0 1 1.560 1.030l3.240 7.470H1.700l3.240-7.470A1.700 1.700 0 0 1 6.500 3.900zM6.900 6h10.200v1.150H6.900zM6 8.400h12v1.150H6z"/><path d="M1.500 13.600h7.700a2.800 2.800 0 0 0 5.600 0h7.700v4.400a2.700 2.700 0 0 1-2.700 2.700H4.200a2.700 2.700 0 0 1-2.700-2.700z"/></g>',
     tabdisplay: '<g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M3.700 3.200h16.600a2.200 2.200 0 0 1 2.200 2.200v10a2.200 2.200 0 0 1-2.200 2.200H3.700a2.200 2.200 0 0 1-2.200-2.200v-10a2.200 2.200 0 0 1 2.200-2.200zM4.200 5.100a.800.800 0 0 0-.800.800v8.100a.800.800 0 0 0 .800.800h15.600a.800.800 0 0 0 .800-.800V5.900a.800.800 0 0 0-.800-.800z"/><rect x="3.400" y="5.100" width="17.200" height="9.700" rx=".8" opacity=".36"/><path d="M9.900 17.400h4.200v1.700h2.200a.900.900 0 0 1 0 1.800H7.700a.900.900 0 0 1 0-1.800h2.200z"/></g>',
     display: '<rect x="3" y="4.500" width="18" height="11.500" rx="2" fill="currentColor" stroke="none"/><path d="M9 20h6M12 16v4"/>',
+    globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.400 3.900 5.200 3.900 8.500s-1.300 6.100-3.900 8.500c-2.600-2.400-3.900-5.200-3.900-8.500S9.400 5.900 12 3.500z"/>',
+    laptopisland: '<path d="M6 6.500h12a1 1 0 0 1 1 1v7.500H5V7.500a1 1 0 0 1 1-1z"/><path d="M2.500 17.500h19"/><path d="M10.800 9h2.400" stroke-width="1.700"/>',
+    imac: '<rect x="3.500" y="4" width="17" height="11.500" rx="1.800"/><path d="M3.500 12.800h17M10 15.500l-.6 4h5.200l-.6-4M8 19.500h8"/>',
     laptop: '<path d="M6 6.500h12a1 1 0 0 1 1 1v7.500H5V7.500a1 1 0 0 1 1-1z"/><path d="M2.500 17.500h19"/>',
     mini: '<rect x="3" y="8.500" width="18" height="7" rx="2.200"/><path d="M6.500 12h.01M9.300 12h.01M17 12h.500"/>',
     branch: '<circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10c0 3-3.500 3.500-7 4.500"/>',
@@ -61,6 +64,8 @@
     bolt: '<path fill="currentColor" stroke="none" d="M13.500 2.500 5 13.500h5.500l-1 8 8.500-11h-5.500z"/>',
     warn: '<path fill="currentColor" stroke="none" d="M12 3.200 22 20H2zm-1 6.300v5h2v-5zm0 6.500v2h2v-2z"/>',
     mail: '<rect x="3.500" y="5.500" width="17" height="13" rx="2.200"/><path d="m4 7 8 6 8-6"/>',
+    repo: '<path d="M5 19.500V5a2.500 2.500 0 0 1 2.500-2.500H19V17H7.500a2.500 2.500 0 0 0 0 5H19v-5"/><path d="M9.500 2.500v7l2.250-1.700L14 9.500v-7"/>',
+    loop: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>',
     github: '<path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.800 23.400c.6.100.800-.300.800-.600v-2c-3.300.700-4-1.600-4-1.600-.600-1.400-1.400-1.800-1.400-1.800-1-.700.100-.700.100-.700 1.200 0 1.900 1.200 1.900 1.200 1 1.800 2.800 1.300 3.500 1 0-.800.400-1.300.700-1.600-2.700-.300-5.500-1.300-5.500-6 0-1.200.500-2.300 1.300-3.100-.200-.400-.600-1.600 0-3.200 0 0 1-.300 3.400 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.700 1.600.300 2.800.200 3.200.800.800 1.300 1.900 1.300 3.100 0 4.700-2.800 5.700-5.500 6 .500.400.900 1.100.900 2.200v3.300c0 .300.200.700.800.600A12 12 0 0 0 12 .300"/>'
   };
   const ic = (name, cls = '') => `<svg class="pi ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name]}</svg>`;
@@ -71,28 +76,16 @@
 
   // ---------- Demo data (fictional). Requests, sessions and their state live in the shared store (demo.js). ----------
   const D = (typeof window !== 'undefined' && window.UnibrowDemo) || require('./demo.js');
-  const HOSTS = [
-    { id: 'studio', name: 'MacBook Pro M4', model: 'MacBook Pro', chip: 'M4', glyph: 'laptop' },
-    { id: 'closet', name: 'Mac mini M6', model: 'Mac mini', chip: 'M6', glyph: 'mini' }
-  ];
-  const PROJECTS = [
-    { id: 'payments-api', forge: true, time: 'just now' },
-    { id: 'aurora-web', forge: false, time: 'just now' },
-    { id: 'ml-pipeline', forge: true, time: '2 min ago' },
-    { id: 'docs-site', forge: false, time: '3 d ago', idle: true }
-  ];
-  const EARLIER = {
-    'payments-api': ['🚦', 'Rate limiter for refunds', '25 Nov', 'Done: refunds now share the limiter with payouts.'],
-    'aurora-web': ['🧭', 'Dashboard filters', '2 Dec', 'The filters keep their state in the URL now.'],
-    'ml-pipeline': ['🧪', 'Fix the flaky eval test', '30 Nov', 'Done: the test waits for the cache to warm up.']
-  };
+  const HOSTS = D.hosts;
+  // A project of any host, by its name (names are unique across the demo's hosts).
+  const projectOf = id => D.hosts.reduce((f, h) => f || h.projects.find(p => p.id === id), null);
   const top = s => (s.stack.length ? s.stack[s.stack.length - 1] : '');
   const arg = k => k.slice(k.indexOf(':') + 1);
 
   const fresh = () => ({
     tab: 'inbox', stack: [], sheet: null, cover: null, islandOpen: false, hostMenu: false, menu: false,
-    host: 'studio', theme: 'dark', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
-    finished: true, picked: {}, draft: '', faceid: null
+    theme: 'dark', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
+    picked: {}, draft: '', faceid: null, open: {}, all: {}
   });
 
   // ---------- Pieces ----------
@@ -100,33 +93,38 @@
   const statusBar = (time = '9:41') => `<div class="p-status" aria-hidden="true"><b>${time}</b><span class="p-stat"><svg viewBox="0 0 18 12" width="18" height="12"><rect y="7.500" width="3" height="4.500" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12" width="17" height="12"><path d="M8.500 2.300c2.300 0 4.400.900 6 2.400.200.200.500.200.700 0l.800-.900a.500.500 0 0 0 0-.700A10.800 10.800 0 0 0 8.500 0C5.700 0 3 1.100 1 3.100a.500.500 0 0 0 0 .700l.800.900c.200.200.500.200.700 0a8.700 8.700 0 0 1 6-2.400z"/><path d="M8.500 6.300c1.200 0 2.300.400 3.200 1.200.200.200.500.200.700 0l.800-.900a.500.500 0 0 0 0-.700 7 7 0 0 0-9.400 0 .500.500 0 0 0 0 .700l.800.900c.200.200.500.200.700 0 .900-.800 2-1.200 3.200-1.200z"/><path d="M10.700 9.100a.500.500 0 0 0 0-.700 3.300 3.300 0 0 0-4.400 0 .500.500 0 0 0 0 .700l1.800 2c.200.300.600.300.800 0z"/></svg><svg viewBox="0 0 28 13" width="28" height="13"><rect x=".5" y=".5" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2.400"/><path d="M26 4.300v4.400c.900-.300 1.500-1.200 1.500-2.200s-.600-1.900-1.500-2.200z" opacity=".45"/></svg></span></div>`;
 
   function tabBar(s) {
-    const n = pending().length + (s.finished ? 1 : 0);
+    const n = pending().length + D.noticesHere().length;
     const t = (id, icon, label) => `<button type="button" class="p-tab${s.tab === id ? ' p-on' : ''}" data-tab="${id}"${s.tab === id ? ' aria-current="page"' : ''}>${ic(icon)}<span>${label}</span>${id === 'inbox' && n ? `<em aria-label="${n} waiting">${n}</em>` : ''}</button>`;
     return `<nav class="p-tabs" aria-label="Unibrow tabs">${t('projects', 'tabfolder', 'Projects')}${t('inbox', 'tabtray', 'Inbox')}${t('hosts', 'tabdisplay', 'Hosts')}</nav>`;
   }
-  const host = s => HOSTS.find(h => h.id === s.host);
+  const host = () => D.host;
   const glass = (inner, attrs = '') => `<button type="button" class="p-glass" ${attrs}>${inner}</button>`;
-  const pending = () => D.state.pending;
-  const ringOf = st => ({ needs: 'p-needs', running: 'p-running' }[st] || '');
+  // The Inbox of the demo is the chosen host's: item for item what that host shows.
+  const pending = () => D.pendingHere();
+  const ringOf = st => ({ needs: 'p-needs', running: 'p-running', background: 'p-bg' }[st] || '');
+  // GitHub's mark for a project on GitHub, as in the app; or the site's neutral repository glyph (set on <html>).
+  const repo = () => typeof document !== 'undefined' && document.documentElement.dataset.repoMark === 'neutral' ? 'repo' : 'github';
   // The sessions of a project: the one started from this iPhone (if any), then the one that runs in a terminal.
-  const sessionIds = project => (D.state.fresh && D.state.fresh.project === project ? ['new'] : []).concat(project);
+  const sessionIds = project => { const f = D.state.fresh[projectOf(project).host]; return (f && f.project === project ? [f.id] : []).concat(D.sessions[project] ? [project] : []); };
 
   function projects(s) {
-    const h = host(s), closet = s.host === 'closet';
-    const rows = (closet ? PROJECTS.slice(1, 3) : PROJECTS).map(p => {
-      const ids = p.idle || closet ? [] : sessionIds(p.id);
+    const h = host(s), here = D.pendingHere().length;
+    const rows = h.projects.map(p => {
+      const ids = sessionIds(p.id);
       const n = ids.reduce((k, id) => k + D.pendingFor(id).length, 0), run = ids.filter(id => D.statusOf(id) === 'running').length;
-      const ring = n ? 'p-needs' : run ? 'p-running' : '';
-      const words = [n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : '', run ? `<span class="c-run">${run} running</span>` : ''].join('');
+      const bg = ids.filter(id => D.statusOf(id) === 'background').length;
+      // ProjectSummary.ring: orange if anything needs you, else green if running, else blue for background work.
+      const ring = n ? 'p-needs' : run ? 'p-running' : bg ? 'p-bg' : '';
+      const words = [n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : '', run ? `<span class="c-run">${run} running</span>` : '', bg ? `<span class="c-upd">${bg} in background</span>` : ''].join('');
       const branch = D.sessions[p.id] ? D.sessions[p.id].branch : '';
-      return `<button type="button" class="p-row" ${p.idle || closet ? 'data-dead' : `data-go="sessions:${p.id}"`}>
-        <span class="p-tile ${ring}">${ic(p.forge ? 'github' : 'folder')}</span>
+      return `<button type="button" class="p-row" data-go="sessions:${p.id}">
+        <span class="p-tile ${ring}" data-mark="${p.forge ? 'repo' : 'folder'}" data-project="${p.id}">${ic(p.forge ? repo() : 'folder')}</span>
         <span class="p-row-main"><span class="p-row-top"><b>${p.id}</b><time>${p.time}</time></span>
         <span class="p-row-sub">${branch ? `<span class="p-branch">${ic('branch')}${branch}</span>` : ''}${words}</span></span>${ic('chev', 'p-chev')}</button>`;
     }).join('');
-    return `<div class="p-scr" data-glow="${!closet && pending().length ? 'needs' : 'amber'}">
+    return `<div class="p-scr" data-glow="${here ? 'needs' : 'amber'}">
       <div class="p-bar"><button type="button" class="p-glass p-hostbtn" data-act="hostmenu" aria-expanded="${s.hostMenu}" aria-label="Host: ${esc(h.name)}">${ic(h.glyph)}<i class="p-dot"></i><b>${esc(h.name)}</b>${ic('down', 'sm')}</button><span class="p-glass p-round" aria-hidden="true">${ic('search')}</span></div>
-      ${s.hostMenu ? `<div class="p-pop" role="menu" aria-label="Paired hosts">${HOSTS.map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === s.host}" data-host="${x.id}">${ic(x.glyph)}<span><b>${esc(x.name)}</b><small><i class="p-dot"></i>Online</small></span>${x.id === s.host ? ic('check', 'acc') : ''}</button>`).join('')}<button type="button" role="menuitem" class="p-pop-add" data-tab="hosts">${ic('plus')}Pair Another Host</button></div>` : ''}
+      ${s.hostMenu ? `<div class="p-pop" role="menu" aria-label="Paired hosts">${HOSTS.map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === h.id}" data-host="${x.id}">${ic(x.glyph)}<span><b>${esc(x.name)}</b><small><i class="p-dot"></i>Online</small></span>${x.id === h.id ? ic('check', 'acc') : ''}</button>`).join('')}<button type="button" role="menuitem" class="p-pop-add" data-tab="hosts">${ic('plus')}Pair Another Host</button></div>` : ''}
       <div class="p-body"><h3 class="p-large">Projects</h3>
         <div class="p-group">${rows}</div>
         <p class="p-foot">Swipe right to pin, or touch and hold. Pins stay on this iPhone. The branch is the one Claude Code recorded in the latest session on ${esc(h.name)}.</p>
@@ -139,12 +137,13 @@
     const st = D.statusOf(id);
     if (st === 'needs') return `<span class="c-needs">${waitWord(id)}</span>`;
     if (st === 'running') return '<span class="c-run">Running</span>';
+    if (st === 'background') return '<span class="c-upd">Background work</span>';
     return D.state.where[id] === 'phone' ? '<span>Ready</span>' : '<span class="acc">In terminal</span>';
   };
   const firstLine = k => D.requests[k].body.split('\n')[0].replace(' && \\', '').replace(/​/g, '⟨U+200B⟩');
   const lastLine = id => {
     const p = D.pendingFor(id)[0], log = D.state.log[id] || [], last = log[log.length - 1], se = D.session(id);
-    if (p) return D.requests[p].kind === 'question' ? D.requests[p].q : 'Approve: ' + (D.requests[p].kind === 'plan' ? 'the plan' : D.requests[p].kind === 'edit' ? 'Edit ' + D.requests[p].body.split('/').pop() : firstLine(p));
+    if (p) return D.requests[p].kind === 'question' ? D.requests[p].q : 'Approve: ' + (D.requests[p].kind === 'plan' ? 'the plan' : D.requests[p].kind === 'edit' ? D.requests[p].tool + ' ' + D.requests[p].body.split('/').pop() : D.requests[p].kind === 'fetch' ? 'WebFetch ' + D.requests[p].body.split('/')[2] : firstLine(p));
     if (last) return last.t === 'me' ? last.text : last.t === 'reply' ? last.text.slice(0, last.shown) || se.intro || se.prompt : last.t === 'end' ? se.reply : last.phone;
     return se.intro || se.prompt;
   };
@@ -158,13 +157,13 @@
       const st = D.statusOf(id), se = D.session(id), k = st === 'needs' ? 'needs' : st === 'running' ? 'running' : D.state.where[id] === 'terminal' ? 'host' : 'rest';
       by[k] += row('chat:' + id, se.emoji, ringOf(st), se.title, '9:41', lastLine(id), st === 'needs' ? `<span class="p-mark p-mark-needs">${ic('handfill')}</span>` : st === 'running' ? `<span class="p-mark p-mark-run">${ic('bolt')}</span>` : '');
     });
-    const e = EARLIER[project];
+    const e = D.hosts.find(h => h.id === projectOf(project).host).earlier[project];
     const sec = (cls, icon, label, rows) => rows ? `<h4 class="p-sec ${cls}">${icon ? ic(icon) : ''}${label}</h4><div class="p-group">${rows}</div>` : '';
     const n = sessionIds(project).reduce((k, id) => k + (D.pendingFor(id).length ? 1 : 0), 0), run = sessionIds(project).filter(id => D.statusOf(id) === 'running').length;
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Projects" class="p-glass p-round"')}<span class="p-glass p-pair"><button type="button" data-go="compose:${project}" aria-label="New session">${ic('compose')}</button><span aria-hidden="true">${ic('search')}</span></span></div>
       <div class="p-body"><h3 class="p-large">${project}</h3>
-        <p class="p-path">${ic(PROJECTS.find(p => p.id === project).forge ? 'github' : 'folder')}${D.sessions[project].path}</p>
+        <p class="p-path" data-mark="${projectOf(project).forge ? 'repo' : 'folder'}" data-project="${project}">${ic(projectOf(project).forge ? repo() : 'folder')}${projectOf(project).path}</p>
         <p class="p-words">${n ? `<span class="c-needs">${n} need${n === 1 ? 's' : ''} you</span>` : ''}${run ? `<span class="c-run">${run} running</span>` : ''}</p>
         ${sec('c-needs', 'handfill', 'Needs you', by.needs)}${sec('c-run', 'bolt', 'Running', by.running)}${sec('', 'termfill', 'On the host', by.host)}
         ${sec('', '', 'Earlier', by.rest + row('', e[0], '', e[1], e[2], e[3]))}
@@ -177,7 +176,7 @@
     const r = D.requests[key], se = D.sessions[r.project];
     const place = where === 'inbox' ? `${esc(se.title)} · ${r.project} · just now` : 'just now';
     const head = `<div class="p-card-h">${art(r.kind === 'question' ? 'question' : 'ask')}<div><b>${r.title}</b><small>${place}</small></div></div>`;
-    const badges = (D.state.where[r.project] === 'terminal' ? `<span class="p-chip c-needs">${ic('termfill')}From ${esc(HOSTS[0].name)} · Terminal</span>` : '') + (r.outside ? `<span class="p-chip c-danger">${ic('shield')}Runs outside sandbox</span>` : '');
+    const badges = (D.state.where[r.project] === 'terminal' ? `<span class="p-chip c-needs">${ic('termfill')}From ${esc(D.hostOf(key).name)} · Terminal</span>` : '') + (r.outside ? `<span class="p-chip c-danger">${ic('shield')}Runs outside sandbox</span>` : '');
     const labels = badges ? `<div class="p-chips">${badges}</div>` : '';
     if (r.kind === 'question') {
       const pick = s.picked[key];
@@ -188,7 +187,10 @@
       <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">Decline</button><button type="button" class="p-approve" data-approve="${key}" data-how="submit" ${pick === undefined ? 'disabled' : ''}>${ic('faceid')}Send</button></div></article>`;
     }
     const shown = r.body.replace(/​/g, '⟨U+200B⟩');
-    const well = r.kind === 'edit'
+    const lab = t => `<small class="p-well-l">${t}</small>`;
+    const well = r.kind === 'fetch' ? `<div class="p-well"><span class="p-well-cap">${ic('globe')}${r.tool}</span>${lab('URL')}<code>${esc(r.body)}</code>${lab('Prompt')}<code>${esc(r.prompt)}</code></div>`
+      : r.tool === 'Write' ? `<div class="p-well"><span class="p-well-cap">${ic('docplus')}${r.tool}</span>${lab('File')}<code>${esc(r.body)}</code>${lab('Content')}<code class="p-pre">${esc(r.content)}</code></div>`
+      : r.kind === 'edit'
       ? `<div class="p-well"><span class="p-well-cap">${ic('pencil')}${r.tool}</span><code>${esc(r.body)}</code><code class="p-rm">− ${esc(r.rm)}</code><code class="p-ad">+ ${esc(r.add)}</code></div>`
       : r.kind === 'plan' ? `<p class="p-plan">${esc(shown.replace(/^# /, ''))}</p>`
       : `<div class="p-well"><span class="p-well-cap">${ic('termfill')}${r.tool}</span><code class="p-pre">${esc(shown)}</code></div>`;
@@ -198,32 +200,45 @@
   }
 
   // A step of the session: what was done, the file or command under it, and the lines it changed.
-  const toolRow = (icon, title, sub, delta) => `<div class="p-step">${ic(icon)}<span><b>${esc(title)}</b>${sub ? `<code>${esc(sub)}</code>` : ''}</span>${delta ? `<em class="p-delta"><i class="p-plus">+${delta[0]}</i> <i class="p-minus">−${delta[1]}</i></em>` : ''}${ic('chev', 'p-chev')}</div>`;
+  // Folded: the step in people's words, its path or command, an edit's counts. A tap unfolds it in place, as the app's
+  // StepBlock does: an edit shows its lines (DiffLinesView), any other step its input and the first lines of its
+  // output with "Show N more lines" (ToolStepDetails, 12 lines).
+  const PREVIEW = 12;
+  const json = o => '{\n' + Object.keys(o).sort().map(k => `  "${k}" : "${o[k]}"`).join(',\n') + '\n}';
+  const inputOf = x => x.tool === 'Bash' ? x.cmd : x.tool === 'Read' ? json({ file_path: x.path }) : x.tool === 'Grep' ? json({ pattern: x.pattern, path: x.path }) : json({ url: x.url, prompt: x.prompt });
+  function stepDetails(s, id, x) {
+    if (x.diff) return `<div class="p-step-d"><div class="p-diff" tabindex="0" role="group" aria-label="Changed lines">${x.diff.map(r => `<span class="p-dl p-dl-${r[0]}"><i>${r[0] === 'add' ? '+' : r[0] === 'rm' ? '−' : ' '}</i>${esc(r[1]) || ' '}</span>`).join('')}</div></div>`;
+    const out = x.out.join('\n').trim() ? x.out : [], all = s.all[id] || out.length <= PREVIEW, shown = all ? out : out.slice(0, PREVIEW);
+    return `<div class="p-step-d"><small>Input</small><pre tabindex="0">${esc(inputOf(x))}</pre>${out.length ? `<small>Output</small><pre tabindex="0">${esc(shown.join('\n'))}</pre>` : ''}${all ? '' : `<button type="button" class="p-morelines" data-more="${id}">Show ${out.length - PREVIEW} more lines</button>`}</div>`;
+  }
+  function stepRow(s, id, x) {
+    const i = D.stepInfo(x), open = !!s.open[id];
+    return `<div class="p-step${open ? ' p-open' : ''}${s.unfold === id ? ' p-unfold' : ''}"><button type="button" class="p-step-h" data-step-id="${id}" aria-expanded="${open}">${ic(i.icon)}<span><b>${esc(i.title)}</b>${i.detail ? `<code>${esc(i.detail)}</code>` : ''}</span>${i.counts ? `<em class="p-delta"><i class="p-plus">+${i.counts[0]}</i> <i class="p-minus">−${i.counts[1]}</i></em>` : ''}${ic('chev', 'p-chev')}</button>${open ? stepDetails(s, id, x) : ''}</div>`;
+  }
   const endRow = (icon, text, files) => `<div class="p-end"><span class="p-copy" aria-hidden="true">${ic('copy')}</span>${files ? `<span class="p-files">${ic('doc')}1 file <i class="p-plus">+${files[0]}</i> <i class="p-minus">−${files[1]}</i></span>` : ''}<span class="p-crunch">${icon}${text}</span></div>`;
-  function logItem(e) {
+  function logItem(s, id, e, n) {
     if (e.t === 'me') return `<p class="p-me">${esc(e.text)}</p>`;
     if (e.t === 'reply') return `<p class="p-say"${e.done ? '' : ' data-reply-live'}>${esc(e.text.slice(0, e.shown))}</p>`;
     if (e.t === 'end') return endRow('<i class="p-star">✻</i>', esc(e.text));
     const r = e.key && D.requests[e.key];
     if (!e.ok) return e.phone === 'Stopped' || (r && r.kind !== 'plan' && r.kind !== 'question') ? endRow(ic('stopc'), 'Stopped') : '';
-    if (!r) return '';
-    if (r.kind === 'edit') return toolRow('pencil', 'Edit ' + r.body.split('/').pop(), r.body, [1, 1]);
-    if (r.kind === 'command') return toolRow('term', 'Run ' + firstLine(e.key));
-    return '';
+    const step = r && D.stepOf(r);
+    return step ? stepRow(s, id + ':a' + n, step) : '';
   }
 
   function chat(s, id) {
     const st = D.statusOf(id), se = D.session(id), where = D.state.where[id];
     // The still picture cannot scroll to the latest line, so it shows a shorter beginning.
     const steps = s.brief ? se.steps.slice(0, 2) : se.steps;
-    const items = `${s.brief ? '' : `<p class="p-begin">${ic('flag')}Beginning of the session</p>`}<p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
-      + steps.map(x => toolRow(x[0], x[1], x[3], x[4])).join('') + (se.mid && !s.brief ? `<p class="p-say">${esc(se.mid)}</p>` : '');
-    const log = (D.state.log[id] || []).map(logItem).join('');
+    const items = `${s.brief ? '' : `<p class="p-begin">${ic('flag')}Beginning of the session</p>`}${se.prompt ? `<p class="p-me">${esc(se.prompt.charAt(0).toUpperCase() + se.prompt.slice(1))}</p>` : ''}${se.intro ? `<p class="p-say">${esc(se.intro)}</p>` : ''}`
+      + steps.map((x, i) => stepRow(s, id + ':' + i, x)).join('') + (se.mid && !s.brief ? `<p class="p-say">${esc(se.mid)}</p>` : '');
+    const log = (D.state.log[id] || []).map((e, n) => logItem(s, id, e, n)).join('');
     const cards = D.pendingFor(id).map(k => requestCard(s, k, 'chat')).join('');
     const working = st === 'running';
     const line = st === 'needs' ? `<p class="p-line c-needs">${ic('handfill')}Waiting for you · ${waitWord(id)}</p>`
-      : working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>Thinking</p>` : '';
-    const hostName = esc(HOSTS[0].name);
+      : working ? `<p class="p-line"><span class="p-dots"><i></i><i></i><i></i></span>Thinking</p>`
+      : st === 'background' ? `<p class="p-line c-upd">${ic('loop')}Background work · ${esc((D.noticesHere().find(n => n.session === id && n.kind === 'update') || { text: 'still running' }).text)}</p>` : '';
+    const hostName = esc(D.hostOf(id).name);
     const item = (act, icon, t, d) => `<button type="button" role="menuitem" data-act="${act}" data-id="${id}">${ic(icon)}<span><b>${t}</b><small>${d}</small></span></button>`;
     const move = where === 'phone'
       ? (D.headless() ? '' : item('open', 'laptop', 'Open on Host', `Stops the phone run and opens it in Terminal on ${hostName}`))
@@ -244,25 +259,31 @@
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to the sessions" class="p-glass p-round"')}
         <span class="p-glass p-title"><span class="p-ava p-ava-sm p-ava-new" aria-hidden="true">${ic('compose')}</span><span><b>New session</b><span>${project}</span></span></span><span class="p-glass p-round p-more" aria-hidden="true">${ic('dots')}</span></div>
       <div class="p-body p-new"><h3 class="p-large">${project}</h3>
-        <p class="p-path">${ic(PROJECTS.find(p => p.id === project).forge ? 'github' : 'folder')}${D.sessions[project].path}</p>
+        <p class="p-path" data-mark="${projectOf(project).forge ? 'repo' : 'folder'}" data-project="${project}">${ic(projectOf(project).forge ? repo() : 'folder')}${projectOf(project).path}</p>
         <p class="p-foot p-flat">Claude Code starts a new session in this folder on ${esc(host(s).name)}. Approvals come to this iPhone.</p></div>
       ${composer(s, 'compose:' + project, false)}</div>`;
   }
 
   function inbox(s) {
-    const n = pending().length, f = s.finished ? 1 : 0;
-    const summary = [n ? `${n} need${n === 1 ? 's' : ''} you` : '', f ? '1 finished' : ''].filter(Boolean).join(' · ');
+    const n = pending().length, list = D.noticesHere(), f = list.filter(x => x.kind === 'finished').length, other = list.length - f;
+    // InboxWords: "2 need you · 1 finished", then the other notices; "Finished" while every notice is one, else "Recent".
+    const parts = [n ? `${n} need${n === 1 ? 's' : ''} you` : '', f ? `${f} finished` : ''].filter(Boolean);
+    if (other) parts.push(parts.length ? `${other} more` : `${other} recent`);
+    const summary = parts.join(' · ');
     const cards = pending().map(k => requestCard(s, k, 'inbox')).join('');
-    const fin = f ? `<h4 class="p-sec p-plain">Finished</h4><article class="p-notice">${art('done')}<div><small>aurora-web · Dashboard filters<time>8 min ago</time></small><b>Claude Code finished</b><span>The filters keep their state in the URL now.</span></div><button type="button" class="p-x" data-act="dismiss" aria-label="Dismiss">${ic('x')}</button></article>` : '';
-    const empty = !n && !f ? `<div class="p-empty"><span class="p-empty-art">${art('done', 3)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
+    // InboxTab: every kind has its colour, its drawing and its headline; the one line under it is the host's.
+    const KIND = { finished: ['', 'done', 'Claude Code finished'], failed: [' p-notice-bad', 'error', 'Session stopped'], update: [' p-notice-upd', 'update', 'Claude Code update'] };
+    const one = x => `<article class="p-notice${KIND[x.kind][0]}">${art(KIND[x.kind][1])}<div><small>${x.project} · ${esc(x.title)}<time>${x.ago}</time></small><b>${KIND[x.kind][2]}</b><span>${esc(x.kind === 'failed' ? x.headline : x.text)}</span></div><button type="button" class="p-x" data-act="dismiss" data-id="${x.id}" aria-label="Dismiss">${ic('x')}</button></article>`;
+    const fin = list.length ? `<h4 class="p-sec p-plain">${other ? 'Recent' : 'Finished'}</h4>${list.map(one).join('')}` : '';
+    const empty = !n && !list.length ? `<div class="p-empty"><span class="p-empty-art">${art('done', 3)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
       <div class="p-bar p-bar-none"></div>
       <div class="p-body"><h3 class="p-large">Inbox</h3>${summary ? `<p class="p-summary ${n ? 'c-needs' : ''}">${summary}</p>` : ''}${cards}${fin}${empty}</div>${tabBar(s)}</div>`;
   }
 
   function hosts(s) {
-    const card = h => `<button type="button" class="p-row p-hostrow${h.id === s.host ? ' p-cur' : ''}" data-go="host:${h.id}">${ic(h.glyph, 'p-hostglyph')}
-      <span class="p-row-main"><b>${esc(h.name)}</b><span class="p-row-sub"><span class="p-badge"><i class="p-dot"></i>Online</span><small>${esc(h.model)}</small></span></span>${h.id === s.host ? ic('check', 'acc') : ''}${ic('chev', 'p-chev')}</button>`;
+    const card = h => `<button type="button" class="p-row p-hostrow" data-go="host:${h.id}">${ic(h.glyph, 'p-hostglyph')}
+      <span class="p-row-main"><b>${esc(h.name)}</b><span class="p-row-sub"><span class="p-badge"><i class="p-dot"></i>Online</span><small>${esc(h.model)}</small></span></span>${ic('chev', 'p-chev')}</button>`;
     return `<div class="p-scr" data-glow="running">
       <div class="p-bar"><span></span>${glass(ic('gear', 'acc'), 'data-go="settings" aria-label="Settings" class="p-glass p-round"')}</div>
       <div class="p-body"><h3 class="p-large">Hosts</h3>
@@ -279,7 +300,7 @@
     return `<div class="p-scr" data-glow="running">
       <div class="p-bar">${glass(ic('back'), 'data-back aria-label="Back to Hosts" class="p-glass p-round"')}<b class="p-navt">${esc(h.name)}</b></div>
       <div class="p-body"><div class="p-hosthero">${ic(h.glyph, 'acc')}<b>${esc(h.name)}</b><span class="p-badge"><i class="p-dot"></i>Online</span></div>
-        <div class="p-group">${kv('Model', esc(h.model))}${kv('Chip', esc(h.chip))}${kv('Last seen', 'Just now')}${kv('Paired', '28 Nov 2026')}${kv('Unibrow', '1.0.0')}</div>
+        <div class="p-group">${kv('Model', esc(h.model))}${kv('Chip', esc(h.chip))}${kv('Last seen', 'Just now')}${kv('Paired', h.paired)}${kv('Unibrow', '1.0.0')}</div>
         <div class="p-group p-gap"><button type="button" class="p-set-row p-danger" data-act="quiet">Disconnect</button></div>
         <p class="p-foot">This iPhone forgets ${esc(h.name)} and deletes its keys; ${esc(h.name)} deletes its data from iCloud. Pairing again needs a new code from the host.</p>
       </div>${tabBar(s)}</div>`;
@@ -443,6 +464,8 @@
       const typing = old && document.activeElement && document.activeElement.classList.contains('p-input') && ui.contains(document.activeElement);
       const caret = typing ? document.activeElement.selectionStart : 0;
       const keep = old && key === lastKey ? [...old.querySelectorAll('.p-body')].map(b => b.scrollTop) : null;
+      const held = s.hold && old && key === lastKey && old.querySelector('[data-stream]') ? old.querySelector('[data-stream]').scrollTop : null;
+      s.hold = false;
       if (old && key !== lastKey && !reduce) {
         const dir = how || (depth > lastDepth ? 'push' : depth < lastDepth ? 'pop' : 'fade');
         const next = document.createElement('div');
@@ -458,7 +481,7 @@
         if (keep) layer.querySelectorAll('.p-body:not([data-stream])').forEach((b, i) => { b.scrollTop = keep[i] || 0; });
         if (typing) { const inp = layer.querySelector('.p-input'); if (inp) { inp.focus({ preventScroll: true }); try { inp.setSelectionRange(caret, caret); } catch (e) {} } }
       }
-      lastKey = key; lastDepth = depth;
+      lastKey = key; lastDepth = depth; s.unfold = null;
       root.dataset.cover = s.cover || '';
       bar.classList.toggle('p-light', !!s.cover);
       bar.classList.toggle('p-hide', s.cover === 'lock');
@@ -476,7 +499,7 @@
       over.querySelector('.p-fid').innerHTML = faceid(s);
       layer.inert = !!s.sheet || !!s.faceid;
       const stream = layer.querySelector('.p-scr:last-child [data-stream]');
-      if (stream) stream.scrollTop = stream.scrollHeight;
+      if (stream) stream.scrollTop = held === null ? stream.scrollHeight : held;
       const m = momentOf(s);
       moments.forEach(b => { const on = b.dataset.moment === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       // On a narrow screen the list is a row of chips that scrolls sideways: keep the current one in sight, without moving the page.
@@ -498,16 +521,16 @@
     }
     function send(form) {
       const id = form.dataset.send, text = s.draft; s.draft = '';
-      if (id.indexOf('compose:') === 0) { s.stack[s.stack.length - 1] = 'chat:new'; D.newSession(arg(id), text, 'phone'); }
+      if (id.indexOf('compose:') === 0) { s.stack[s.stack.length - 1] = 'chat:' + D.host.freshId; D.newSession(arg(id), text, 'phone'); }
       else D.send(id, text, 'phone');
       paint();
     }
     const home = () => { s.cover = null; s.sheet = null; s.menu = false; s.hostMenu = false; s.islandOpen = false; };
     const go = {
       hosts() { home(); s.tab = 'hosts'; s.stack = []; },
-      sessions() { home(); s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:payments-api']; },
-      chat() { home(); s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:payments-api', 'chat:payments-api']; },
-      approve() { if (!pending().length) D.play(1); const p = D.requests[pending()[0] || 'bash'].project; home(); s.tab = 'projects'; s.stack = ['sessions:' + p, 'chat:' + p]; },
+      sessions() { home(); D.setHost('mbp', 'phone'); s.tab = 'projects'; s.stack = ['sessions:payments-api']; },
+      chat() { home(); D.setHost('mbp', 'phone'); s.tab = 'projects'; s.stack = ['sessions:payments-api', 'chat:payments-api']; },
+      approve() { if (!D.pendingHere().length) D.play(1); const p = D.requests[D.pendingHere()[0]].project; home(); s.tab = 'projects'; s.stack = ['sessions:' + p, 'chat:' + p]; },
       inbox() { if (!pending().length) D.play(1); home(); s.tab = 'inbox'; s.stack = []; },
       lock() { if (!pending().length) D.play(1); home(); s.cover = 'lock'; },
       usage() { go.chat(); s.sheet = 'usage'; },
@@ -519,23 +542,29 @@
     // The store changed (here, on the host, or by the story playing): show it.
     D.on(ev => {
       if (ev.type === 'touch' || ev.type === 'step' || ev.type === 'auto-host') return;
+      if (ev.type === 'host') {
+        // The host changed (a tab beside the phone, or the picker here): the phone is on that host's projects.
+        clear(); s.faceid = null; s.menu = false; s.hostMenu = false; s.draft = '';
+        if (s.tab === 'projects') s.stack = [];
+        else if (ev.source !== 'phone' && linked && !s.cover && !s.sheet) { s.tab = 'projects'; s.stack = []; }
+        return paint('fade');
+      }
       if (ev.type === 'stream') { const p = layer.querySelector('.p-scr:last-child [data-reply-live]'); if (p && screenKey(s) === 'chat:' + ev.project) { p.textContent = ev.reply.text.slice(0, ev.reply.shown); const st = p.closest('[data-stream]'); st.scrollTop = st.scrollHeight; } return; }
       if (ev.type === 'auto') {
         // The story asks this iPhone to do the step itself, so the visitor sees where it is done.
         if (!linked || ev.handled || s.faceid) return;
         ev.handled = true; clear(); home();
-        if (ev.act === 'answer') { s.tab = 'inbox'; s.stack = []; paint(); later(() => resolve(ev.key, ev.how), 900); }
-        else if (ev.act === 'new') { s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:' + ev.project]; paint();
+        if (ev.act === 'answer') { s.tab = 'inbox'; s.stack = []; if (ev.pick !== undefined) later(() => { s.picked[ev.key] = ev.pick; paint(); }, 500); paint(); later(() => resolve(ev.key, ev.how === 'allow' && D.requests[ev.key].kind === 'question' ? 'submit' : ev.how), 1100); }
+        else if (ev.act === 'new') { s.tab = 'projects'; s.stack = ['sessions:' + ev.project]; paint();
           later(() => { s.stack.push('compose:' + ev.project); s.draft = ''; paint(); }, 800);
           later(() => { s.draft = ev.text; paint(); }, 1700);
           later(() => { const f = layer.querySelector('.p-scr:last-child form[data-send]'); if (f && top(s).indexOf('compose:') === 0) send(f); }, 2500); }
-        else { s.tab = 'projects'; s.host = 'studio'; s.stack = ['sessions:' + D.projectOf(ev.project || ev.id), 'chat:' + (ev.project || ev.id)]; paint();
+        else { s.tab = 'projects'; s.stack = ['sessions:' + D.projectOf(ev.project || ev.id), 'chat:' + (ev.project || ev.id)]; paint();
           later(() => { s.menu = true; paint(); }, 900);
           later(() => { s.menu = false; if (ev.act === 'takeover') D.takeOver(ev.project, 'phone'); else D.openOnHost(ev.id, 'phone'); paint(); }, 2000); }
         return;
       }
-      if (ev.type === 'reset') { clear(); s.faceid = null; s.picked = {}; s.menu = false; if (top(s) === 'chat:new' || top(s).indexOf('compose:') === 0) s.stack = []; if (linked && !D.busy()) { home(); s.tab = 'inbox'; s.stack = []; } }
-      if (ev.type === 'gone' && top(s) === 'chat:new') s.stack.pop();
+      if (ev.type === 'reset') { clear(); s.faceid = null; s.picked = {}; s.menu = false; s.open = {}; s.all = {}; if (top(s) === 'chat:' + D.host.freshId || top(s).indexOf('compose:') === 0) s.stack = []; if (linked && !D.busy()) { home(); s.tab = 'inbox'; s.stack = []; } }
       if (ev.type === 'add') say(ev.request.live);
       if (s.cover === 'island' && s.islandOpen && !pending().length) s.islandOpen = false;
       paint();
@@ -556,7 +585,9 @@
       else if (d.tab) { s.tab = d.tab; s.stack = []; }
       else if (d.go) { s.stack.push(d.go); s.draft = ''; }
       else if (d.sheet) s.sheet = d.sheet;
-      else if (d.host) { s.host = d.host; s.hostMenu = false; }
+      else if (d.host) { s.hostMenu = false; if (d.host !== D.host.id) return D.setHost(d.host, 'phone'); }
+      else if (d.stepId) { s.open[d.stepId] = !s.open[d.stepId]; s.unfold = s.open[d.stepId] ? d.stepId : null; s.hold = true; }
+      else if (d.more) { s.all[d.more] = true; s.hold = true; }
       else if (d.theme) s.theme = d.theme;
       else if (d.alerts) s.alerts = d.alerts;
       else if (d.side) s.usageSide = d.side;
@@ -574,7 +605,7 @@
       else if (d.act === 'takeover') { D.takeOver(d.id, 'phone'); say('Taken over: the session continues on the iPhone'); }
       else if (d.act === 'open') { D.openOnHost(d.id, 'phone'); say('Opened on the host: the session continues in Terminal'); }
       else if (d.act === 'stop') D.stop(d.id, 'phone');
-      else if (d.act === 'dismiss') s.finished = false;
+      else if (d.act === 'dismiss') D.dismiss(d.id, 'phone');
       else if (d.act === 'island') s.islandOpen = !s.islandOpen;
       else if (d.act === 'home') { s.cover = 'island'; s.islandOpen = false; }
       else if (d.act === 'unlock') { s.cover = null; s.islandOpen = false; if (d.to) { s.tab = d.to; s.stack = []; } }

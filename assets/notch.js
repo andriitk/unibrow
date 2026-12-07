@@ -1,5 +1,6 @@
-/* The notch demo on the home page: the MacBook's lid, the demo video and the scripted queue of requests.
-   Moved here from the page unchanged, except that it rests while the host switcher shows a host without a display. */
+/* The host side of the linked demo on the home page: the lid, the notch with its cards, the terminal windows and the
+   menu bar menu. It shows the host that the scenario (demo.js) has chosen: that host's sessions in the windows, its
+   requests in the notch. It keeps no list of its own. */
 (() => {
   const stageEl = document.getElementById('stage');
   if (!stageEl) return;
@@ -55,9 +56,9 @@
       <div class="req-body clamp">${it.headline}</div>
       ${it.caption ? `<div class="req-sub">${esc(it.caption)}</div>` : ''}
       ${it.notes ? `<div class="notes">${it.notes.map(n => chip(...n)).join('')}</div>` : ''}
-      <div class="detail" id="d-${it.id}" hidden tabindex="0" aria-label="Full ${it.noun}">${it.detail}</div>
+      ${it.detail ? `<div class="detail" id="d-${it.id}" hidden tabindex="0" aria-label="Full ${it.noun}">${it.detail}</div>` : ''}
       <div class="acts">
-        <button type="button" class="a ${it.show ? 'a-q' : 'a-quiet'}" data-act="more" aria-expanded="false" aria-controls="d-${it.id}"><span>${it.show || 'Details'}</span>${ic('i-chevron')}</button>
+        ${it.detail ? `<button type="button" class="a ${it.show ? 'a-q' : 'a-quiet'}" data-act="more" aria-expanded="false" aria-controls="d-${it.id}"><span>${it.show || 'Details'}</span>${ic('i-chevron')}</button>` : ''}
         <span class="sp"></span>
         <button type="button" class="a a-deny" data-act="deny">${it.plan ? 'Keep Planning' : 'Deny'}</button>
         ${it.always ? '<button type="button" class="a a-q" data-act="always">Always</button>' : ''}
@@ -105,66 +106,36 @@
 
   // ----- The script
   const D = window.UnibrowDemo;
-  const bashCmd = D.requests.bash.body, sneaky = D.requests.hidden.body, plan = D.requests.plan.body;
   const q = (sel, s) => s.querySelector(sel);
   const press = el => { if (!el) return; el.classList.add('press'); autoT.push(setTimeout(() => { el.classList.remove('press'); el.click(); }, 200)); };
   const more = s => press(q('[data-act=more][aria-expanded=false]', s));
   const act = name => s => press(q(`[data-act=${name}]`, s));
 
-  const items = {
-    bash: { kind: 'perm', id: 'bash', project: 'payments-api', icon: 'i-terminal', title: 'Bash', branch: 'main', session: 'a3f1', app: 'Terminal', age: 12,
-      headline: vis(bashCmd.split('\n')[0]), caption: 'Apply the VAT migration on staging, then run the tests',
-      notes: [['Runs outside the sandbox', 'i-shield-alert', true]], noun: 'command', show: 'Show full command (4 lines)', always: true,
-      code: true, detail: esc(bashCmd),
-      auto: [[1600, more], [4600, act('allow')]] },
-    edit: { kind: 'perm', id: 'edit', project: 'aurora-web', icon: 'i-pencil', title: 'Edit', branch: 'feature/charts', agent: 'ui-reviewer', session: 'e91b', app: 'Ghostty', age: 3,
-      headline: esc('src/charts/LineChart.tsx'), noun: 'change', always: true,
-      detail: diff(['const data = useMemo(() => rows, [rows]);'], ['const data = useMemo(() => rows.filter(r => r.vat != null), [rows]);']),
-      auto: [[1400, more], [4000, act('always')]] },
-    question: { kind: 'question', id: 'ask', project: 'aurora-web', branch: 'feature/charts', session: 'e91b', app: 'Ghostty', age: 0,
-      header: 'Charts', question: 'Which chart library should the dashboard use?',
-      options: [['Recharts', 'Simple, widely used'], ['visx', 'Low-level, built on D3']],
-      auto: [[1400, s => press(q('[data-act=opt][data-i="1"][aria-pressed=false]', s))], [3400, act('submit')]] },
-    hidden: { kind: 'perm', id: 'hidden', project: 'ml-pipeline', icon: 'i-terminal', title: 'Bash', branch: 'perf/eval', session: 'b40d', app: 'Cursor', age: 0,
-      headline: vis(sneaky), caption: 'Install the HTTP client',
-      notes: [['non-ASCII characters', 'i-type', true], ['hidden characters shown escaped', 'i-alert', true]], noun: 'command', always: true,
-      show: 'Show full command', code: true, detail: vis(sneaky),
-      auto: [[1500, more], [4600, act('deny')]] },
-    plan: { kind: 'perm', id: 'plan', plan: true, project: 'ml-pipeline', icon: 'i-plan', title: 'Plan', branch: 'perf/eval', session: 'b40d', app: 'Cursor', age: 0,
-      headline: esc(plan.split('\n')[0].replace('# ', '')), caption: 'Approve the plan and start coding',
-      noun: 'plan', show: 'Show full plan (5 lines)', detail: esc(plan),
-      auto: [[1500, more], [4400, act('allow')]] },
-    form: { kind: 'form', id: 'mcp', project: 'payments-api', server: 'issue-tracker', branch: 'main', session: 'a3f1', app: 'Terminal', age: 0,
-      message: 'Open an issue for the failed staging migration?',
-      auto: [[1200, s => typeInto(q('input', s), 'VAT migration failed on staging')], [3000, s => press(q('[data-act=switch][aria-checked=false]', s))], [4600, act('submit')]] },
-    limit: { kind: 'alert', id: 'limit', fail: true, project: 'ml-pipeline', branch: 'perf/eval', session: 'b40d', app: 'Cursor', age: 0,
-      headline: 'Session stopped: Rate limit reached', subtitle: 'Wait for the limit to reset, then continue.',
-      details: 'rate_limit_error\nThis request would exceed your rate limit.',
-      auto: [[1500, more], [4000, act('dismiss')]] },
-    agent: { kind: 'alert', id: 'agent', project: 'aurora-web', branch: 'feature/charts', session: 'e91b', app: 'Ghostty', age: 0,
-      headline: 'Background agent needs input', subtitle: 'docs-writer · Which changelog section should this go under?',
-      auto: [[1300, act('jump')], [4700, act('dismiss')]] },
-  };
-  // What each card's session shows in its terminal window (`ask`: the call, the question, the choices), and the
-  // line that follows the answer. `pre` is the prompt typed before it, if that session had stopped.
-  const TERM = {
-    bash: { ask: ['● Bash(npm run db:migrate -- --env staging && …)', 'Do you want to proceed?', ['Yes', 'Yes, and don’t ask again', 'No']],
-      yes: [['bad', '  ⎿ Error: migration 0042_vat failed on staging']] },
-    edit: { ask: ['● Update(src/charts/LineChart.tsx)', 'Do you want to make this edit?', ['Yes', 'Yes, allow all edits this session', 'No']],
-      yes: [['', '  ⎿ Updated with 1 addition and 1 removal']] },
-    question: { ask: [null, 'Which chart library should the dashboard use?', ['Recharts', 'visx', 'Type something']] },
-    hidden: { ask: ['● Bash(pip install reque\\u{200B}sts)', 'Do you want to proceed?', ['Yes', 'Yes, and don’t ask again', 'No']],
-      yes: [['', '  ⎿ Successfully installed']] },
-    plan: { pre: '> plan how to speed up the evaluator', ask: ['● Plan: Speed up the evaluator', 'Ready to code?', ['Yes', 'No, keep planning']],
-      yes: [['', '  ⎿ Plan approved']] },
-    form: { pre: '> open an issue for the staging migration', ask: ['● issue-tracker (MCP)', 'Open an issue for the failed staging migration?', ['Accept', 'Decline', 'Cancel']],
-      yes: [['', '  ⎿ Sent to issue-tracker']] },
-    agent: { ask: ['● docs-writer (background agent)', 'Which changelog section should this go under?', null] },
-  };
-
-  // Each scene arrives once the notch is clear; items in one scene queue up.
-  // The tour ends on an update (background agents still run) that the real finish then replaces.
-  Object.keys(TERM).forEach(k => { if (D.requests[k] && D.requests[k].yes) TERM[k].yes = [['', D.requests[k].yes]]; });
+  // A request of the scenario as the notch card shows it (the app's ToolSummary: title, headline, caption, detail).
+  const ICON = { Bash: 'i-terminal', Edit: 'i-pencil', Write: 'i-docplus', WebFetch: 'i-globe', Plan: 'i-plan' };
+  const count = text => text.split('\n').length;
+  function itemOf(key) {
+    const r = D.requests[key], se = D.sessions[r.project], t = terms[r.project];
+    const it = { id: key, project: r.project, branch: se.branch, session: se.sid, app: t ? t.app : se.app, age: r.age || 0, agent: r.agent };
+    if (r.kind === 'question') return Object.assign(it, { kind: 'question', header: r.header, question: r.q, options: r.options });
+    Object.assign(it, { kind: 'perm', icon: ICON[r.tool], title: r.tool, always: r.kind !== 'plan', caption: r.caption });
+    if (r.kind === 'command') {
+      const notes = [].concat(r.outside ? [['Runs outside the sandbox', 'i-shield-alert', true]] : [], r.hiddenChars ? [['non-ASCII characters', 'i-type', true], ['hidden characters shown escaped', 'i-alert', true]] : []);
+      return Object.assign(it, { headline: vis(r.body.split('\n')[0]), noun: 'command', code: true, detail: vis(r.body), notes: notes.length ? notes : null,
+        show: count(r.body) > 1 ? `Show full command (${count(r.body)} lines)` : 'Show full command' });
+    }
+    if (r.kind === 'plan') return Object.assign(it, { plan: true, headline: esc(r.body.split('\n')[0].replace('# ', '')), noun: 'plan', show: `Show full plan (${count(r.body)} lines)`, detail: esc(r.body) });
+    if (r.kind === 'fetch') return Object.assign(it, { title: 'Fetch', headline: esc(r.body), caption: r.prompt, noun: 'input' });
+    if (r.tool === 'Write') return Object.assign(it, { headline: esc(r.body), noun: 'content', code: true, show: `Show full content (${count(r.content)} lines)`, detail: esc(r.content) });
+    return Object.assign(it, { headline: esc(r.body), noun: 'change', detail: diff([r.rm], [r.add]) });
+  }
+  // A failed turn, as AlertSection shows it.
+  const alertOf = n => { const se = D.sessions[n.session], t = terms[n.session]; return { kind: 'alert', id: n.id, notice: n.id, fail: true, project: n.session, branch: se.branch, session: se.sid, app: t ? t.app : se.app, age: 0, headline: n.headline, subtitle: n.text, details: n.details }; };
+  // What a request's session shows in its terminal window (`ask`: the call, the question, the choices), and the
+  // line that follows a yes. `pre` is the prompt typed before it, if that session had stopped.
+  // The mark of a project on GitHub: GitHub's own, as in the app, or the site's neutral repository glyph (set on <html>).
+  const repoMark = () => document.documentElement.dataset.repoMark === 'neutral' ? 'neutral' : 'github';
+  const termOf = key => { const r = D.requests[key]; return r && { pre: r.pre, ask: [r.call, r.ask, r.choices], yes: [['', r.yes]] }; };
 
   // ---------- Terminals ----------
   // One window per project. `work`: the spinner turns, the word changes, seconds count, a tool call is added now
@@ -172,21 +143,29 @@
   // all three, and only while the stage is on screen, the tab is visible and nothing is paused.
   const WORDS = ['Thinking', 'Brewing', 'Simmering', 'Percolating', 'Bubbling', 'Syncing', 'Crunching', 'Noodling'];
   const DONE_WORDS = ['Brewed', 'Simmered', 'Crunched', 'Percolated'];
-  const FEED = {
-    'payments-api': ['● Read src/invoices/model.ts', '● Search(pattern: "vat_rate")', '● Update(src/invoices/totals.ts)', '● Bash(npm test -- invoices)', '● Read migrations/0042_vat.sql', '● Bash(git diff --stat)'],
-    'aurora-web': ['● Read src/charts/index.ts', '● Read src/charts/LineChart.tsx', '● Search(pattern: "useMemo")', '● Update(src/charts/Legend.tsx)', '● Bash(npm run typecheck)', '● Bash(npm test -- charts)'],
-    'ml-pipeline': ['● Read eval/runner.py', '● Search(pattern: "embed(")', '● Read eval/cache.py', '● Bash(pytest eval -q)', '● Update(eval/batching.py)', '● Bash(python -m eval --sample 1k)'],
-  };
-  const PROMPT = { 'payments-api': '> add VAT fields to invoices', 'aurora-web': '> build the dashboard charts', 'ml-pipeline': '> speed up the evaluator' };
   const MAX_LINES = 9;
   const mbApp = $('#mb-app');
   const terms = {};
   let termOrder = [], beat = 0, liveT = 0, frontT = 0, tuckT = 0, termT = [];
-  document.querySelectorAll('.win[data-term]').forEach((el, i) => {
-    terms[el.dataset.term] = { el, i, project: el.dataset.term, app: el.dataset.app, log: el.querySelector('.tl'), stat: el.querySelector('.ts'),
-      word: el.querySelector('.tw'), time: el.querySelector('.tm'), state: 'work', secs: 0, wi: i * 3, fi: 0 };
-    termOrder.push(el.dataset.term);
-  });
+  // The windows show the sessions of the host that is chosen: the first session in front.
+  const wins = ['w3', 'w2', 'w1'].map(c => document.querySelector('.win.' + c));
+  function bindTerms() {
+    Object.keys(terms).forEach(k => delete terms[k]); termOrder = [];
+    const ids = Object.keys(D.host.sessions);
+    wins.forEach((el, i) => {
+      const se = D.host.sessions[ids[2 - i]];
+      el.hidden = !se;
+      if (!se) { delete el.dataset.term; return; }
+      el.dataset.term = se.id; el.dataset.app = se.app;
+      el.setAttribute('aria-label', `${se.id}, the Claude Code session in ${se.app}: bring its window to the front`);
+      el.querySelector('.t').textContent = `${se.id} — claude`; el.querySelector('.wa').textContent = se.app;
+      el.classList.remove('away', 'front');
+      terms[se.id] = { el, i, project: se.id, app: se.app, prompt: '> ' + se.prompt, feed: se.feed, log: el.querySelector('.tl'), stat: el.querySelector('.ts'),
+        word: el.querySelector('.tw'), time: el.querySelector('.tm'), state: 'work', secs: 0, wi: i * 3, fi: 0 };
+      termOrder.push(se.id);
+    });
+    raise(terms[ids[0]]);
+  }
 
   function tLine(t, cls, text, q) {
     const ln = document.createElement('span');
@@ -206,8 +185,8 @@
   }
   // The call, the question and the numbered choices, as Claude Code prints them. The first choice is marked.
   function tAsk(t, key) {
-    const d = TERM[key];
-    if (!d) return;
+    const d = termOf(key);
+    if (!d || !t) return;
     if (d.pre && t.state !== 'work') tLine(t, 'me', d.pre);
     const [call, question, opts] = d.ask;
     if (call) tLine(t, 'hl', call);
@@ -227,7 +206,9 @@
     t.log.querySelectorAll('[data-q]').forEach(x => x.remove());
     lines.forEach(([c, x]) => tLine(t, c, x));
     t.state = 'done';
-    t.word.textContent = `${DONE_WORDS[t.wi % DONE_WORDS.length]} for ${Math.max(t.secs, 9)}s`;
+    // The same line the iPhone's chat ends with.
+    const end = (D.state.log[t.project] || []).filter(e => e.t === 'end').pop();
+    t.word.textContent = end ? end.text : `${DONE_WORDS[t.wi % DONE_WORDS.length]} for ${Math.max(t.secs, 9)}s`;
     t.time.textContent = '';
     t.stat.classList.add('end'); t.stat.hidden = false;
   }
@@ -235,7 +216,7 @@
     termT.forEach(clearTimeout); termT = [];
     Object.values(terms).forEach(t => {
       t.log.textContent = ''; t.secs = 0; t.fi = 1; t.wi = t.i * 3; t.asked = null;
-      tWork(t, [['me', PROMPT[t.project]], ['hl', FEED[t.project][0]]]);
+      tWork(t, [['me', t.prompt], ['hl', t.feed[0]]]);
     });
   }
   function termBeat() {
@@ -244,13 +225,14 @@
       if (t.state !== 'work') return;
       t.secs++;
       if ((beat + t.i * 2) % 5 === 0) { t.wi++; t.word.textContent = WORDS[t.wi % WORDS.length] + '…'; }
-      if ((beat + t.i) % 4 === 0) { tLine(t, 'hl', FEED[t.project][t.fi % FEED[t.project].length]); t.fi++; }
+      if ((beat + t.i) % 4 === 0) { tLine(t, 'hl', t.feed[t.fi % t.feed.length]); t.fi++; }
       tTime(t);
     });
+    document.dispatchEvent(new CustomEvent('unibrow:termbeat'));
   }
   function syncLive() {
     const run = !reduce && inView && !document.hidden && !userPaused;
-    stage.classList.toggle('live', run);
+    stage.classList.toggle('live', run); document.getElementById('headless').classList.toggle('live', run);
     if (run && !liveT) liveT = setInterval(termBeat, 1000);
     else if (!run && liveT) { clearInterval(liveT); liveT = 0; }
   }
@@ -303,7 +285,7 @@
   const later = (fn, ms) => flowT.push(setTimeout(fn, reduce ? Math.min(ms, 600) : ms));
   const clearAuto = () => { autoT.forEach(clearTimeout); autoT = []; };
   const paused = () => userPaused || hovered || focused || menu.open || menu.paused || Date.now() < engagedUntil;
-  const headless = () => document.documentElement.dataset.device === 'headless';
+  const headless = () => D.host.device === 'headless';
   let remote = false;
   const canAuto = () => !reduce && inView && !document.hidden && !paused();
   const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
@@ -367,8 +349,8 @@
     later(() => setOpen(true), 1700);
   }
 
-  function arrive(key) {
-    const it = items[key];
+  function arrive(key, quiet, it) {
+    it = it || itemOf(key);
     const slot = document.createElement('div');
     slot.className = 'slot';
     slot.innerHTML = `<div class="inner">${tpl[it.kind](it)}</div>`;
@@ -380,17 +362,19 @@
       if (!g) {
         g = document.createElement('div');
         g.className = 'group'; g.dataset.project = it.project;
-        g.innerHTML = `<div class="proj"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>${esc(it.project)} <span class="n"></span></div>`;
+        g.innerHTML = `<div class="proj" data-mark="${D.onGitHub(it.project) ? 'repo' : 'folder'}"><svg class="icon${D.onGitHub(it.project) ? ' mark-' + repoMark() : ''}" aria-hidden="true"><use href="#${D.onGitHub(it.project) ? (repoMark() === 'github' ? 'i-github' : 'i-repo') : 'i-folder'}"/></svg>${esc(it.project)} <span class="n"></span></div>`;
         reqsEl.appendChild(g);
       }
       mount(slot, g);
     }
     queue.push(slot);
-    if (it.kind === 'alert' && it.fail) tAnswer(terms[it.project], [['bad', '  ⎿ API Error: rate limit reached']], 'stop');
+    if (it.kind === 'alert') { if (!quiet && terms[it.project]) tAnswer(terms[it.project], [['bad', '  ⎿ API Error: rate limit reached']], 'stop'); }
     else tAsk(terms[it.project], key);
     slot.dataset.key = key;
+    if (it.notice) slot.dataset.notice = it.notice;
     tick();
     update();
+    if (quiet) return;
     showPeek(it.kind === 'alert' ? { slot: it.fail ? 'error' : 'ask', title: it.project, body: it.headline }
       : it.kind === 'form' ? { slot: 'ask', title: `${it.project} · ${it.server}`, body: it.message }
       : it.kind === 'question' ? { slot: 'question', title: `${it.project} · Claude Code asks`, body: it.question }
@@ -399,24 +383,26 @@
     if (queue.length === 1) scheduleAuto();
   }
 
-  // One session's notice, as FinishedSection shows it: an update (blue, "still working") while background agents
-  // run, then the real finish (green) in its place.
-  function showNotice(kind) {
-    notice = kind;
-    const upd = kind === 'update';
-    const summary = upd ? 'Started two reviewers on the diff.' : 'Both reviewers are done: no issues found.';
-    finEl.innerHTML = `<div class="fin-h${upd ? ' upd' : ''}"><span>${upd ? 'Updates' : 'Finished'}</span><small>${upd ? 'still working' : 'nothing to do'}</small><span class="sp"></span><button type="button" class="a a-quiet" data-act="clear">Clear</button></div>
-      <div class="slot"><div class="inner"><div class="fin-row">${mark(upd ? 'update' : 'done', 'row')}
-        <div class="al-main"><div class="req-h"><b>aurora-web</b>${chip('feature/charts', 'i-branch')}${chip('e91b', 'i-terminal')}<span class="sp"></span>${appBtn('Ghostty')}<span class="age" data-age>now</span></div>
-        ${upd ? '<div class="upd-hl">Claude Code replied · 2 agents still working</div>' : ''}
-        <div class="req-sub">${summary}</div></div>
-        <button type="button" class="x" data-act="dismiss" aria-label="Dismiss">${ic('i-x')}</button></div></div></div>`;
-    finEl.querySelector('.slot').dataset.t0 = Date.now();
-    if (upd) tAnswer(terms['aurora-web'], [['hl', '● Started two reviewers on the diff.'], ['', '  ⎿ 2 background agents running']]);
-    else tDone(terms['aurora-web'], [['hl', '● Both reviewers are done: no issues found.']]);
+  // Finished sessions of this host, as FinishedSection shows them. `fresh` is the one that has just finished.
+  function showFinished(fresh) {
+    const all = D.noticesHere(), list = all.filter(n => n.kind === 'finished'), ups = all.filter(n => n.kind === 'update');
+    notice = list.length ? 'finished' : ups.length ? 'update' : null;
+    const clearBtn = '<span class="sp"></span><button type="button" class="a a-quiet" data-act="clear">Clear</button>';
+    // "Updates · still working": Claude Code replied, background agents or tasks go on. Blue, nothing to do.
+    const upRows = !ups.length ? '' : `<div class="fin-h upd"><span>Updates</span><small>still working</small>${clearBtn}</div>`
+      + ups.map(n => { const se = D.sessions[n.session], t = terms[n.session]; return `<div class="slot" data-fin="${n.id}" data-project="${n.session}" data-t0="${Date.now()}"><div class="inner"><div class="fin-row">${mark('update', 'row')}
+        <div class="al-main"><div class="req-h"><b>${esc(n.project)}</b>${chip(se.branch, 'i-branch')}${chip(se.sid, 'i-terminal')}<span class="sp"></span>${appBtn(t ? t.app : se.app)}<span class="age" data-age>now</span></div>
+        <div class="upd-hl">${esc(n.line)}</div></div>
+        <button type="button" class="x" data-act="dismiss" aria-label="Dismiss">${ic('i-x')}</button></div></div></div>`; }).join('');
+    finEl.innerHTML = upRows + (!list.length ? '' : `<div class="fin-h"><span>Finished</span><small>nothing to do</small>${ups.length ? '' : clearBtn}</div>`
+      + list.map(n => { const se = D.sessions[n.session], t = terms[n.session]; return `<div class="slot" data-fin="${n.id}" data-project="${n.session}" data-t0="${Date.now()}"><div class="inner"><div class="fin-row">${mark('done', 'row')}
+        <div class="al-main"><div class="req-h"><b>${esc(n.project)}</b>${chip(se.branch, 'i-branch')}${chip(se.sid, 'i-terminal')}<span class="sp"></span>${appBtn(t ? t.app : se.app)}<span class="age" data-age>now</span></div>
+        <div class="req-sub">${esc(n.text)}</div></div>
+        <button type="button" class="x" data-act="dismiss" aria-label="Dismiss">${ic('i-x')}</button></div></div></div>`; }).join(''));
     update();
-    showPeek({ slot: upd ? 'update' : 'done', title: `aurora-web · ${upd ? 'Update' : 'Done'}`, body: upd ? 'Claude Code replied · 2 agents still working' : summary });
-    say(upd ? 'Update: aurora-web. Claude Code replied, 2 agents still working.' : `Finished: aurora-web. ${summary}`);
+    if (!fresh) return;
+    showPeek(fresh.kind === 'update' ? { slot: 'update', title: `${fresh.project} · Update`, body: fresh.line } : { slot: 'done', title: `${fresh.project} · Done`, body: fresh.text });
+    say(`Finished: ${fresh.project}. ${fresh.text}`);
     scheduleAuto();
   }
 
@@ -427,6 +413,7 @@
     slot.dataset.gone = '1';
     // The answer belongs to the scenario: the iPhone and the terminal view follow it from there.
     if (!remote && D.requests[slot.dataset.key]) D.answer(slot.dataset.key, slot._how || 'allow', 'notch', slot._extra);
+    if (slot.dataset.notice && !remote) D.dismiss(slot.dataset.notice, 'notch');
     const hadFocus = slot.contains(document.activeElement);
     slot.querySelector('.inner').inert = true;
     clearAuto();
@@ -458,11 +445,8 @@
 
   function clearFinished() {
     const hadFocus = finEl.contains(document.activeElement);
-    notice = null; finEl.innerHTML = '';
-    update();
+    D.noticesHere().filter(n => n.kind !== 'failed').forEach(n => D.dismiss(n.id, 'notch'));
     if (hadFocus) wings.focus();
-    if (!queue.length && !hovered && !focused) setOpen(false);
-    scheduleAuto();
   }
 
   // What plays by itself is the story in the scenario; here only its permission to play is kept up to date.
@@ -472,10 +456,28 @@
     flowT.forEach(clearTimeout); flowT = []; clearAuto();
     queue = []; notice = null;
     reqsEl.innerHTML = ''; alertsEl.innerHTML = ''; finEl.innerHTML = '';
-    clearTimeout(tuckT); resetTerms();
+    clearTimeout(tuckT); clearTimeout(frontT); stage.classList.remove('focusing');
+    bindTerms(); resetTerms();
     setOpen(false); update();
-    Object.values(terms).forEach(t => { t.el.classList.remove('away'); t.app = t.el.dataset.app; t.el.querySelector('.wa').textContent = t.app; });
     renderStatus();
+  }
+  // The host's view from the scenario's state: after a restart, a jump to a step, or a change of host.
+  function sync() {
+    wipe();
+    const st = D.state;
+    Object.values(terms).forEach(t => {
+      (st.log[t.project] || []).forEach(e => {
+        if (e.t === 'res') { const r = e.key && D.requests[e.key]; if (r && r.call) tLine(t, 'hl', r.call); tLine(t, e.fail ? 'bad' : '', e.term); } else if (e.t === 'me') tLine(t, 'me', '> ' + e.text); else if (e.t === 'reply' && e.done) tLine(t, 'hl', '● ' + e.text);
+      });
+      if (st.where[t.project] === 'phone') { t.el.classList.add('away'); t.state = 'stop'; t.stat.hidden = true; }
+      else if (st.status[t.project] === 'done') tDone(t, []);
+      else if (st.status[t.project] === 'stopped' || st.status[t.project] === 'background') { t.state = 'stop'; t.stat.hidden = true; }
+    });
+    D.pendingHere().forEach(k => arrive(k, true));
+    D.noticesHere().filter(n => n.kind === 'failed').forEach(n => arrive(n.id, true, alertOf(n)));
+    showFinished();
+    // Something waits on this host: the notch opens on it, as it does when it arrives.
+    if (queue.length && !headless()) tuckT = setTimeout(() => { if (queue.length && !island.classList.contains('open')) setOpen(true); }, 900);
   }
 
   let statusKeep = 0;
@@ -528,7 +530,7 @@
     }
     const input = q('input', slot);
     if (!input.value.trim()) { setError(input, 'Required'); input.focus(); return; }
-    tAnswer(terms[it.project], TERM.form.yes);
+    tAnswer(terms[it.project], [['', '  ⎿ Sent']]);
     resolve(slot, 'Submit: the form goes back to the MCP server.');
   }
 
@@ -539,12 +541,12 @@
     if (e.isTrusted) { engagedUntil = Date.now() + 8000; scheduleAuto(); later(scheduleAuto, 8100); }
     const slot = b.closest('.slot');
     const it = slot && slot._it;
-    const term = it && terms[it.project], td = slot && TERM[slot.dataset.key];
+    const term = it && terms[it.project], td = slot && termOf(slot.dataset.key);
     const fresh = slot && !slot.dataset.gone;
     if (slot) slot._how = { allow: 'allow', always: 'always', deny: 'deny', submit: 'submit', term: 'allow', decline: 'deny', cancel: 'deny' }[b.dataset.act] || slot._how;
     switch (b.dataset.act) {
       case 'jump':
-        showTerminal(it ? it.project : 'aurora-web', b);
+        showTerminal(it ? it.project : slot.dataset.project, b);
         narrate(menu.windowFocus ? `In the app, this brings ${b.dataset.app} to the front, on the session’s own window.`
           : `In the app, this brings ${b.dataset.app} to the front. Exact Window Focus is what raises the session’s own window.`);
         break;
@@ -600,7 +602,9 @@
         resolve(slot, `The card is gone: answer in ${it.app} instead.`); break;
       }
       case 'dismiss':
-        if (slot && slot._it) resolve(slot); else clearFinished();
+        if (slot && slot._it) resolve(slot);
+        else if (slot && slot.dataset.fin) D.dismiss(slot.dataset.fin, 'notch');
+        else clearFinished();
         break;
       case 'clear': clearFinished(); break;
     }
@@ -710,7 +714,7 @@
   function menuItems() {
     const n = queue.filter(sl => sl._it.kind !== 'alert' && !sl.dataset.gone).length;
     const status = menu.paused ? 'Paused' : n === 0 ? 'No pending approvals' : n === 1 ? '1 pending approval' : `${n} pending approvals`;
-    const forPhone = Object.keys(D.state.where).filter(k => D.state.where[k] === 'phone').length;
+    const forPhone = Object.keys(D.state.where).filter(k => D.state.where[k] === 'phone' && D.hostOf(k) === D.host).length;
     return [
       ['header', 'Remote'], ['phone', 'iPhone 18 Pro Max'],
       ...(forPhone ? [['text', forPhone === 1 ? '1 iPhone session running' : forPhone + ' iPhone sessions running']] : []),
@@ -837,18 +841,37 @@
 
   new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
-    if (inView && !started) { started = true; wipe(); D.start(); }
+    if (inView && !started) { started = true; sync(); D.start(); }
     scheduleAuto(); syncLive();
   }, { threshold: .3 }).observe(stage);
   // ---------- The link with the scenario (demo.js) and, through it, with the iPhone ----------
   // A session the host runs for the iPhone has no window and no label on the desktop: the Unibrow menu counts it
   // ("1 iPhone session running"), and its requests come to the notch like any other.
-  D.host({ headless, canAuto: () => !reduce && inView && !document.hidden && !paused() });
+  D.view({ canAuto: () => !reduce && inView && !document.hidden && !paused() });
   D.on(ev => {
+    // What happens on a host that is not shown (an answer given in the iPhone's Inbox) is in the state; it is drawn when that host is chosen.
+    if (ev.host && ev.type !== 'host' && ev.host !== D.host.id) return;
     const term = ev.request && terms[ev.request.project];
     switch (ev.type) {
-      case 'reset': wipe(); break;
+      case 'reset': case 'host': sync(); break;
+      case 'notice': {
+        const n = ev.notice;
+        if (n.kind === 'failed') arrive(n.id, false, alertOf(n));
+        else if (n.kind === 'update') { const t = terms[n.session]; if (t) { const e = (D.state.log[n.session] || []).filter(x => x.t === 'reply').pop(); tAnswer(t, [['hl', '● ' + (e ? e.text : '')], ['', '  ⎿ ' + n.text]], 'stop'); } showFinished(n); }
+        else { if (terms[n.session]) tDone(terms[n.session], [['hl', '● ' + n.text]]); showFinished(n); }
+        break;
+      }
       case 'add': arrive(ev.key); break;
+      case 'dismiss': {
+        // One notice for both sides: dismissed here or on the iPhone, it goes from the notch.
+        const slot = queue.find(sl => sl.dataset.notice === ev.id && !sl.dataset.gone);
+        if (slot) { remote = true; resolve(slot); remote = false; }
+        showFinished();
+        if (!queue.length && !notice && !hovered && !focused) setOpen(false);
+        if (ev.source === 'phone') narrate('Dismissed on the iPhone: it is gone here too.');
+        scheduleAuto();
+        break;
+      }
       case 'answer': {
         // Answered somewhere else (on the iPhone, or in the terminal of a host without a display): the card goes here too.
         if (ev.source === 'notch') break;
@@ -856,10 +879,10 @@
         if (!slot) break;
         remote = true;
         if (ev.request.kind === 'question' && ev.how !== 'deny') {
-          tAnswer(term, [['', `  ⎿ ${ev.request.options[ev.extra.pick || 0][0]}`]]); resolve(slot);
+          tAnswer(term, [['', `  ⎿ ${ev.extra.answer || ev.request.options[ev.extra.pick || 0][0]}`]]); resolve(slot);
         } else if (ev.how === 'deny') {
           tAnswer(term, [['', ev.request.kind === 'plan' ? '  ⎿ Plan rejected: keep planning' : '  ⎿ Denied']], ev.request.kind === 'command' ? 'stop' : 'work'); resolve(slot);
-        } else { tAnswer(term, TERM[ev.key].yes); resolve(slot); }
+        } else { tAnswer(term, termOf(ev.key).yes); resolve(slot); }
         remote = false;
         narrate(ev.source === 'phone'
           ? (ev.how === 'deny' ? 'Denied on the iPhone: the card is gone here too.' : 'Approved on the iPhone with Face ID: the card is gone here too.')
@@ -873,7 +896,8 @@
         if (!slot) break;
         ev.handled = true;
         setOpen(true);
-        autoT.push(setTimeout(() => more(slot), 500), setTimeout(() => act(ev.how)(slot), 2300));
+        if (D.requests[ev.key].kind === 'question') autoT.push(setTimeout(() => press(q(`[data-act=opt][data-i="${ev.pick || 0}"]`, slot)), 700), setTimeout(() => act('submit')(slot), 2300));
+        else autoT.push(setTimeout(() => more(slot), 500), setTimeout(() => act(ev.how)(slot), 2300));
         break;
       }
       case 'send': {
@@ -905,7 +929,7 @@
   });
   document.addEventListener('unibrow:device', () => { scheduleAuto(); syncLive(); });
 
-  raise(terms['payments-api']);
+  bindTerms();
   renderStatus();
 
 })();

@@ -105,6 +105,7 @@ button.t-choice:focus-visible { outline-offset: -2px; border-radius: 6px; }
 
 /* A terminal whose session went to the iPhone: Claude Code has stopped in it. Dimmed, never see-through. */
 .win { transition: filter .5s ease; }
+.win[hidden] { display: none; }
 .win.away { filter: grayscale(1) brightness(.55); }
 
 /* The menu bar has no band of its own: the wallpaper runs to the top edge and the titles sit straight on it.
@@ -259,3 +260,26 @@ html:not(.js) .cli-ctl { display: none; }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) { .cterm-screen { padding-inline: 12px; } }
 html:not(.js) .cterm-screen { padding-inline: clamp(12px, 3vw, 18px); }
 @media (max-width: 560px) { .story.six { grid-template-columns: 1fr 1fr; } }
+
+/* The terminal of a host without a display: the same status line as every window, and one tab per session. */
+.hterm .ts { margin-top: 0; line-height: 1.6; }
+.rig-headless.live .spin i { animation-play-state: running; }
+/* Dots (drawn at the left edge), then the title with its own room, then the tabs: nothing lies over anything. */
+.hterm .term-bar { justify-content: flex-start; gap: 10px; padding: 0 8px 0 70px; }
+.hterm .term-title { flex: 0 1000 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ht-tabs { display: flex; gap: 4px; margin-left: auto; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ht-tabs::-webkit-scrollbar { display: none; }
+.ht-tab { flex: none; }
+.ht-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 9px; border: 0; border-radius: 6px; background: none; font: 500 11.5px/1 var(--mono); color: var(--text-3); cursor: pointer; white-space: nowrap; }
+.ht-tab[aria-pressed="true"] { background: rgba(255,255,255,.08); color: var(--text); }
+.ht-tab:hover { color: var(--text); }
+.ht-tab i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.22); flex: none; }
+.ht-tab[data-k="run"] i { background: var(--ok); }
+.ht-tab[data-k="needs"] i { background: var(--brand); box-shadow: 0 0 0 3px rgba(248,154,34,.25); }
+.ht-tab[data-k="bad"] i { background: var(--deny); }
+.ht-tab[data-k="bg"] i { background: var(--upd); }
+.ht-tab[data-k="done"] i { background: none; box-shadow: inset 0 0 0 1.5px var(--ok); }
+.ht-tab[data-k="away"] { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.3); }
+html:not(.js) .ht-tabs { display: none; }
+@media (max-width: 640px) { .ht-tab { padding-inline: 5px; font-size: 10px; gap: 4px; } .hterm .term-title { display: none; } }
+@media (pointer: coarse) { .ht-tab { min-height: 32px; } }

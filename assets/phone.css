@@ -329,7 +329,7 @@
 .p-hostrow { min-height: 84px; }
 .p-hostrow .p-row-main { gap: 6px; }
 .p-hostglyph { width: 38px; height: 38px; color: var(--p-2); stroke-width: 1.400; }
-.p-hostrow.p-cur .p-hostglyph { color: var(--p-acc); }
+.p-hostrow .p-hostglyph { color: var(--p-acc); }
 .p-hostrow .p-row-sub { gap: 10px; }
 .p-hostrow small { font-size: 14px; color: var(--p-2); }
 .p-hostrow + .p-hostrow::before { left: 66px; }
@@ -360,11 +360,29 @@
 .p-begin { align-self: center; display: flex; align-items: center; gap: 8px; padding: 6px 0 2px; font-size: 13.500px; color: var(--p-3); }
 .p-begin .pi { width: 15px; height: 15px; stroke-width: 1.800; }
 .p-me { align-self: flex-end; max-width: 84%; padding: 12px 16px; border-radius: 22px; background: var(--p-bubble); font-size: 17px; line-height: 1.3; }
-.p-step { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px 8px 14px; border-radius: 8px; background: var(--p-code); box-shadow: inset 0 0 0 1px var(--p-code-line); }
-.p-step > .pi:first-child { width: 20px; height: 20px; stroke-width: 1.600; color: var(--p-3); }
-.p-step > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+/* A step of the session (the app's StepBlock): one row, folded; a tap unfolds what it did under the row, in place. */
+.p-step { border-radius: 8px; background: var(--p-code); box-shadow: inset 0 0 0 1px var(--p-code-line); min-width: 0; }
+.p-step-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px 8px 14px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.p-step-h > .pi:first-child { width: 20px; height: 20px; stroke-width: 1.600; color: var(--p-3); flex: none; }
+.p-step-h > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .p-step b { font-weight: 400; font-size: 15.500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-step code { font-size: 12.500px; color: var(--p-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-step-h code { font-size: 12.500px; color: var(--p-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-step-h .p-chev { flex: none; } .p-step.p-open .p-step-h .p-chev { transform: rotate(90deg); }
+.p-step-d { display: grid; gap: 6px; padding: 0 14px 14px; min-width: 0; }
+.p-step-d small { font-size: 12px; font-weight: 600; color: var(--p-3); }
+.p-step-d small:not(:first-child) { margin-top: 4px; }
+.p-step-d pre, .p-diff { margin: 0; overflow-x: auto; scrollbar-width: none; font: 12.500px/1.5 var(--mono); color: var(--p-text); white-space: pre; }
+.p-step-d pre::-webkit-scrollbar, .p-diff::-webkit-scrollbar { display: none; }
+.p-diff { padding: 4px 0; border-radius: 6px; background: rgba(0,0,0,.35); }
+.p-dl { display: flex; gap: 8px; width: max-content; padding: 1px 8px; }
+.p-dl i { flex: none; width: 12px; text-align: center; font-style: normal; color: var(--p-3); }
+.p-dl-add { background: rgba(48,209,88,.16); } .p-dl-add i { color: var(--p-run); }
+.p-dl-rm { background: rgba(255,90,80,.17); } .p-dl-rm i { color: var(--p-danger); }
+.p-morelines { justify-self: start; min-height: 36px; padding: 0; border: 0; background: none; color: var(--p-acc); font: 600 13px/1 inherit; cursor: pointer; }
+.p-unfold .p-step-d { animation: p-fade .22s ease both; } .p-unfold .p-step-h .p-chev { animation: p-turn .22s ease both; }
+@keyframes p-turn { from { transform: rotate(0); } }
+[data-theme="light"] .p-diff { background: rgba(255,255,255,.55); }
+@media (prefers-reduced-motion: reduce) { .p-unfold .p-step-d, .p-unfold .p-step-h .p-chev { animation: none; } }
 .p-delta { flex: none; font: 600 13px/1 var(--mono); }
 .p-delta i, .p-files i { font-style: normal; } .p-plus { color: var(--p-run); } .p-minus { color: var(--p-danger); }
 .p-line { display: flex; align-items: center; gap: 10px; padding-left: 2px; font-size: 14px; color: var(--p-3); }
@@ -439,3 +457,15 @@ a.p-set-link { cursor: pointer; }
 /* A pushed screen's name, centred in its bar (the app's inline navigation title). */
 .p-bar:has(.p-navt) { position: relative; }
 .p-bar .p-navt { position: absolute; left: 64px; right: 64px; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* A request's fields under their names (Write: File, Content; WebFetch: URL, Prompt), and a turn that failed. */
+.p-well-l { margin-top: 4px; font-size: 12px; font-weight: 600; color: #A89A8C; }
+.p-notice + .p-notice { margin-top: 10px; }
+.p-notice-bad { background: #24110f; box-shadow: inset 0 0 0 1px rgba(255,122,112,.5); } .p-notice-bad b { color: #FF7A70; }
+
+/* Blue: Claude Code replied and background work goes on (ubUpdate). The ring and the words carry it; no glow. */
+.p-tile.p-bg { color: #5C9EFF; background: #0e1a2c; box-shadow: 0 0 0 2px #5C9EFF, 0 0 14px rgba(92,158,255,.4); }
+.p-ava.p-bg { box-shadow: 0 0 0 2px var(--p-surface), 0 0 0 4px #5C9EFF, 0 0 16px rgba(92,158,255,.45); }
+.p-title .p-ava.p-bg { box-shadow: 0 0 0 2px #5C9EFF, 0 0 12px rgba(92,158,255,.4); }
+.p-line.c-upd { color: var(--p-upd); }
+.p-notice-upd { background: #0f1826; box-shadow: inset 0 0 0 1px rgba(92,158,255,.45); } .p-notice-upd b { color: #5C9EFF; }
