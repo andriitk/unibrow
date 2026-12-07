@@ -283,3 +283,6 @@ html:not(.js) .cterm-screen { padding-inline: clamp(12px, 3vw, 18px); }
 html:not(.js) .ht-tabs { display: none; }
 @media (max-width: 640px) { .ht-tab { padding-inline: 5px; font-size: 10px; gap: 4px; } .hterm .term-title { display: none; } }
 @media (pointer: coarse) { .ht-tab { min-height: 32px; } }
+/* A notice row on a narrow screen: the header gives way (second chip first) so the app link never lies over Dismiss. */
+.island .al-main .req-h { overflow: hidden; }
+@media (max-width: 640px) { .island .al-main .chip + .chip, .island .fin-row .age { display: none; } }
