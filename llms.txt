@@ -14,7 +14,7 @@
 
 ## Privacy and security
 
-- No account, no analytics, no advertising, no crash reporting, no third-party code in the apps, and no server run by the maker.
+- No account, no analytics, no advertising, no crash reporting, and no server run by the maker.
 - Without an iPhone, requests stay on the host: Claude Code talks to Unibrow over a local Unix socket. The only network request of the macOS app is the update check against GitHub.
 - With an iPhone, the host and the phone exchange data through the user's own private iCloud database (CloudKit). The maker has no access to it.
 - The host opens no network port. No VPN or relay is involved.
