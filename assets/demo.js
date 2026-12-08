@@ -87,8 +87,10 @@ window.UnibrowDemo = (() => {
           pre: '> plan how to speed up the evaluator', call: '● Plan: Speed up the evaluator', ask: 'Ready to code?', choices: ['Yes', 'No, keep planning'],
           yes: '  ⎿ Plan approved', done: 'Plan approved' }
       },
-      script: [{ add: 'bash', step: 1 }, { phone: 'bash', step: 2 }, { add: 'edit' }, { host: 'edit', step: 3 }, { update: 'aurora-web', text: 'The legend is in. Two agents are writing the chart tests now.', phrase: '2 agents still working' }, { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
-        { add: 'question' }, { add: 'hidden' }, { phone: 'question', pick: 1 }, { add: 'plan' }, { host: 'hidden', how: 'deny' }, { phone: 'plan' },
+      // In the first half minute: a command outside the sandbox, a diff and a plan waiting together, an update in blue.
+      script: [{ add: 'bash', step: 1 }, { phone: 'bash', step: 2 }, { add: 'edit' }, { add: 'plan' }, { host: 'edit', step: 3 }, { update: 'aurora-web', text: 'The legend is in. Two agents are writing the chart tests now.', phrase: '2 agents still working' }, { phone: 'plan' },
+        { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
+        { add: 'hidden' }, { add: 'question' }, { host: 'hidden', how: 'deny' }, { phone: 'question', pick: 1 },
         { finish: 'aurora-web', text: 'The line chart, the legend and the filters are in. 18 tests pass.' },
         { fail: 'payments-api', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] },
 
@@ -146,9 +148,12 @@ window.UnibrowDemo = (() => {
           pre: '> plan the offline maps', call: '● Plan: Offline maps', ask: 'Ready to code?', choices: ['Yes', 'No, keep planning'],
           yes: '  ⎿ Plan approved', done: 'Plan approved' }
       },
-      script: [{ add: 'o-test', step: 1 }, { phone: 'o-test', step: 2 }, { add: 'o-write' }, { host: 'o-write', step: 3 }, { update: 'trail-api', text: 'The cursor helper is written. The contract tests run in the background.', phrase: '1 background task still running' }, { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
-        { add: 'o-q' }, { add: 'o-fetch' }, { host: 'o-fetch' }, { add: 'o-plan' }, { phone: 'o-q', pick: 0 }, { host: 'o-plan' },
+      // In the first half minute: a web page to fetch, a new file and a question waiting together, a session finished in green.
+      script: [{ add: 'o-fetch', step: 1 }, { phone: 'o-fetch', step: 2 }, { add: 'o-write' }, { add: 'o-q' }, { host: 'o-q', pick: 1, step: 3 }, { phone: 'o-write' },
         { finish: 'trail-api', text: 'GET /trails takes a cursor and a limit now. 31 tests pass.' },
+        { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
+        { add: 'o-test' }, { host: 'o-test' }, { add: 'o-plan' }, { phone: 'o-plan' },
+        { update: 'trail-ios', text: 'The plan is approved. Two agents write the tile download and its tests.', phrase: '2 agents still working' },
         { fail: 'design-tokens', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] },
 
     { id: 'imac', device: 'imac', name: 'iMac M6', model: 'iMac', chip: 'M6', glyph: 'imac', paired: '14 Nov 2026',
@@ -193,14 +198,20 @@ window.UnibrowDemo = (() => {
         'i-q': { kind: 'question', project: 'ledger-web', title: 'Claude Code asks', live: 'Claude Code has a question', header: 'Date picker',
           q: 'The date picker has no types. What should I do?', options: [['Write the types', 'A d.ts file in this repo'], ['Replace it', 'Use the browser’s date input']],
           call: null, ask: 'The date picker has no types. What should I do?', choices: ['Write the types', 'Replace it', 'Type something'] },
+        'i-fetch': { kind: 'fetch', project: 'ledger-web', tool: 'WebFetch', title: 'Allow WebFetch?', live: 'Claude Code asks to use WebFetch',
+          body: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date', prompt: 'Which attributes limit the dates a person can pick?', rule: 'WebFetch on developer.mozilla.org',
+          call: '● Fetch(https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date)', ask: 'Do you want to allow Claude to fetch this content?', choices: ['Yes', 'Yes, and don’t ask again for developer.mozilla.org', 'No'],
+          yes: '  ⎿ Received 48.2KB (200 OK)', done: 'Opened developer.mozilla.org', out: 'min and max limit the dates a person can pick.\nThe value is always formatted yyyy-mm-dd.' },
         'i-edit2': { kind: 'edit', project: 'ledger-web', tool: 'Edit', title: 'Allow Edit?', live: 'Claude Code asks to use Edit',
           body: 'src/forms/InvoiceForm.tsx', rule: 'Edit in src/forms',
           rm: 'export function InvoiceForm({ invoice, onSave }) {', add: 'export function InvoiceForm({ invoice, onSave }: InvoiceFormProps) {',
           call: '● Update(src/forms/InvoiceForm.tsx)', ask: 'Do you want to make this edit?', choices: EDIT3,
           yes: '  ⎿ Updated with 1 addition and 1 removal', done: 'Edited InvoiceForm.tsx' }
       },
-      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working' }, { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
-        { add: 'i-q' }, { add: 'i-mv' }, { phone: 'i-mv' }, { add: 'i-edit2' }, { host: 'i-q', pick: 0 }, { phone: 'i-edit2' },
+      // In the first half minute: a plan, a diff and a question waiting together, three agents at work in blue.
+      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { add: 'i-q' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working' }, { phone: 'i-q', pick: 1 },
+        { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
+        { add: 'i-fetch' }, { host: 'i-fetch' }, { add: 'i-mv' }, { add: 'i-edit2' }, { phone: 'i-mv' }, { host: 'i-edit2' },
         { finish: 'ledger-core', text: 'ledger-core compiles in strict mode: 214 errors fixed, 0 left.' },
         { fail: 'ledger-web', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] },
 
@@ -455,8 +466,9 @@ window.UnibrowDemo = (() => {
   const stopClock = () => { timers.forEach(clearTimeout); timers = []; clearTimeout(dirT); streams.forEach(s => s.flush()); streams = []; };
 
   // Which Geezer stands for an item. One rule for the host and the iPhone, so the same item shows the same one on
-  // both. The casting rule: the ded says the kind of work (Zhar runs, Bublik stands at the gate, Dyak writes ...);
-  // where a kind has two drawings they take turns.
+  // both. The four state characters (Kut needs you, Vershok finished, Par failed, Dyak still working) stand only for
+  // states; a card's head is by the kind of work (Zhar runs, Bublik stands at the gate, Zhito builds, Mokh
+  // finds the way; a question is Vershok with a speech bubble, never shown next to a finished notice). Where a kind has two drawings they take turns.
   const nth = (key, same) => Object.keys(requests).filter(same).indexOf(key);
   function artOf(key) {
     const r = requests[key]; if (!r) return 'ask';
@@ -468,8 +480,9 @@ window.UnibrowDemo = (() => {
     const c = String(r.call || '');
     return /\bgit\b/.test(c) ? 'git' : /\btest\b/.test(c) ? 'test' : /\binstall\b/.test(c) ? 'grow' : 'run';
   }
+  // A notice keeps its state's character; the scene changes from host to host.
   function noticeArt(n) {
-    const i = [...String(n.session)].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const i = Math.max(0, HOSTS.indexOf(byId[n.host || (sessions[n.session] || {}).host || state.host]));
     return n.kind === 'finished' ? ['done', 'done2', 'done3'][i % 3] : n.kind === 'failed' ? ['error', 'error2', 'error3'][i % 3] : ['update', 'update2'][i % 2];
   }
   const api = {
