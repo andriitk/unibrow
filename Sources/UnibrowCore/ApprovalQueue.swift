@@ -18,6 +18,9 @@ public struct PendingRequest: Sendable, Identifiable, Hashable {
     /// its `agent_id`. Tool events resolve a request only from the same agent.
     public var agentType: String?
     public var agentID: String?
+    /// The task that subagent was started with (the `Agent` call's
+    /// `description`), when the app knew it as the request arrived.
+    public var agentDescription: String?
     /// Root of the git repository the session works in, if any.
     public var projectRoot: String?
     /// Set for an MCP elicitation (an `Elicitation` hook), which waits in the

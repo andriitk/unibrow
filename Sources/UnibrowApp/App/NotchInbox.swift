@@ -56,6 +56,10 @@ final class NotchInbox {
     /// agent waits for input.
     private(set) var alerts = SessionAlerts()
 
+    /// Subagents working per session. Kept here, and brought up to date before anything else a message does, so a
+    /// request that arrives already carries its subagent's task for the card and for the mirror.
+    private(set) var subagents = RunningSubagents()
+
     /// Called on every request that left the list, before the hook hears about it.
     @ObservationIgnored var onRequestClosed: ((PendingRequest) -> Void)?
 
@@ -173,6 +177,7 @@ final class NotchInbox {
         case .message(let id, let message, let hookPID):
             let payload = HookPayload(raw: message.payload)
             var arrival = Arrival(message: message, payload: payload, hookPID: hookPID)
+            subagents.handle(message.event, payload: payload)
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.
                 if let notice = finished.items.first(where: { $0.sessionID == sessionID }) {
@@ -208,6 +213,7 @@ final class NotchInbox {
 
     /// Removes whatever is too old at `date`.
     func sweep(now date: Date) {
+        subagents.removeExpired(now: date)
         finished.removeExpired(now: date)
         alerts.removeExpired(now: date)
         for request in queue.removeExpired(now: date, maxAge: Self.maxRequestAge) {
@@ -249,11 +255,12 @@ final class NotchInbox {
     private func enqueue(_ message: HookMessage, connection id: UUID, accepting: Bool) -> PendingRequest? {
         // Branch, repository root and the impact note come with the request (`HookMessage.pendingRequest`).
         guard accepting, queue.count < Self.maxPendingRequests,
-            let request = message.pendingRequest(id: id, receivedAt: arrivalTime())
+            var request = message.pendingRequest(id: id, receivedAt: arrivalTime())
         else {
             server.respond(to: id, with: .passthrough)
             return nil
         }
+        request.agentDescription = subagents.description(sessionID: request.sessionID, agentID: request.agentID)
         queue.append(request)
         mirror?.opened(request) { [weak self] decision in self?.answerFromMirror(id, decision) ?? false }
         if let deadline = request.answerDeadline {

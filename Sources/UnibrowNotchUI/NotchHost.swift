@@ -17,7 +17,7 @@ public protocol NotchHost: AnyObject, Observable {
     var alerts: SessionAlerts { get }
     /// Sessions that finished their turn.
     var finished: FinishedSessions { get }
-    /// Subagents running per session, shown as a count next to the session.
+    /// Subagents working per session, named under the session's row and on a request's card.
     var subagents: RunningSubagents { get }
     /// What briefly peeks out of the closed island, if anything.
     var peek: NotchPeek? { get }

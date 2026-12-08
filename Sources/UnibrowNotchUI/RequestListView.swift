@@ -167,7 +167,7 @@ private struct WindowFocusHint: View {
 /// work goes on) and "Finished" (done). Deliberately quieter than request
 /// cards: no buttons to decide, just a way to jump there. One Clear, on the
 /// first section, dismisses every notice, updates and finished alike.
-private struct NoticeSection: View {
+struct NoticeSection: View {
     enum Kind { case update, finished }
 
     let model: any NotchHost
@@ -228,9 +228,10 @@ private struct FinishedRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 SessionPlaceRow(
-                    projectName: notice.projectName, branch: notice.branch, sessionTag: notice.sessionTag,
-                    sessionID: notice.sessionID, agents: agents, hostAppName: hostApp?.localizedName,
+                    projectName: notice.projectName, projectRoot: notice.projectRoot, branch: notice.branch,
+                    sessionTag: notice.sessionTag, sessionID: notice.sessionID, agents: agents, hostAppName: hostApp?.localizedName,
                     since: notice.finishedAt, onOpen: onOpen)
+                if let agents { AgentsLine(agents: agents) }
                 if let line = notice.updateLine {
                     Text(line)
                         .font(.system(size: 11, weight: .medium))

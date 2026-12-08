@@ -112,7 +112,7 @@ struct NotchRequestsTests {
                 ]))
         }
         var subagents = RunningSubagents()
-        // AppModel.handle: every message goes through `subagents.handle` first.
+        // NotchInbox.receive: every message goes through `subagents.handle` first.
         for incoming in [
             message(.subagentStart, agent: "a1"), message(.subagentStart, agent: "a2", type: "Plan"),
             message(.subagentStart, agent: "b1", session: "s2"),
@@ -121,12 +121,12 @@ struct NotchRequestsTests {
         }
         #expect(subagents.count(sessionID: "s1") == 2)
         #expect(subagents.count(sessionID: "s2") == 1)
-        #expect(subagents.badge(sessionID: "s1")?.text == "2 agents running")
+        #expect(subagents.badge(sessionID: "s1")?.text == "2 agents · Explore · Plan")
 
         let stop = message(.subagentStop, agent: "a1")
         subagents.handle(stop.event, payload: HookPayload(raw: stop.payload))
         #expect(subagents.count(sessionID: "s1") == 1)
-        #expect(subagents.badge(sessionID: "s1")?.text == "1 agent running")
+        #expect(subagents.badge(sessionID: "s1")?.text == "1 agent · Plan")
 
         let end = HookMessage(event: .sessionEnd, payload: .object(["session_id": .string("s1")]))
         subagents.handle(end.event, payload: HookPayload(raw: end.payload))

@@ -22,6 +22,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- A session's row names the subagents that work in it by the task each was
+  given ("New promo video · Site 2.0 designer, round 4") instead of only
+  counting them; an agent whose task is not known yet goes by its type.
+- A request from a subagent leads with that subagent's task; its type and
+  number are in the chip's help text.
+- A subagent that ended its turn while a background shell it started still
+  runs counts as working, "(waiting on 1 shell)", as Claude Code lists it.
+  The update line counts it as an agent and no longer counts its shell as a
+  background task.
+- Alerts, updates and finished rows start the same way: GitHub's mark or a
+  folder before the project, then the branch, the session and the agents.
 - `Unibrow connect`, `disconnect` and `status` print their results to
   standard output instead of standard error. `status` is now a dashboard;
   its exit codes are unchanged for "connected" (0) and "not connected" (3),

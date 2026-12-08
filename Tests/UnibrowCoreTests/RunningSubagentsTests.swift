@@ -212,17 +212,213 @@ struct RunningSubagentsTests {
         #expect(agents.count(sessionID: "s1") == 0)
     }
 
-    @Test("The badge counts agents and lists their types, escaped")
+    @Test("The badge names agents by type until their task is known, escaped; the help has every agent")
     func badge() throws {
         var agents = RunningSubagents()
         #expect(agents.badge(sessionID: "s1") == nil)
         agents.handle(.subagentStart, payload: Self.payload(agent: "a", type: "Explore"))
-        #expect(agents.badge(sessionID: "s1") == RunningSubagents.Badge(text: "1 agent running", help: "1 subagent running: Explore"))
+        #expect(agents.badge(sessionID: "s1") == RunningSubagents.Badge(count: "1 agent", names: "Explore", help: "1 subagent working: Explore"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "b", type: "Explore"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "c", type: "evil\u{202E}name"))
         agents.handle(.subagentStart, payload: Self.payload(agent: "d"))
         let badge = try #require(agents.badge(sessionID: "s1"))
-        #expect(badge.text == "4 agents running")
-        #expect(badge.help == "4 subagents running: Explore ×2, agent, evil\\u{202E}name")
+        #expect(badge.text == "4 agents · Explore #1 · Explore #2 · evil\\u{202E}name · agent")
+        #expect(badge.help == "4 subagents working: Explore #1; Explore #2; evil\\u{202E}name; agent")
+    }
+
+    // MARK: - Tasks and waiting agents (payload shapes captured from Claude Code 2.1.337)
+
+    private static func agentCall(agent: String, description: String, session: String = "s1") -> HookPayload {
+        payload(session: session, extra: [
+            "tool_name": .string("Agent"),
+            "tool_input": .object(["description": .string(description), "subagent_type": .string("designer")]),
+            "tool_response": .object([
+                "isAsync": .bool(true), "status": .string("async_launched"), "agentId": .string(agent),
+                "description": .string(description),
+            ]),
+        ])
+    }
+
+    private static func shellStarted(_ shell: String, by agent: String, type: String = "designer") -> HookPayload {
+        payload(agent: agent, type: type, extra: [
+            "tool_name": .string("Bash"),
+            "tool_input": .object(["command": .string("sleep 400"), "run_in_background": .bool(true)]),
+            "tool_response": .object(["stdout": .string(""), "backgroundTaskId": .string(shell)]),
+        ])
+    }
+
+    private static func task(_ id: String, _ type: String, description: String? = nil, status: String = "running") -> JSONValue {
+        var object: [String: JSONValue] = ["id": .string(id), "type": .string(type), "status": .string(status)]
+        if let description { object["description"] = .string(description) }
+        return .object(object)
+    }
+
+    private static func tasks(_ list: JSONValue...) -> [String: JSONValue] { ["background_tasks": .array(list)] }
+
+    @Test("An agent is named by the Agent call that started it, whichever of the two hooks arrives first")
+    func describedByTheAgentCall() throws {
+        var agents = RunningSubagents()
+        // The call's PostToolUse first, then the start.
+        let changed1 = agents.handle(.postToolUse, payload: Self.agentCall(agent: "a1", description: "Site 2.0 designer, round 4"))
+        #expect(changed1)
+        agents.handle(.subagentStart, payload: Self.payload(agent: "a1", type: "designer"))
+        // The start first, then the call's PostToolUse.
+        agents.handle(.subagentStart, payload: Self.payload(agent: "a2", type: "general-purpose"))
+        #expect(agents.agents(sessionID: "s1").map(\.description) == ["Site 2.0 designer, round 4", nil])
+        let changed2 = agents.handle(.postToolUse, payload: Self.agentCall(agent: "a2", description: "New promo video"))
+        #expect(changed2)
+        // The same task again changes nothing.
+        let changed3 = agents.handle(.postToolUse, payload: Self.agentCall(agent: "a2", description: "New promo video"))
+        #expect(!changed3)
+
+        let badge = try #require(agents.badge(sessionID: "s1"))
+        #expect(badge.text == "2 agents · Site 2.0 designer, round 4 · New promo video")
+        #expect(badge.help == "2 subagents working: Site 2.0 designer, round 4 (designer); New promo video (general-purpose)")
+        #expect(agents.description(sessionID: "s1", agentID: "a1") == "Site 2.0 designer, round 4")
+        #expect(agents.description(sessionID: "s2", agentID: "a1") == nil)
+    }
+
+    @Test("background_tasks names the agents it lists by id, on any event that carries it")
+    func describedByBackgroundTasks() {
+        var agents = Self.started(["a1", "a2"])
+        let listed = Self.tasks(Self.task("a1", "subagent", description: "Review the diff"), Self.task("a2", "subagent"))
+        let changed4 = agents.handle(.subagentStop, payload: Self.payload(agent: "zz", type: "", extra: listed))
+        #expect(changed4)
+        #expect(agents.agents(sessionID: "s1").map(\.description) == ["Review the diff", nil])
+    }
+
+    @Test("A task is one escaped line of at most maxDescriptionLength characters; an empty one is no task")
+    func descriptionIsMadeInert() {
+        var agents = Self.started(["a1"])
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "a1", description: "  "))
+        #expect(agents.agents(sessionID: "s1").first?.description == nil)
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "a1", description: "evil\u{202E}name\nsecond line"))
+        #expect(agents.agents(sessionID: "s1").first?.description == "evil\\u{202E}name …")
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "a1", description: String(repeating: "x", count: 500)))
+        #expect(agents.agents(sessionID: "s1").first?.description?.count == RunningSubagents.maxDescriptionLength + 1)
+    }
+
+    @Test("A request card leads with the task; the type and number stay; the request's own task is the fallback")
+    func labelCarriesTheTask() {
+        var agents = Self.started(["a", "b"], type: "general-purpose")
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "b", description: "New promo video"))
+        let label = agents.label(for: Self.request(agent: "b", type: "general-purpose"))
+        #expect(label == .init(type: "general-purpose", number: 2, description: "New promo video"))
+        #expect(label?.title == "New promo video")
+        #expect(label?.name == "general-purpose #2")
+        #expect(agents.label(for: Self.request(agent: "a", type: "general-purpose"))?.title == "general-purpose #1")
+
+        var carried = Self.request(agent: "never-seen", type: "designer")
+        carried.agentDescription = "Site designer"
+        #expect(RunningSubagents().label(for: carried) == .init(type: "designer", description: "Site designer"))
+    }
+
+    @Test("Descriptions are bounded per session: the oldest go first")
+    func descriptionsAreBounded() {
+        var agents = RunningSubagents()
+        for index in 0...RunningSubagents.maxNumberedPerSession {
+            agents.handle(.postToolUse, payload: Self.agentCall(agent: "a\(index)", description: "task \(index)"))
+        }
+        #expect(agents.description(sessionID: "s1", agentID: "a0") == nil)
+        #expect(agents.description(sessionID: "s1", agentID: "a1") == "task 1")
+        agents.handle(.sessionEnd, payload: Self.payload())
+        #expect(agents.description(sessionID: "s1", agentID: "a1") == nil)
+    }
+
+    // The owner's case, as Claude Code 2.1.337 sent it: two background agents; one starts a background shell and
+    // ends its turn ("waiting on 1 shell" in Claude Code), the other keeps working.
+    @Test("An agent that ended its turn while its own background shell runs is waiting, and still counts")
+    func waitingOnItsShell() throws {
+        var agents = RunningSubagents()
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "slow", description: "Slow counter"))
+        agents.handle(.subagentStart, payload: Self.payload(agent: "slow", type: "general-purpose"))
+        agents.handle(.postToolUse, payload: Self.agentCall(agent: "site", description: "Site 2.0 designer, round 4"))
+        agents.handle(.subagentStart, payload: Self.payload(agent: "site", type: "designer"))
+        let both = [Self.task("slow", "subagent", description: "Slow counter"), Self.task("site", "subagent", description: "Site 2.0 designer, round 4")]
+        agents.handle(.stop, payload: Self.payload(extra: ["background_tasks": .array(both)]))
+        #expect(agents.count(sessionID: "s1") == 2)
+
+        // The shell's PostToolUse ties it to the agent; the agent's own stop still lists itself and the shell.
+        agents.handle(.postToolUse, payload: Self.shellStarted("b29", by: "site"))
+        let shell = Self.task("b29", "shell", description: "sleep 400")
+        let changed5 = agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer", extra: ["background_tasks": .array(both + [shell])]))
+        #expect(changed5)
+        #expect(agents.count(sessionID: "s1") == 2)
+        #expect(agents.waiting(sessionID: "s1").map(\.id) == ["site"])
+        var badge = try #require(agents.badge(sessionID: "s1"))
+        #expect(badge.text == "2 agents · Slow counter · Site 2.0 designer, round 4 (waiting on 1 shell)")
+        #expect(badge.help == "2 subagents working: Slow counter (general-purpose); Site 2.0 designer, round 4 (designer, waiting on 1 shell)")
+
+        // The next turn end lists the other agent and the shell, not the waiting agent: both stay.
+        agents.handle(.stop, payload: Self.payload(extra: Self.tasks(Self.task("slow", "subagent"), shell)))
+        #expect(agents.agents(sessionID: "s1").map(\.id) == ["slow", "site"])
+        // The other agent ends; a turn end that lists only the shell keeps the waiting one.
+        agents.handle(.subagentStop, payload: Self.payload(agent: "slow", type: "general-purpose", extra: Self.tasks(Self.task("slow", "subagent"), shell)))
+        agents.handle(.stop, payload: Self.payload(extra: Self.tasks(shell)))
+        badge = try #require(agents.badge(sessionID: "s1"))
+        #expect(badge.text == "1 agent · Site 2.0 designer, round 4 (waiting on 1 shell)")
+
+        // The shell ends: Claude Code starts the same agent again, and it runs.
+        agents.handle(.subagentStart, payload: Self.payload(agent: "site", type: "designer"))
+        #expect(agents.waiting(sessionID: "s1").isEmpty)
+        #expect(agents.count(sessionID: "s1") == 1)
+        // Its last stop lists itself and no shell of its own: gone.
+        agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer", extra: Self.tasks(Self.task("site", "subagent"))))
+        #expect(agents.count(sessionID: "s1") == 0)
+    }
+
+    @Test("A waiting agent goes when background_tasks no longer lists its shell, or lists it as ended")
+    func waitingEndsWithTheShell() {
+        func waiting() -> RunningSubagents {
+            var agents = Self.started(["site"], type: "designer")
+            agents.handle(.postToolUse, payload: Self.shellStarted("b29", by: "site"))
+            agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer", extra: Self.tasks(Self.task("b29", "shell"))))
+            return agents
+        }
+        var agents = waiting()
+        #expect(agents.count(sessionID: "s1") == 1)
+        // A payload without background_tasks says nothing.
+        agents.handle(.stop, payload: Self.payload())
+        #expect(agents.count(sessionID: "s1") == 1)
+        let changed6 = agents.handle(.stop, payload: Self.payload(extra: Self.tasks(Self.task("other", "shell"))))
+        #expect(changed6)
+        #expect(agents.count(sessionID: "s1") == 0)
+
+        agents = waiting()
+        agents.handle(.subagentStop, payload: Self.payload(agent: "zz", type: "", extra: Self.tasks(Self.task("b29", "shell", status: "completed"))))
+        #expect(agents.count(sessionID: "s1") == 0)
+    }
+
+    @Test("Without a listed shell of its own a stopped agent is gone, as before")
+    func stopWithoutAShell() {
+        // A shell it started that already ended.
+        var agents = Self.started(["site"], type: "designer")
+        agents.handle(.postToolUse, payload: Self.shellStarted("b29", by: "site"))
+        agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer", extra: Self.tasks(Self.task("site", "subagent"))))
+        #expect(agents.count(sessionID: "s1") == 0)
+        // Someone else's shell (the payload names no owner, so only the agent's own PostToolUse counts).
+        agents = Self.started(["site"], type: "designer")
+        agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer", extra: Self.tasks(Self.task("b29", "shell"))))
+        #expect(agents.count(sessionID: "s1") == 0)
+        // An older Claude Code: a shell was started, but the stop carries no background_tasks.
+        agents = Self.started(["site"], type: "designer")
+        agents.handle(.postToolUse, payload: Self.shellStarted("b29", by: "site"))
+        agents.handle(.subagentStop, payload: Self.payload(agent: "site", type: "designer"))
+        #expect(agents.count(sessionID: "s1") == 0)
+    }
+
+    @Test("A turn end keeps the agents background_tasks lists by id, not just the newest")
+    func stopKeepsListedAgents() {
+        var agents = Self.started(["a", "b", "c"])
+        agents.handle(.stop, payload: Self.payload(extra: Self.tasks(Self.task("a", "subagent"))))
+        #expect(agents.agents(sessionID: "s1").map(\.id) == ["a"])
+    }
+
+    @Test("A long list of names ends in +N more; the first name always shows")
+    func namesList() {
+        #expect(RunningSubagents.list(["One", "Two"]) == "One · Two")
+        #expect(RunningSubagents.list(["One", "Two", "Three"], limit: 12) == "One · Two · +1 more")
+        #expect(RunningSubagents.list([String(repeating: "x", count: 40), "Two"], limit: 12) == String(repeating: "x", count: 40) + " · +1 more")
+        #expect(RunningSubagents.list(["One"], unnamed: 2) == "One · +2 more")
     }
 }

@@ -61,8 +61,8 @@ struct CardHeader: View {
         // Who asks, not how many run: "2 agents" here read as "agent number 2".
         if let agent = context.agent {
             Chip(text: Chip.subagent(agent), symbol: "person.2")
-                .help("Asked by the subagent \(agent.name)")
-                .accessibilityLabel("Subagent \(agent.name)")
+                .help(Chip.subagentHelp(agent))
+                .accessibilityLabel(Chip.subagentHelp(agent))
         }
         // The start of the Claude Code session ID: the same on every card
         // that comes from one terminal, different across terminals.
@@ -126,10 +126,20 @@ struct Chip: View {
         .fixedSize()
     }
 
-    /// `subagent: general-purpose #2`. Only the type is shortened: the word
-    /// and the number always show whole.
+    /// The subagent's task when it is known, `Site 2.0 designer, round 4`;
+    /// else `subagent: general-purpose #2`, where only the type is shortened:
+    /// the word and the number always show whole. A task takes the room the
+    /// longest type chip takes.
     static func subagent(_ label: RunningSubagents.Label) -> String {
-        "subagent: \(shortened(label.type))\(label.numberSuffix)"
+        if let description = label.description { return shortened(description, limit: 26) }
+        return "subagent: \(shortened(label.type))\(label.numberSuffix)"
+    }
+
+    /// `Asked by the subagent “Site 2.0 designer, round 4” (designer #2)`:
+    /// the whole task, with the type and number the chip has no room for.
+    static func subagentHelp(_ label: RunningSubagents.Label) -> String {
+        guard let description = label.description else { return "Asked by the subagent \(label.name)" }
+        return "Asked by the subagent “\(description)” (\(label.name))"
     }
 
     /// Keeps chips compact: `feature/payment-retries` → `feature/p…nt-retries`.

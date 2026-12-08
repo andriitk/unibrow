@@ -37,6 +37,16 @@ struct CardTextTests {
             Chip.subagent(.init(type: "my-plugin:security-reviewer", number: 12)) == "subagent: my-plugin…y-reviewer #12")
     }
 
+    @Test("A subagent whose task is known shows the task; the type and number move to the help")
+    func subagentChipWithTask() {
+        let label = RunningSubagents.Label(type: "designer", number: 2, description: "Site 2.0 designer, round 4")
+        #expect(Chip.subagent(label) == "Site 2.0 designer, round 4")
+        #expect(Chip.subagentHelp(label) == "Asked by the subagent “Site 2.0 designer, round 4” (designer #2)")
+        #expect(Chip.subagentHelp(.init(type: "designer")) == "Asked by the subagent designer")
+        let long = RunningSubagents.Label(type: "x", description: "Rewrite the whole onboarding flow for the new pricing")
+        #expect(Chip.subagent(long).count == 26)
+    }
+
     /// With `UNIBROW_DIALOG_SHOTS` set to a folder, request card headers are drawn there to be looked at.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
     func drawSubagentChips() throws {
@@ -47,6 +57,9 @@ struct CardTextTests {
         let labels: [RunningSubagents.Label?] = [
             nil, .init(type: "general-purpose"), .init(type: "general-purpose", number: 2),
             .init(type: "my-plugin:security-reviewer", number: 12),
+            .init(type: "designer", description: "Site 2.0 designer, round 4"),
+            .init(type: "general-purpose", number: 2, description: "New promo video"),
+            .init(type: "general-purpose", description: "Rewrite the whole onboarding flow for the new pricing"),
         ]
         let view = VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
@@ -65,6 +78,69 @@ struct CardTextTests {
         let tiff = try #require(renderer.nsImage?.tiffRepresentation)
         let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
         try png.write(to: folder.appending(path: "45-subagent-chips.png"))
+    }
+
+    /// With `UNIBROW_DIALOG_SHOTS` set to a folder, the rows of finished, update and failed sessions are drawn
+    /// there: a GitHub project and a plain folder, with and without subagents.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
+    func drawSessionRows() throws {
+        let folder = URL(filePath: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] ?? "")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Two project folders: one whose origin is on GitHub, one outside git.
+        let hosted = folder.appending(path: "rows-fixture/unibrow")
+        try FileManager.default.createDirectory(at: hosted.appending(path: ".git"), withIntermediateDirectories: true)
+        try Data("[remote \"origin\"]\n\turl = git@github.com:example/unibrow.git\n".utf8)
+            .write(to: hosted.appending(path: ".git/config"))
+        let plain = folder.appending(path: "rows-fixture/notes")
+        try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
+
+        let host = RecordingHost()
+        func feed(_ event: HookEvent, _ json: String) { host.subagents.handle(event, payload: Requests.payload(json)) }
+        feed(.subagentStart, #"{"session_id":"u1aa","agent_id":"slow","agent_type":"general-purpose"}"#)
+        feed(.postToolUse, #"{"session_id":"u1aa","tool_name":"Agent","tool_response":{"agentId":"slow","description":"New promo video"}}"#)
+        feed(.subagentStart, #"{"session_id":"u1aa","agent_id":"site","agent_type":"designer"}"#)
+        feed(.postToolUse, #"{"session_id":"u1aa","tool_name":"Agent","tool_response":{"agentId":"site","description":"Site 2.0 designer, round 4"}}"#)
+        feed(.postToolUse, #"{"session_id":"u1aa","agent_id":"site","agent_type":"designer","tool_name":"Bash","tool_response":{"backgroundTaskId":"b9"}}"#)
+        let shell = #"{"id":"b9","type":"shell","status":"running"}"#
+        feed(.subagentStop, #"{"session_id":"u1aa","agent_id":"site","agent_type":"designer","background_tasks":[\#(shell)]}"#)
+        feed(.subagentStart, #"{"session_id":"e1cc","agent_id":"vid","agent_type":"video-creator"}"#)
+        feed(.postToolUse, #"{"session_id":"e1cc","tool_name":"Agent","tool_response":{"agentId":"vid","description":"New promo video"}}"#)
+
+        let stop = Requests.payload(
+            #"{"session_id":"u1aa","cwd":"\#(hosted.path)","hook_event_name":"Stop","last_assistant_message":"Both agents are on it.","background_tasks":[{"id":"slow","type":"subagent","status":"running","description":"New promo video"},\#(shell),{"id":"b1","type":"shell","status":"running"}]}"#)
+        var update = try #require(FinishedSession(stopPayload: stop, subagents: host.subagents))
+        update.branch = "site-v2"
+        update.projectRoot = hosted.path
+        var done = FinishedSession(sessionID: "f2bb0000", cwd: hosted.path, summary: "Merged the notch fix; all tests pass.")
+        done.branch = "main"
+        done.projectRoot = hosted.path
+        let folderDone = FinishedSession(sessionID: "9d3e0000", cwd: plain.path, summary: "Sorted the notes by date.")
+        for notice in [update, done, folderDone] { host.finished.record(notice) }
+
+        var failed = SessionAlert(sessionID: "c4dd0000", cwd: hosted.path, kind: .stopFailure(.rateLimit, details: nil))
+        failed.branch = "main"
+        failed.projectRoot = hosted.path
+        var needsInput = try #require(SessionAlert(
+            event: .notification,
+            payload: Requests.payload(
+                #"{"session_id":"e1cc","cwd":"\#(plain.path)","notification_type":"agent_needs_input","message":"Which clip opens the video?","agent_id":"vid","agent_type":"video-creator"}"#)))
+        needsInput.projectRoot = nil
+        host.alerts.record(failed)
+        host.alerts.record(needsInput)
+
+        let view = VStack(alignment: .leading, spacing: 14) {
+            AlertSection(model: host)
+            NoticeSection(model: host, kind: .update)
+            NoticeSection(model: host, kind: .finished, showsClear: false)
+        }
+        .frame(width: 440)
+            .padding(16)
+            .background(Color.black)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let tiff = try #require(renderer.nsImage?.tiffRepresentation)
+        let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+        try png.write(to: folder.appending(path: "46-session-rows.png"))
     }
 
     @Test("Show full … names what the tool would change")

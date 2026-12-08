@@ -35,7 +35,7 @@ notch.
 | `PostToolBatch` | async | Every tool call of the agent's last response resolved: drop the cards of those calls, including one refused in the terminal with feedback (below). The relay drops the calls' `tool_response` before sending. |
 | `UserPromptSubmit`, `SessionEnd` | async | The session moved on: drop its cards, alert and “finished” notice. `UserPromptSubmit` drops only the main agent's cards: a background subagent may still wait, and Claude Code fires this event by itself when another background subagent finishes. |
 | `Stop` | async | The turn ended: drop the main agent's leftover cards (a background subagent's request outlives the turn), show an “update” notice while background work still runs, else a “finished” one (below). |
-| `SubagentStart`, `SubagentStop` | async | Passed through with `agent_id` and `agent_type` (wire version 2). Counts running subagents per session (below). `SubagentStop` drops the cards that subagent left. |
+| `SubagentStart`, `SubagentStop` | async | Passed through with `agent_id` and `agent_type` (wire version 2). Tracks the session's working subagents (below). `SubagentStop` drops the cards that subagent left. |
 
 ## Connecting to Claude Code
 
@@ -257,25 +257,65 @@ agent or a teammate taking a new message, is the same agent). Claude Code
 starts subagents in the background by default, they "run concurrently while
 you continue working", and their results arrive "in a later turn"
 ([subagents](https://code.claude.com/docs/en/sub-agents)). So a plain `Stop`
-or a new prompt does not clear them. What does: `SubagentStop`; `SessionEnd`;
-a `Stop`/`StopFailure` whose `background_tasks` (the session's in-flight
-tasks, per the hooks reference) lists fewer `subagent`/`teammate` tasks than
-are tracked, which drops the oldest extra entries; and six hours without any
-event from the agent (`maxAge`, a net for a missed stop). At most 64 agents
-per session and 100 sessions. The app shows the count as a chip on the
-session's alerts, updates and finished notices; it never peeks, plays a sound
-or counts toward the pending number.
+or a new prompt does not clear them. What does: `SubagentStop` (unless the
+agent waits on its own shell, below); `SessionEnd`; a `Stop`/`StopFailure`
+whose `background_tasks` (the session's in-flight tasks, per the hooks
+reference) lists fewer `subagent`/`teammate` tasks than run here, which keeps
+the ones it lists by `id` (an entry's `id` is the `agent_id`), then the
+newest, up to that number; and six hours without any event from the agent
+(`maxAge`, a net for a missed stop). At most 64 agents per session and 100
+sessions. It never peeks, plays a sound or counts toward the pending number.
 
-A request card shows who asks instead (`RunningSubagents.label(for:)`):
-`subagent: <agent_type>`, and `subagent: <agent_type> #2` once more than one
-subagent of that type has started in the session. The number is the place in
-start order among that type, given at the first `SubagentStart` of an
-`agent_id` and kept after the subagent stops, so it never changes while the
-session lives (`SessionEnd` forgets it). A subagent that was never seen
-starting gets its type alone. Numbers are kept for the last 256 subagents of
-a session, 64 types and 100 sessions. Hooks give no name for a subagent:
-`SubagentStart` and `PermissionRequest` carry only `agent_id` and
-`agent_type` (Claude Code 2.1.334).
+**Which agents.** An agent is named by the task it was given: the
+`description` of the `Agent` call that started it ("Site 2.0 designer, round
+4"). `SubagentStart` and `PermissionRequest` carry only `agent_id` and
+`agent_type`, so the task comes from two other places (payloads captured from
+Claude Code 2.1.337):
+
+- the `PostToolUse` of the `Agent` call, whose `tool_response` has `agentId`
+  and `description` (it arrives with the `SubagentStart`, in either order);
+- `background_tasks` in any payload (`Stop`, `SubagentStop`), whose
+  `subagent` entries have `id` and `description`.
+
+Until one arrives the agent goes by its type (`general-purpose #2`; a custom
+agent's `agent_type` is its name). A description is untrusted text: one line,
+control characters made visible, at most 60 characters, kept for the last 256
+subagents of a session.
+
+**Waiting on its own shell.** A subagent can start a background shell and end
+its turn; Claude Code lists it as "waiting on 1 shell" and starts it again
+(`SubagentStart`, same `agent_id`) when the shell ends. Its `SubagentStop`
+has fired, and `background_tasks` no longer lists it, only the shell, with no
+owner. The link is the `PostToolUse` of the call that started the shell,
+fired inside the subagent: `agent_id` and `tool_response.backgroundTaskId`,
+which is the shell's `id` in `background_tasks`. So an agent whose
+`SubagentStop` payload still lists a shell it started stays, marked as
+waiting, and still counts. It goes when a later `background_tasks` lists none
+of its shells, runs again on its next `SubagentStart`, and is never invented
+from the list alone: a shell nobody was seen starting belongs to no agent. At
+most 16 shells per agent.
+
+**Where it shows.** The first line of an alert, an update and a finished
+notice is one layout (`SessionPlaceRow`): the project's mark (GitHub's when
+the repository's `origin` is there, else a folder; `ProjectMarks` reads the
+config file once per root), the project, the branch chip when there is a
+branch, the session chip, a subagent chip when a subagent sent the notice,
+and the badge `2 agents` while subagents work in the session. The line under
+it names them: `New promo video · Site 2.0 designer, round 4 (waiting on 1
+shell)`, with `+3 more` when the list is long; the help text has every agent
+with its type and number.
+
+A request card shows who asks (`RunningSubagents.label(for:)`): the task when
+it is known, with the type and number in the help text; else `subagent:
+<agent_type>`, and `subagent: <agent_type> #2` once more than one subagent of
+that type has started in the session. The number is the place in start order
+among that type, given at the first `SubagentStart` of an `agent_id` and kept
+after the subagent stops, so it never changes while the session lives
+(`SessionEnd` forgets it). A subagent that was never seen starting gets its
+type alone. Numbers are kept for the last 256 subagents of a session, 64
+types and 100 sessions. The task the app knew when the request arrived is
+also on the request itself (`PendingRequest.agentDescription`), for a
+`NotchMirror`.
 
 ## MCP elicitations
 
@@ -355,7 +395,12 @@ hooks reference: `id`, `type`, `status`, `description`, and per type
 `cancelled`/`canceled`, `error`, compared case-insensitively; a missing or unknown status counts as running):
 `subagent` and `teammate` as agents, every other type (`shell`, `monitor`,
 `workflow`, `MCP task`…) as background tasks. `session_crons` (scheduled
-prompts) do not count: nothing runs until they fire.
+prompts) do not count: nothing runs until they fire. A subagent that waits on
+its own shell (above) is not in the list, only its shell is: the app passes
+what `RunningSubagents` knows, and each such agent counts as an agent while
+its shell does not count as a background task. `BackgroundWork.agentNames`
+has the agents' tasks, and `namedPhrase` the line with them ("2 agents still
+working: New promo video · Site 2.0 designer, round 4 (waiting on 1 shell)").
 
 - Something still runs: `kind` is `.update(BackgroundWork)`, shown under
   **Updates** in calm blue with a plain line, "Claude Code replied · 2 agents
