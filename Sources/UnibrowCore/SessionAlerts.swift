@@ -76,6 +76,10 @@ public struct SessionAlert: Sendable, Identifiable, Hashable {
     public var branch: String?
     public var projectRoot: String?
     public var hostPID: Int32?
+    /// Set when the hook fired inside a subagent: which one (`agent_id`) and
+    /// its kind (`agent_type`). `nil` for the main agent.
+    public var agentID: String?
+    public var agentType: String?
 
     public var id: String { sessionID }
 
@@ -110,6 +114,8 @@ public struct SessionAlert: Sendable, Identifiable, Hashable {
             return nil
         }
         self.init(sessionID: sessionID, cwd: payload.cwd ?? "", kind: kind, receivedAt: receivedAt)
+        agentID = payload.agentID
+        agentType = payload.agentType
     }
 
     public var isFailure: Bool {

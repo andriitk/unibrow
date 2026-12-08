@@ -4,14 +4,23 @@ public import Foundation
 /// `Stop` payload's `background_tasks` (the session's in-flight tasks, per
 /// Claude Code's hooks reference).
 public struct BackgroundWork: Sendable, Hashable {
-    /// Subagents and teammates (`type` `subagent` or `teammate`).
+    /// Subagents and teammates (`type` `subagent` or `teammate`), and the
+    /// subagents that wait on a background shell they started.
     public let agents: Int
     /// Everything else: background shells, monitors, workflows, MCP tasks…
+    /// Not the shells a waiting subagent waits on: those are its work.
     public let tasks: Int
+    /// The agents by task (`description`), else by type, escaped for
+    /// display; a waiting one reads `Site designer (waiting on 1 shell)`.
+    /// At most `maxNames`; `agents` is the whole number.
+    public let agentNames: [String]
 
-    public init(agents: Int = 0, tasks: Int = 0) {
+    public static let maxNames = 16
+
+    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = []) {
         self.agents = max(0, agents)
         self.tasks = max(0, tasks)
+        self.agentNames = Array(agentNames.prefix(Self.maxNames))
     }
 
     public var isEmpty: Bool { agents == 0 && tasks == 0 }
@@ -24,19 +33,41 @@ public struct BackgroundWork: Sendable, Hashable {
     /// From a `Stop` payload; `nil` when the payload has no `background_tasks`
     /// (an older Claude Code, or its task registry was unreachable), so the
     /// caller can tell "nothing runs" from "unknown".
-    public init?(stopPayload payload: HookPayload) {
+    ///
+    /// `waiting` are the session's subagents that ended their turn while a
+    /// shell they started still runs (`RunningSubagents.waiting`). The
+    /// payload no longer lists them, only their shells, with no owner: each
+    /// one whose shell is listed counts as an agent, and its shells do not
+    /// count as background tasks.
+    public init?(stopPayload payload: HookPayload, waiting: [RunningSubagents.Agent] = []) {
         guard let list = payload.raw["background_tasks"]?.arrayValue else { return nil }
         var agents = 0
-        var tasks = 0
+        var names: [String] = []
+        var listedAgents: Set<String> = []
+        var others: [String?] = []
         for task in list {
             if let status = task["status"]?.stringValue?.lowercased(), Self.endedStatuses.contains(status) { continue }
             if Self.isAmbient(task) { continue }
             switch task["type"]?.stringValue {
-            case "subagent", "teammate": agents += 1
-            default: tasks += 1
+            case "subagent", "teammate":
+                agents += 1
+                if let id = task["id"]?.stringValue { listedAgents.insert(id) }
+                let name = task["description"]?.stringValue.flatMap(RunningSubagents.displayDescription)
+                    ?? task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
+                if let name { names.append(name) }
+            default: others.append(task["id"]?.stringValue)
             }
         }
-        self.init(agents: agents, tasks: tasks)
+        var owned: Set<String> = []
+        for agent in waiting where !listedAgents.contains(agent.id) {
+            let shells = agent.shells.filter { shell in !owned.contains(shell) && others.contains { $0 == shell } }
+            guard !shells.isEmpty else { continue }
+            owned.formUnion(shells)
+            agents += 1
+            let note = shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
+            names.append(RunningSubagents.name(agent.description ?? agent.type ?? "agent", waiting: note))
+        }
+        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names)
     }
 
     /// Claude Code's own session plumbing, not work the turn waits for: the
@@ -65,6 +96,15 @@ public struct BackgroundWork: Sendable, Hashable {
         case (0, _): return "\(taskText) still running"
         default: return "\(agentText) and \(taskText) still working"
         }
+    }
+
+    /// `phrase` with the agents named: "2 agents still working: Site
+    /// designer · Promo video (waiting on 1 shell)". The line for a place
+    /// with no room for a list of its own.
+    public var namedPhrase: String? {
+        guard let phrase else { return nil }
+        guard !agentNames.isEmpty else { return phrase }
+        return "\(phrase): \(RunningSubagents.list(agentNames, unnamed: agents - agentNames.count))"
     }
 }
 
@@ -122,11 +162,14 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     /// else `finished` (also when the payload has no `background_tasks`, as
     /// before). Decided from the payload alone: no file is read, so it adds
     /// no delay.
-    public init?(stopPayload payload: HookPayload, finishedAt: Date = .now) {
+    ///
+    /// `subagents` is what the app knows of the session's subagents: the
+    /// ones waiting on their own shell are background work too.
+    public init?(stopPayload payload: HookPayload, finishedAt: Date = .now, subagents: RunningSubagents = RunningSubagents()) {
         guard let sessionID = payload.sessionID,
               payload.raw["stop_hook_active"]?.boolValue != true
         else { return nil }
-        let work = BackgroundWork(stopPayload: payload)
+        let work = BackgroundWork(stopPayload: payload, waiting: subagents.waiting(sessionID: sessionID))
         self.init(
             sessionID: sessionID,
             cwd: payload.cwd ?? "",

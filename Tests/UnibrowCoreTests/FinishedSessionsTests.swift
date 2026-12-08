@@ -95,8 +95,9 @@ struct FinishedSessionsTests {
     @Test("A turn that ends while background agents run is an update, not a finish")
     func updateWithAgents() throws {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundAgent),\(Self.backgroundAgent)]")))
-        #expect(notice.kind == .update(BackgroundWork(agents: 2)))
+        #expect(notice.kind == .update(BackgroundWork(agents: 2, agentNames: ["Review the diff", "Review the diff"])))
         #expect(notice.updateLine == "Claude Code replied · 2 agents still working")
+        #expect(notice.backgroundWork?.namedPhrase == "2 agents still working: Review the diff · Review the diff")
         #expect(notice.summary == "Started the review.")
     }
 
@@ -105,6 +106,41 @@ struct FinishedSessionsTests {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundShell)]")))
         #expect(notice.kind == .update(BackgroundWork(tasks: 1)))
         #expect(notice.updateLine == "Claude Code replied · 1 background task still running")
+    }
+
+    // The owner's case (Claude Code 2.1.337): one agent works, another ended its turn and waits on the shell it
+    // started. The payload lists the first agent and both shells; nothing in it ties a shell to an agent.
+    @Test("An agent waiting on its own shell counts as an agent, and its shell is not a background task")
+    func waitingAgentCounts() throws {
+        var subagents = RunningSubagents()
+        func feed(_ event: HookEvent, _ json: String) { subagents.handle(event, payload: Fixtures.payload(json)) }
+        feed(.subagentStart, #"{"session_id":"s1","agent_id":"site","agent_type":"designer"}"#)
+        feed(.postToolUse, #"{"session_id":"s1","tool_name":"Agent","tool_input":{"description":"Site 2.0 designer, round 4"},"tool_response":{"agentId":"site","description":"Site 2.0 designer, round 4"}}"#)
+        feed(.postToolUse, #"{"session_id":"s1","agent_id":"site","agent_type":"designer","tool_name":"Bash","tool_response":{"backgroundTaskId":"b9"}}"#)
+        feed(.subagentStop, #"{"session_id":"s1","agent_id":"site","agent_type":"designer","background_tasks":[{"id":"b9","type":"shell","status":"running"}]}"#)
+
+        let tasks = #"[\#(Self.backgroundAgent),\#(Self.backgroundShell),{"id":"b9","type":"shell","status":"running","description":"sleep 400"}]"#
+        let alone = try #require(FinishedSession(stopPayload: Self.stop(tasks: tasks)))
+        #expect(alone.updateLine == "Claude Code replied · 1 agent and 2 background tasks still working")
+
+        let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: tasks), subagents: subagents))
+        #expect(notice.updateLine == "Claude Code replied · 2 agents and 1 background task still working")
+        #expect(
+            notice.backgroundWork?.namedPhrase
+                == "2 agents and 1 background task still working: Review the diff · Site 2.0 designer, round 4 (waiting on 1 shell)")
+
+        // Its shell is not listed any more: it does not count.
+        let over = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundShell)]"), subagents: subagents))
+        #expect(over.kind == .update(BackgroundWork(tasks: 1)))
+    }
+
+    @Test("An agent without a task goes by its type; one without either only counts")
+    func namedPhrase() throws {
+        let tasks = #"[{"id":"a","type":"subagent","agent_type":"Explore"},{"id":"t","type":"teammate"}]"#
+        let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
+        #expect(work.namedPhrase == "2 agents still working: Explore · +1 more")
+        #expect(BackgroundWork(agents: 2).namedPhrase == "2 agents still working")
+        #expect(BackgroundWork().namedPhrase == nil)
     }
 
     @Test("Agents and other tasks together, in plain words")
@@ -145,7 +181,7 @@ struct FinishedSessionsTests {
         let monitor = #"{"id":"m","type":"monitor","status":"running","description":"watch the deploy log"}"#
         let tasks = "[\(Self.artifactWatch),\(ambient),\(monitor),\(Self.backgroundAgent)]"
         let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
-        #expect(work == BackgroundWork(agents: 1, tasks: 1))
+        #expect(work == BackgroundWork(agents: 1, tasks: 1, agentNames: ["Review the diff"]))
     }
 
     @Test("The real finish replaces the session's update: one notice per session")
