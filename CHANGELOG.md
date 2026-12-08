@@ -6,43 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
 ### Added
 
-- One `unibrow` command for a terminal and for a macOS host without a display
-  (docs/CLI.md): `status`, `start`, `quit`, `autostart on|off`, `connect`,
-  `disconnect`, `update`, `uninstall`, `logs`, `version`, `help`. Homebrew
-  links it into PATH; the disk image's users link
-  `Unibrow.app/Contents/Resources/bin/unibrow` once. Every command says what it
-  does while it does it, results go to standard output and problems to
-  standard error, and the exit codes are fixed (0, 1, 3, 4, 5, 64, 130).
-- `unibrow update` restarts Unibrow when it was running, so the new version
-  runs at once.
-- `unibrow uninstall` removes everything Unibrow keeps, asks first (`--yes`
-  skips the question), and removes nothing when the first step fails.
+- One `unibrow` command for a terminal and for a macOS host without a display:
+  `status`, `start`, `quit`, `autostart on|off`, `connect`, `disconnect`,
+  `update`, `uninstall`, `logs`, `version`, `help` (docs/CLI.md). Homebrew puts
+  it in your PATH.
+- The Geezers: Unibrow's own characters show whether a session needs you, is
+  still working, has finished or has failed.
 
 ### Changed
 
-- A session's row names the subagents that work in it by the task each was
-  given ("New promo video · Site 2.0 designer, round 4") instead of only
-  counting them; an agent whose task is not known yet goes by its type.
-- A request from a subagent leads with that subagent's task; its type and
-  number are in the chip's help text.
-- A subagent that ended its turn while a background shell it started still
-  runs counts as working, "(waiting on 1 shell)", as Claude Code lists it.
-  The update line counts it as an agent and no longer counts its shell as a
-  background task.
-- Alerts, updates and finished rows start the same way: GitHub's mark or a
-  folder before the project, then the branch, the session and the agents.
-- `Unibrow connect`, `disconnect` and `status` print their results to
-  standard output instead of standard error. `status` is now a dashboard;
-  its exit codes are unchanged for "connected" (0) and "not connected" (3),
-  and it exits with 5 when connected but Unibrow is not running.
-- `make uninstall` and `install.sh --uninstall` take Unibrow's hooks out of
-  Claude Code's settings first.
-
+- A session names the subagents that work in it and what each is on, instead of
+  only counting them. One that waits for its own background command is counted
+  too.
+- A request from a subagent names the task that subagent is on.
+- Alerts, updates and finished sessions start the same way: GitHub's mark or a
+  folder, the project, the branch and the session.
+- `unibrow status` is a dashboard. `connect`, `disconnect` and `status` print
+  their results to standard output; `status` exits with 5 when connected but
+  Unibrow is not running.
+- `make uninstall` and `install.sh --uninstall` disconnect Claude Code first.
+- The notch draws Unibrow's own mark, an orange brow over two white eyes.
 - The menu's "Connect iPhone" line starts with an iPhone symbol.
-- The notch draws Unibrow's own mark, an orange brow over two white eyes, at
-  the same size as before.
 
 ## [0.4.12] - 2026-12-03
 

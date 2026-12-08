@@ -16,7 +16,7 @@ updater read published releases.
 The app on the [Releases page](https://github.com/andriitk/unibrow/releases)
 is built by the maintainer from the tagged commit, in a private release
 pipeline. That build adds parts that are not open source and not in this
-repository (the licensed drawings among them), signs the app with the
+repository (the drawings among them), signs the app with the
 maintainer's Developer ID and has Apple notarize it. It is uploaded as a draft
 first, tried on a Mac, and only then published; the Homebrew cask in
 `andriitk/homebrew-unibrow` (`Casks/unibrow.rb`, printed by
