@@ -14,6 +14,8 @@ struct AlertSection: View {
                 AlertRow(
                     alert: alert,
                     agents: model.subagents.badge(sessionID: alert.sessionID),
+                    agent: model.subagents.label(
+                        sessionID: alert.sessionID, agentID: alert.agentID, agentType: alert.agentType),
                     onOpen: { model.open(alert) },
                     onDismiss: { model.dismiss(alert) }
                 )
@@ -26,6 +28,8 @@ struct AlertSection: View {
 private struct AlertRow: View {
     let alert: SessionAlert
     let agents: RunningSubagents.Badge?
+    /// The subagent the alert comes from; `nil` for the main agent.
+    let agent: RunningSubagents.Label?
     let onOpen: () -> Void
     let onDismiss: () -> Void
 
@@ -58,9 +62,10 @@ private struct AlertRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 SessionPlaceRow(
-                    projectName: alert.projectName, branch: alert.branch, sessionTag: alert.sessionTag,
-                    sessionID: alert.sessionID, agents: agents, hostAppName: hostApp?.localizedName,
+                    projectName: alert.projectName, projectRoot: alert.projectRoot, branch: alert.branch,
+                    sessionTag: alert.sessionTag, sessionID: alert.sessionID, agent: agent, agents: agents, hostAppName: hostApp?.localizedName,
                     since: alert.receivedAt, onOpen: onOpen)
+                if let agents { AgentsLine(agents: agents) }
 
                 Text(alert.headline)
                     .font(.system(size: 12, weight: .medium))

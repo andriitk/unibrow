@@ -53,7 +53,7 @@ final class AppModel: NotchHost {
 
     /// Subagents running per session. Shown as a count next to the session;
     /// never a reason to peek, sound or expand.
-    private(set) var subagents = RunningSubagents()
+    var subagents: RunningSubagents { inbox.subagents }
 
     /// What briefly peeks out of the notch: a new request, an alert, or a
     /// session that just finished.
@@ -715,7 +715,6 @@ final class AppModel: NotchHost {
         guard let arrival = inbox.receive(event, accepting: !isPaused) else { return }
         notePluginWorks()
         let message = arrival.message
-        subagents.handle(message.event, payload: arrival.payload)
         if let notice = arrival.retiredFinished { clearPeek(ifShowing: notice) }
         if let alert = arrival.retiredAlert { clearPeek(ifShowing: alert) }
         if message.event == .stop {
@@ -735,7 +734,9 @@ final class AppModel: NotchHost {
     }
 
     private func recordFinished(_ payload: HookPayload, message: HookMessage, hookPID: pid_t?) {
-        guard !isPaused, showsFinishedSessions, var notice = FinishedSession(stopPayload: payload) else { return }
+        guard !isPaused, showsFinishedSessions,
+            var notice = FinishedSession(stopPayload: payload, subagents: subagents)
+        else { return }
         notice.branch = message.branch
         notice.projectRoot = message.projectRoot
         Task {
@@ -783,7 +784,6 @@ final class AppModel: NotchHost {
     }
 
     private func sweepExpired() {
-        subagents.removeExpired(now: .now)
         inbox.sweep(now: .now)
         dropStaleNoticePeek()
     }

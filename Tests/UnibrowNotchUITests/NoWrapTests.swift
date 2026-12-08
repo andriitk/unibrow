@@ -32,7 +32,7 @@ struct NoWrapTests {
     func sessionLine() {
         let row = SessionPlaceRow(
             projectName: "payments-service", branch: "feat/retry-webhooks", sessionTag: "704a",
-            sessionID: "704a0000-0000", agents: nil, hostAppName: "Terminal", since: .now, onOpen: {})
+            sessionID: "704a0000-0000", hostAppName: "Terminal", since: .now, onOpen: {})
         let oneLine = size(row, width: 2_000).height
         #expect(oneLine > 0)
         for width in stride(from: 520, through: 140, by: -10) as StrideThrough<CGFloat> {

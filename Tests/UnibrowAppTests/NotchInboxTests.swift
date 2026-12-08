@@ -303,6 +303,42 @@ struct NotchInboxTests {
         #expect(rig.arrivals.last?.retiredAlert?.sessionID == "s1")
     }
 
+    @Test("A subagent's request arrives with the task the inbox learned from the Agent call")
+    func requestCarriesTheSubagentsTask() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        try await rig.post(
+            Self.event(
+                .postToolUse,
+                extra: [
+                    "tool_name": .string("Agent"),
+                    "tool_response": .object([
+                        "agentId": .string("a1"), "description": .string("Site 2.0 designer, round 4"),
+                    ]),
+                ]))
+        try await rig.post(
+            Self.event(.subagentStart, extra: ["agent_id": .string("a1"), "agent_type": .string("designer")]))
+        #expect(rig.inbox.subagents.badge(sessionID: "s1")?.text == "1 agent · Site 2.0 designer, round 4")
+
+        let asked = try await rig.request(
+            Self.event(
+                .permissionRequest,
+                extra: [
+                    "tool_name": .string("Bash"), "tool_input": .object(["command": .string("touch x")]),
+                    "agent_id": .string("a1"), "agent_type": .string("designer"),
+                ]))
+        defer { close(asked.hook) }
+        #expect(asked.request.agentDescription == "Site 2.0 designer, round 4")
+        #expect(rig.inbox.subagents.label(for: asked.request)?.title == "Site 2.0 designer, round 4")
+
+        let main = try await rig.request(
+            Self.event(
+                .permissionRequest,
+                extra: ["tool_name": .string("Bash"), "tool_input": .object(["command": .string("touch y")])]))
+        defer { close(main.hook) }
+        #expect(main.request.agentDescription == nil)
+    }
+
     @Test("Notices go away when dismissed, cleared or expired")
     func noticesEnd() throws {
         let rig = try Rig()

@@ -1,20 +1,30 @@
 import SwiftUI
 import UnibrowCore
 
-/// The first line of an alert or finished row: project, chips, the button
-/// that opens the session's app, and the age.
+/// The first line of an alert, update or finished row, the same for all
+/// three: the project's mark (GitHub's for a repository whose `origin` is
+/// there, else a folder) and name, the branch chip when there is a branch,
+/// the session chip, the subagent chip when a subagent sent the notice, the
+/// agents badge while subagents work in the session, then the button that
+/// opens the session's app, and the age. Which agents work is the next line
+/// (``AgentsLine``): their names do not fit here.
 ///
 /// It never wraps or breaks a word. When the line is too narrow it drops
 /// detail in a fixed order, so the project name stays readable as long as
 /// possible: first the branch chip, then the app's name on the button (the
-/// arrow stays, the name moves to the tooltip). Only the last layout lets
-/// the project name truncate.
+/// arrow stays, the name moves to the tooltip) and the subagent chip. Only
+/// the last layout lets the project name truncate, and has no mark.
 struct SessionPlaceRow: View {
     let projectName: String
+    /// The repository root the session works in; `nil` outside git.
+    var projectRoot: String?
     let branch: String?
     let sessionTag: String
     let sessionID: String
-    let agents: RunningSubagents.Badge?
+    /// The subagent the notice comes from; `nil` for the main agent.
+    var agent: RunningSubagents.Label?
+    /// The session's working subagents; `nil` when there are none.
+    var agents: RunningSubagents.Badge?
     /// The app the session runs in; `nil` hides the button.
     let hostAppName: String?
     let since: Date
@@ -40,6 +50,10 @@ struct SessionPlaceRow: View {
 
     private func line(showsBranch: Bool, namesApp: Bool, truncatesProject: Bool) -> some View {
         HStack(spacing: 6) {
+            if !truncatesProject {
+                ProjectMark(projectRoot: projectRoot)
+                    .foregroundStyle(.white.opacity(0.55))
+            }
             Text(projectName)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.9))
@@ -51,8 +65,13 @@ struct SessionPlaceRow: View {
             }
             Chip(text: sessionTag, symbol: "terminal")
                 .help("Claude Code session \(sessionID)")
+            if namesApp, let agent {
+                Chip(text: Chip.subagent(agent), symbol: "person.2")
+                    .help(Chip.subagentHelp(agent).replacingOccurrences(of: "Asked by", with: "From"))
+                    .accessibilityLabel("Subagent \(agent.title)")
+            }
             if let agents {
-                Chip(text: agents.text, symbol: "person.3")
+                Chip(text: agents.count, symbol: "person.3")
                     .help(agents.help)
             }
             Spacer(minLength: 4)
@@ -68,5 +87,27 @@ struct SessionPlaceRow: View {
                 .accessibilityLabel("Open the session in \(hostAppName)")
             }
         }
+    }
+}
+
+/// Who works in the session, under its first line (whose badge says how
+/// many): `Site designer · Promo video (waiting on 1 shell)`. One line; a
+/// long list ends in `…`, and the help text has every agent with its type.
+struct AgentsLine: View {
+    let agents: RunningSubagents.Badge
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "arrow.turn.down.right")
+                .font(.system(size: 8, weight: .semibold))
+            Text(agents.names)
+                .font(.system(size: 10, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .foregroundStyle(.white.opacity(0.55))
+        .help(agents.help)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(agents.help)
     }
 }
