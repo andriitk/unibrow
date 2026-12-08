@@ -393,7 +393,7 @@
       ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Answer…</button>`
         : `<code>${esc(firstLine(key))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
   }
-  const alertCard = () => `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>`;
+  const alertCard = () => `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Your agent needs you</b><small>Tap to review and answer.</small></span><time>now</time></button>`;
   const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${s.alertPair ? `<div class="p-slot p-slot-term">${alertCard()}</div><div class="p-slot p-slot-phone">${alertCard()}</div>` : pending().length ? alertCard() : ''}${s.alertOnly ? '' : liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
     const key = pending()[0], r = key && D.requests[key];
