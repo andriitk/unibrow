@@ -393,7 +393,8 @@
       ${r.kind === 'question' ? `<span class="p-live-q">${esc(r.q)}</span><button type="button" class="p-live-open" data-act="unlock" data-to="inbox">Answer…</button>`
         : `<code>${esc(firstLine(key))}</code><div class="p-live-acts"><button type="button" class="p-live-deny" data-deny="${key}">Deny</button><button type="button" class="p-live-ok" data-approve="${key}" data-how="allow">Approve</button></div>`}</div>`;
   }
-  const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${pending().length ? `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>` : ''}${s.alertOnly ? '' : liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
+  const alertCard = () => `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>Claude Code needs you</b><small>Open the Inbox to answer.</small></span><time>now</time></button>`;
+  const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${s.alertPair ? `<div class="p-slot p-slot-term">${alertCard()}</div><div class="p-slot p-slot-phone">${alertCard()}</div>` : pending().length ? alertCard() : ''}${s.alertOnly ? '' : liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
     const key = pending()[0], r = key && D.requests[key];
     return `<div class="p-scr p-homescr">${WALL}<div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
@@ -430,7 +431,8 @@
     if (shot === 'sessions') { s.tab = 'projects'; s.stack = ['sessions:payments-api']; }
     if (shot === 'chat') { s.tab = 'projects'; s.stack = ['chat:payments-api']; s.brief = true; }
     if (shot === 'lock') { s.cover = 'lock'; s.alertOnly = true; }
-    const h = (shot === 'lock' ? '' : statusBar()) + `<div class="p-layer">${screen(s)}</div>`;
+    if (shot === 'alerts') { s.cover = 'lock'; s.alertPair = true; }
+    const h = (shot === 'alerts' ? '<span class="p-island-hw"></span>' : shot === 'lock' ? '' : statusBar()) + `<div class="p-layer">${screen(s)}</div>`;
     D.state.pending.length = 0; return h;
   };
 

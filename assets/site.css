@@ -1502,6 +1502,57 @@ html:not(.js) .mascot use { animation: none; }
 .btn-get .soon { position: absolute; top: -9px; right: 18px; padding: 4px 9px 4px 8px; border-radius: 999px; font: 700 10.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: #1c0e00; background: linear-gradient(#ffc068, var(--brand)); box-shadow: 0 0 0 3px var(--bg), 0 6px 14px -6px rgba(248,154,34,.8); white-space: nowrap; }
 .btn-get .soon.soon-in { position: static; margin-left: 3px; padding: 4px 7px; font-size: 9.5px; color: #ffc47a; background: rgba(248,154,34,.18); box-shadow: inset 0 0 0 1px rgba(248,154,34,.4); }
 
+/* ---------- The iPhone page: which sessions alert. The Lock Screen shows what the checked choice lets through:
+   a banner for a terminal session, one for an iPhone session; the Live Activity under them stays in every choice. ---------- */
+.al-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px clamp(40px, 6vw, 100px); align-items: center; }
+.al-grid .sub { margin-top: 18px; max-width: 26em; }
+.al-list { display: grid; max-width: 30em; margin-top: 36px; }
+.al-opt { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 14px 17px 22px; box-shadow: inset 2px 0 var(--line-hi); transition: box-shadow .25s; }
+.al-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; border-radius: 10px; }
+.al-opt input:focus-visible { outline-offset: -2px; }
+.al-opt b { font-size: 19px; line-height: 1.35; font-weight: 650; letter-spacing: -.012em; color: var(--text-2); transition: color .25s; }
+.al-opt span { grid-column: 1; font-size: 15.5px; line-height: 1.45; color: var(--text-3); transition: color .25s; text-wrap: pretty; }
+.al-opt .icon { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: 22px; color: var(--brand); opacity: 0; transition: opacity .2s; }
+.al-opt:hover b { color: var(--text); }
+.al-opt:has(:checked) { box-shadow: inset 3px 0 var(--brand); }
+.al-opt:has(:checked) b { color: var(--text); }
+.al-opt:has(:checked) span { color: var(--text-2); }
+.al-opt:has(:checked) .icon { opacity: 1; }
+
+.al-stage { --ps: .68; --lead: 176px; --bz: calc(5px * var(--ps) + 3px); position: relative; isolation: isolate; padding-left: var(--lead); padding-right: clamp(0px, 3vw, 50px); }
+.al-stage::before { content: ""; position: absolute; inset: 12% -6% 4% 20%; z-index: -1; pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgba(248,154,34,.26), rgba(150,58,12,.12) 55%, transparent 76%); filter: blur(10px); }
+.al-stage .phone { --ps: inherit; }
+/* Fixed heights, in the phone's own points, so the labels outside can stand level with what they name. */
+.al-stage .p-slot { height: 64px; transition: height .45s var(--ease-out), margin .45s var(--ease-out), opacity .25s, transform .45s var(--ease-out); }
+.al-stage .p-slot .p-alert { width: 100%; height: 64px; left: 0; right: 0; animation: none; }
+.al-stage .p-lockcard { height: 200px; align-content: start; animation: none; }
+.al-tag { position: absolute; left: 0; bottom: calc((92px + var(--at) * 1px) * var(--ps) + var(--bz)); display: flex; align-items: center; gap: 10px; width: calc(var(--lead) + 6px); transform: translateY(50%); font-size: 15px; line-height: 1.2; font-weight: 600; color: var(--text); white-space: nowrap; transition: opacity .25s, transform .45s var(--ease-out); }
+.al-tag::after { content: ""; flex: 1; border-top: 2px dotted var(--brand); opacity: .75; }
+.al-inbox { --at: 100; color: var(--text-2); }
+.al-phone.al-tag { --at: 242; }
+.al-term { --at: 316; }
+/* Silenced: the banner folds away towards the Live Activity, and its label goes with it. */
+#alerts:has([value="phone"]:checked) .p-slot-term, #alerts:has([value="off"]:checked) .p-slot { height: 0; margin-bottom: -10px; opacity: 0; transform: translateY(14px) scale(.94); }
+#alerts:has([value="phone"]:checked) .al-term, #alerts:has([value="off"]:checked) :is(.al-term, .al-phone.al-tag) { opacity: 0; transform: translateY(calc(50% + 10px)); }
+@media (max-width: 1160px) { .al-stage { --ps: .6; --lead: 150px; padding-right: 0; } .al-tag { font-size: 14px; } }
+/* One column: only the lower part of the phone, so that the choices and what they change are on screen together. */
+@media (max-width: 900px) {
+  .al-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .al-stage { justify-self: center; }
+  .al-stage .phone { box-shadow: 0 0 0 1.500px #3b3a3d, 0 0 0 3px #19191b, inset 0 0 0 1px #000; }
+  .al-crop { height: calc(650px * var(--ps)); display: flex; align-items: flex-end; margin: 0 -40px -30px; padding: 0 40px 30px; box-sizing: content-box; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
+  .al-stage .p-lock-clock { margin-top: 362px; }
+  .al-stage .p-lock-clock b { font-size: 84px; }
+}
+@media (max-width: 560px) {
+  .al-list { margin-top: 24px; }
+  .al-opt { padding-block: 12px 13px; }
+  .al-stage { --ps: .6; --lead: 78px; margin-inline: -6px; }
+  .al-tag { font-size: 13px; gap: 5px; white-space: normal; } .al-tag::after { min-width: 12px; }
+}
+@media (max-width: 374px) { .al-stage { --ps: .5; --lead: 72px; } }
+@media (prefers-reduced-motion: reduce) { .al-stage :is(.p-slot, .al-tag), .al-opt, .al-opt * { transition: none; } }
+
 /* Geezers in motion: generated by geezers.py, do not edit by hand */
 .mascot use[href="#m-ask"] { animation: m-ask 2400ms step-end infinite; }
 @keyframes m-ask { 0% { transform: translateX(0px); } 19.167% { transform: translateX(-20px); } 30% { transform: translateX(0px); } 36.667% { transform: translateX(-20px); } 47.5% { transform: translateX(0px); } 65.833% { transform: translateX(-40px); } 71.25% { transform: translateX(0px); } 86.667% { transform: translateX(-60px); } }
