@@ -1,0 +1,32 @@
+{
+ "pages": [
+  "404.html",
+  "changelog/index.html",
+  "cli/index.html",
+  "faq/index.html",
+  "index.html",
+  "iphone/index.html",
+  "pricing/index.html",
+  "privacy/index.html",
+  "support/index.html",
+  "terms/index.html"
+ ],
+ "internal_links_checked": 511,
+ "dead_links": [
+  [
+   "phone.js",
+   "${href}",
+   "missing"
+  ]
+ ],
+ "pages_without_inbound_link": [],
+ "grep_counts": {
+  "\\[COPY PENDING\\]": 0,
+  "end-to-end": 0,
+  "\\{\\{": 3,
+  "lorem": 0,
+  "Coming Soon": 35,
+  "lifetime": 0,
+  "co-authored": 0
+ }
+}

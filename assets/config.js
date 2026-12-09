@@ -21,6 +21,6 @@ window.UNIBROW = {
   appStoreUrl: '',
   versions: { prelaunch: '0.5.0', launch: '1.0.0' },
   iphoneVersion: '1.0.0',
-  publicationDate: '',
+  publicationDate: 'December 9, 2026',
   prelaunchDate: ''
 };
