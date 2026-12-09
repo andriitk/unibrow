@@ -1,8 +1,7 @@
 #!/bin/sh
-# Puts the licensed drawings into Sources/Unibrow/Art/Private for a release
-# build. They may be shown in the app but not redistributed, so they live in a
-# private repository; without access to it, skip this script: the app then
-# draws Unibrow's own mark.
+# Puts the Geezers drawings into Sources/Unibrow/Art/Private for a release
+# build. They live in a private repository; without access to it, skip this
+# script: the app then draws Unibrow's own mark.
 #
 #   scripts/fetch-art.sh
 #

@@ -86,8 +86,9 @@ under the top edge) and without either, and on external displays.
 <summary><b>Build from source</b></summary>
 
 Needs Apple’s Command Line Tools (`xcode-select --install`). A build from
-source draws Unibrow's own mark in the notch; the drawings in the released
-app are licensed and not part of this repository.
+source draws Unibrow's own mark in the notch. The Geezers, the characters in
+the released app, are Unibrow's own drawings and are kept out of this
+repository.
 
 ```sh
 git clone https://github.com/andriitk/unibrow.git
