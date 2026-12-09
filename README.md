@@ -21,7 +21,7 @@ in one list that grows out of the notch. Hover, read, click. Never switch window
 
 </div>
 
-https://github.com/user-attachments/assets/bd267ef5-2e9b-4c98-a944-dddaf7b67ff7
+https://github.com/user-attachments/assets/50be8118-053c-4f11-8b4f-fcb0d2ed718f
 
 ## Why
 
@@ -86,8 +86,9 @@ under the top edge) and without either, and on external displays.
 <summary><b>Build from source</b></summary>
 
 Needs Apple’s Command Line Tools (`xcode-select --install`). A build from
-source draws Unibrow's own mark in the notch; the drawings in the released
-app are licensed and not part of this repository.
+source draws Unibrow's own mark in the notch. The Geezers, the characters in
+the released app, are Unibrow's own drawings and are kept out of this
+repository.
 
 ```sh
 git clone https://github.com/andriitk/unibrow.git
