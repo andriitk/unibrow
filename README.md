@@ -21,7 +21,7 @@ in one list that grows out of the notch. Hover, read, click. Never switch window
 
 </div>
 
-https://github.com/user-attachments/assets/bd267ef5-2e9b-4c98-a944-dddaf7b67ff7
+https://github.com/user-attachments/assets/50be8118-053c-4f11-8b4f-fcb0d2ed718f
 
 ## Why
 
