@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+Unibrow comes to the iPhone.
+
+### Added
+
+- **Unibrow: Agent Remote**, the iPhone app, is in the App Store. See your
+  hosts and their Claude Code sessions as chats, read replies, send messages
+  and approve or deny requests with Face ID. Free to download and pair; one
+  $14.99 purchase opens sessions and answers. No subscription.
+- **Pair iPhone…** in the menu replaces "Connect iPhone · Coming Soon". No app
+  yet? Scan the QR code to open it in the App Store. Then the host shows a
+  6-digit code; type it on the iPhone and compare a check value on both.
+- No servers: the host and the iPhone talk through your own private iCloud
+  database. Nothing to sign up for, no port to open.
+- Plan limits per account: the iPhone shows how much of your plan is left for
+  the account a session runs on, with the time the numbers are from, even
+  after you go back to the terminal.
+- The `unibrow` command pairs too: `pair`, `unpair`, `pause`, `resume`,
+  `rebuild-index`, and `status` shows the iPhone link.
+- A dialog can show a picture under its message (drawn pixel for pixel when
+  asked, for a code to scan) and a link that opens in the default browser.
+
+### Changed
+
+- The README says the drawings in the released app are the Geezers,
+  Unibrow's own.
+- A build from source, which has no iPhone link, no longer shows
+  "Connect iPhone · Coming Soon": its menu starts with the notch.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

@@ -56,8 +56,21 @@ import UnibrowCore
         #expect(recorder.isRunning)
     }
 
-    @Test func aBuildWithoutAnExtensionSaysWhatIsComing() {
-        #expect(MenuSection.comingSoon.entries == [.note(title: "Connect iPhone", symbol: "iphone", badge: "Coming Soon")])
+    /// A build without an extension promises nothing: the menu starts with the notch.
+    @Test func aBuildWithoutAnExtensionHasNoFirstSection() {
+        let extensionless: AppExtension? = nil
+        #expect(extensionless.section == nil)
+        let items = StatusMenu.items(for: MenuStates.plain)
+        #expect(items.first == .header("Notch"))
+        #expect(!items.contains(.header("Remote")))
+    }
+
+    /// An extension's section comes first, then a separator, then the notch.
+    @Test func anExtensionsSectionComesFirst() {
+        var state = MenuStates.plain
+        state.section = MenuSection(title: "Remote", entries: [.text("Example")])
+        let items = StatusMenu.items(for: state)
+        #expect(Array(items.prefix(4)) == [.header("Remote"), .entry(.text("Example")), .separator, .header("Notch")])
     }
 
     @Test func aStatusLineShowsItsSymbolAndAGreenDotOnlyWhileOn() throws {

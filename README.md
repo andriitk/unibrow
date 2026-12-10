@@ -248,7 +248,10 @@ The menu also has:
 - **Check for Updates…** and **About Unibrow** (opens the website). Unibrow
   also checks by itself once a day; when a new version is out, an orange dot
   appears on the menu bar icon and the item becomes **Update to 0.x.y ●**.
-- **Connect iPhone (Coming Soon)**: not available yet.
+- **Pair iPhone…**: pairs the iPhone app
+  [Unibrow: Agent Remote](https://apps.apple.com/app/unibrow-agent-remote/id6841695711)
+  with this macOS host. Only the released app has it; a build from source has
+  no iPhone link and no such item.
 
 ### From a terminal
 
