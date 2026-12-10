@@ -35,6 +35,9 @@ Unibrow comes to the iPhone.
   Unibrow's own.
 - A build from source, which has no iPhone link, no longer shows
   "Connect iPhone · Coming Soon": its menu starts with the notch.
+- A request from a subagent says so next to its title, `Bash ↳ Explore`, with
+  the same arrow a session uses for its working subagents; a general-purpose
+  one shows its task instead. Hover the name to read the whole task.
 
 ## [0.5.0] - 2026-12-08
 

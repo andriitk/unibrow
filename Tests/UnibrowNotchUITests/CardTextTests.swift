@@ -47,6 +47,27 @@ struct CardTextTests {
         #expect(Chip.subagent(long).count == 26)
     }
 
+    @Test("A request card names the asking subagent by type; a generic type by its task")
+    func subagentAttribution() {
+        #expect(SubagentAttribution.text(.init(type: "video-producer", description: "Video eval E3 title card"))
+            == "video-producer")
+        #expect(SubagentAttribution.text(.init(type: "reviewer", number: 2)) == "reviewer #2")
+        #expect(SubagentAttribution.text(.init(type: "general-purpose", description: "Site 2.0 designer, round 4"))
+            == "Site 2.0 designer, round 4")
+        #expect(SubagentAttribution.text(.init(type: "general-purpose", number: 2)) == "general-purpose #2")
+        #expect(SubagentAttribution.text(.init(type: "my-plugin:security-reviewer", number: 12))
+            == "my-plugin…y-reviewer #12")
+        let long = RunningSubagents.Label(type: "claude", description: "Rewrite the whole onboarding flow for the new pricing")
+        #expect(SubagentAttribution.text(long).count == 26)
+    }
+
+    @Test("Hovering a subagent's name shows its whole task with type and number")
+    func subagentTask() {
+        #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))
+            == "Subagent Explore #2: Notch test subagent 2")
+        #expect(SubagentAttribution.task(.init(type: "designer")) == "Subagent designer")
+    }
+
     /// With `UNIBROW_DIALOG_SHOTS` set to a folder, request card headers are drawn there to be looked at.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
     func drawSubagentChips() throws {
@@ -60,6 +81,7 @@ struct CardTextTests {
             .init(type: "designer", description: "Site 2.0 designer, round 4"),
             .init(type: "general-purpose", number: 2, description: "New promo video"),
             .init(type: "general-purpose", description: "Rewrite the whole onboarding flow for the new pricing"),
+            .init(type: "video-producer", description: "Video eval E3 title card"),
         ]
         let view = VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
@@ -69,6 +91,15 @@ struct CardTextTests {
                 )
                 .modifier(CardBackground())
             }
+            // A hovered card: the bubble lies over its chip row, as wide as the card allows.
+            CardHeader(
+                context: RequestContext(
+                    request: request,
+                    agent: .init(type: "Explore", number: 2, description: "Hover check: full task text should appear in a bubble"),
+                    bringToFront: {}),
+                symbol: "terminal", title: "Bash", showsAgentTask: true
+            )
+            .modifier(CardBackground())
         }
         .frame(width: 420)
         .padding(16)
