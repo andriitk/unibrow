@@ -22,23 +22,14 @@ struct RequestContext {
 /// Shared card header, two rows: the artwork's drawing, the title, the
 /// subagent that asks (``SubagentAttribution``), host app and age; then,
 /// from the card's left edge like the body, the tool as the first chip
-/// before branch and session.
+/// before branch and session. Every part says what it is on hover
+/// (``View/hoverLabel(_:)``).
 struct CardHeader: View {
     let context: RequestContext
     let symbol: String
     let title: String
-
-    /// Hovering `↳ type` shows the subagent's whole task over the chips.
-    /// `.help` would not: the notch is a non-activating panel, and AppKit
-    /// draws tooltips only for the active app.
-    @State private var showsAgentTask: Bool
-
-    init(context: RequestContext, symbol: String, title: String, showsAgentTask: Bool = false) {
-        self.context = context
-        self.symbol = symbol
-        self.title = title
-        _showsAgentTask = State(initialValue: showsAgentTask)
-    }
+    /// What the tool chip says on hover; `nil`: Claude Code wants to use `title`.
+    var toolLabel: String?
 
     var body: some View {
         // Every row after the first starts at the card's left edge, like
@@ -49,27 +40,17 @@ struct CardHeader: View {
                 titleText
                 if let agent = context.agent {
                     SubagentAttribution(label: agent)
-                        .onHover { showsAgentTask = $0 }
+                        .hoverLabel(SubagentAttribution.task(agent))
                 }
                 Spacer(minLength: 6)
                 trailing
             }
             HStack(spacing: 6) {
                 ToolChip(symbol: symbol)
+                    .hoverLabel(toolLabel ?? "Claude Code wants to use \(title)")
                 chips
             }
-            // The card's whole width, so the bubble has room to be wide.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .topLeading) {
-                if showsAgentTask, let agent = context.agent {
-                    SubagentTaskBubble(text: SubagentAttribution.task(agent))
-                        .transition(.opacity)
-                }
-            }
-            .animation(.easeOut(duration: 0.12), value: showsAgentTask)
         }
-        // The bubble may reach past the chips over the card's body.
-        .zIndex(1)
     }
 
     private var titleText: some View {
@@ -84,12 +65,12 @@ struct CardHeader: View {
     private var chips: some View {
         if let branch = context.request.branch {
             Chip(text: Chip.shortened(branch), symbol: "arrow.triangle.branch")
-                .help("Git branch \(branch)")
+                .hoverLabel(Chip.branchLabel(branch))
         }
         // The start of the Claude Code session ID: the same on every card
         // that comes from one terminal, different across terminals.
         Chip(text: context.request.sessionTag, symbol: "terminal")
-            .help("Claude Code session \(context.request.sessionID)")
+            .hoverLabel(Chip.sessionLabel(context.request.sessionID))
     }
 
     @ViewBuilder
@@ -103,7 +84,7 @@ struct CardHeader: View {
                 }
             }
             .buttonStyle(.pill(.quiet))
-            .help("Show \(name)")
+            .hoverLabel("Bring \(name), where this session runs, to the front")
         }
 
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
@@ -112,6 +93,12 @@ struct CardHeader: View {
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.4))
         }
+        .hoverLabel("Asked at \(Self.clock(context.request.receivedAt))")
+    }
+
+    /// `17:03:12` in the user's own time format.
+    static func clock(_ date: Date) -> String {
+        date.formatted(date: .omitted, time: .standard)
     }
 
     /// `now`, `12s`, `3m`, `1h`.
@@ -128,8 +115,8 @@ struct CardHeader: View {
 
 /// Who asks when it is a subagent, next to the tool's title, the way the
 /// session rows' ``AgentsLine`` names working agents: `↳ video-producer`.
-/// The type says who it is at a glance; the task and number are in the
-/// help. A card from the main agent has none, so its absence means "main".
+/// The type says who it is at a glance; the task and number are in its
+/// hover label. A card from the main agent has none, so its absence means "main".
 struct SubagentAttribution: View {
     let label: RunningSubagents.Label
 
@@ -164,25 +151,6 @@ struct SubagentAttribution: View {
             return Chip.shortened(description, limit: 26)
         }
         return "\(Chip.shortened(label.type))\(label.numberSuffix)"
-    }
-}
-
-/// The subagent's whole task, drawn by the card itself on hover.
-struct SubagentTaskBubble: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.white.opacity(0.9))
-            .lineLimit(3)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.white.opacity(0.1)))
-            .shadow(color: .black.opacity(0.5), radius: 6, y: 2)
-            .allowsHitTesting(false)
     }
 }
 
@@ -222,6 +190,14 @@ struct Chip: View {
     static func subagentHelp(_ label: RunningSubagents.Label) -> String {
         guard let description = label.description else { return "Asked by the subagent \(label.name)" }
         return "Asked by the subagent “\(description)” (\(label.name))"
+    }
+
+    /// `Git branch: feature/payment-retries`.
+    static func branchLabel(_ branch: String) -> String { "Git branch: \(branch)" }
+
+    /// The whole session ID and why the short tag is worth reading.
+    static func sessionLabel(_ sessionID: String) -> String {
+        "Claude Code session \(sessionID). Cards with the same tag come from the same session."
     }
 
     /// Keeps chips compact: `feature/payment-retries` → `feature/p…nt-retries`.

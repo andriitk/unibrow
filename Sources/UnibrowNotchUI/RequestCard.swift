@@ -122,17 +122,17 @@ struct RequestCard: View {
 
             Button(request.isPlanApproval ? "Keep Planning" : "Deny") { onDecide(.deny) }
                 .buttonStyle(.pill(.destructive))
-                .help(request.isPlanApproval ? "Reject the plan and keep planning" : "Refuse this tool call")
+                .hoverLabel(request.isPlanApproval ? "Reject the plan and keep planning" : "Refuse this tool call")
 
             if !request.suggestions.isEmpty {
                 Button("Always") { onDecide(.allowAlways) }
                     .buttonStyle(.pill(.secondary))
-                    .help(allowHelp ?? "Allow and don't ask again for this kind of call")
+                    .hoverLabel(allowHelp ?? "Allow and don't ask again for this kind of call")
             }
 
             Button(request.isPlanApproval ? "Approve" : "Allow") { onDecide(.allow) }
                 .buttonStyle(.pill(.primary))
-                .help(allowHelp ?? (request.isPlanApproval ? "Approve the plan and start working" : "Run this tool call once"))
+                .hoverLabel(allowHelp ?? (request.isPlanApproval ? "Approve the plan and start working" : "Run this tool call once"))
         }
     }
 
@@ -202,23 +202,23 @@ private struct ReviewNotes: View {
         // What it does not know, by name: a field of a newer Claude Code must not pass unseen.
         ForEach(review.flaggedKeys, id: \.self) { key in
             Chip(text: "Sets \(key)", symbol: "exclamationmark.shield", color: .orange)
-                .help("This request sets \(key). Open it to see the value.")
+                .hoverLabel("This request sets \(key). Open it to see the value.")
         }
         let others = review.extraKeys.filter { !review.flaggedKeys.contains($0) }
         if !others.isEmpty {
             Chip(text: Self.alsoSets(others), symbol: "plus.circle")
-                .help("Open the request to see: " + others.joined(separator: ", "))
+                .hoverLabel("Open the request to see: " + others.joined(separator: ", "))
         }
         if review.isTruncated {
             Chip(text: "\(review.hiddenCharacters) characters not shown", symbol: "scissors")
         }
         if review.hasNonASCII {
             Chip(text: "non-ASCII characters", symbol: "character", color: .orange)
-                .help("The command contains characters outside ASCII, which can look like others")
+                .hoverLabel("The command contains characters outside ASCII, which can look like others")
         }
         if review.hasEscapedCharacters {
             Chip(text: "hidden characters shown escaped", symbol: "exclamationmark.triangle", color: .orange)
-                .help("Control, bidi or invisible characters appear as \\r, \\u{…}")
+                .hoverLabel("Control, bidi or invisible characters appear as \\r, \\u{…}")
         }
     }
 }

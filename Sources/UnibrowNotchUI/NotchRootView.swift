@@ -75,6 +75,8 @@ public struct NotchRootView: View {
             : AnyShape(IslandShape(shoulderRadius: shoulder, bottomRadius: radius))
 
         return content
+            // Hover labels are drawn over the content, inside the island's shape.
+            .hoverLabelHost()
             .frame(width: width - 2 * shoulder)
             .padding(.horizontal, shoulder)
             .background(.black, in: shape)

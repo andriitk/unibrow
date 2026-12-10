@@ -190,7 +190,7 @@ struct NoticeSection: View {
                 if showsClear {
                     Button("Clear") { model.clearFinished() }
                         .buttonStyle(.pill(.quiet))
-                        .help("Dismiss all updates and finished sessions")
+                        .hoverLabel("Dismiss all updates and finished sessions")
                 }
             }
             .foregroundStyle(kind == .update ? NotchIndicator.updateTint.opacity(0.9) : Color.green.opacity(0.8))
@@ -251,7 +251,7 @@ private struct FinishedRow: View {
                     .font(.system(size: 9, weight: .bold))
             }
             .buttonStyle(.pill(.quiet))
-            .help("Dismiss")
+            .hoverLabel("Dismiss")
             .opacity(isHovered ? 1 : 0.4)
         }
         .padding(.horizontal, 10)

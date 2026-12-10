@@ -49,7 +49,9 @@ struct ElicitationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            CardHeader(context: context, symbol: Self.symbol(for: elicitation), title: elicitation.serverName)
+            CardHeader(
+                context: context, symbol: Self.symbol(for: elicitation), title: elicitation.serverName,
+                toolLabel: "The MCP server \(elicitation.serverName) asks you for input")
 
             if !elicitation.message.isEmpty {
                 Text(elicitation.message)
@@ -63,7 +65,7 @@ struct ElicitationCard: View {
                 NoteChips {
                     if elicitation.hasEscapedCharacters {
                         Chip(text: "hidden characters shown escaped", symbol: "exclamationmark.triangle", color: .orange)
-                            .help("Control, bidi or invisible characters appear as \\u{…}")
+                            .hoverLabel("Control, bidi or invisible characters appear as \\u{…}")
                     }
                     if elicitation.isMessageTruncated {
                         Chip(text: "message shortened", symbol: "scissors")
@@ -106,7 +108,7 @@ struct ElicitationCard: View {
                     .font(.system(size: 10.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(left <= 20 ? Color.orange : .white.opacity(0.45))
-                    .help("Claude Code shows no dialog while this card waits. When the countdown ends, the request goes to its own dialog in \(context.hostAppName).")
+                    .hoverLabel("Claude Code shows no dialog while this card waits. When the countdown ends, the request goes to its own dialog in \(context.hostAppName).")
                 }
             }
 
@@ -127,18 +129,18 @@ struct ElicitationCard: View {
                         .imageScale(.small)
                 }
                 .buttonStyle(.pill(.quiet))
-                .help("Remove this card and answer in \(context.hostAppName) instead")
+                .hoverLabel("Remove this card and answer in \(context.hostAppName) instead")
             }
 
             Spacer(minLength: 0)
 
             Button("Cancel") { onAnswer(.cancel) }
                 .buttonStyle(.pill(.quiet))
-                .help("Dismiss without answering (the server sees “cancel”)")
+                .hoverLabel("Dismiss without answering (the server sees “cancel”)")
 
             Button("Decline") { onAnswer(.decline) }
                 .buttonStyle(.pill(.destructive))
-                .help("Refuse to provide this (the server sees “decline”)")
+                .hoverLabel("Refuse to provide this (the server sees “decline”)")
 
             switch elicitation.content {
             case .form:
@@ -149,7 +151,7 @@ struct ElicitationCard: View {
                     .buttonStyle(.pill(.primary))
                     .disabled(link.openableURL == nil)
                     .opacity(link.openableURL == nil ? 0.4 : 1)
-                    .help(link.refusal.map { "\($0.reason) Answer in \(context.hostAppName)." }
+                    .hoverLabel(link.refusal.map { "\($0.reason) Answer in \(context.hostAppName)." }
                         ?? "Open \(link.host) in your browser")
             case .unsupported:
                 Button("Answer in \(context.hostAppName)", action: onSendToTerminal)
@@ -188,13 +190,13 @@ struct ElicitationCard: View {
                     Text("*")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.orange)
-                        .help("Required")
+                        .hoverLabel("Required")
                 }
                 if field.isSensitive {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.45))
-                        .help("Hidden while you type")
+                        .hoverLabel("Hidden while you type")
                 }
             }
 
@@ -341,22 +343,22 @@ private struct LinkView: View {
             NoteChips {
                 if !link.host.isEmpty {
                     Chip(text: Chip.shortened(link.host, limit: 40), symbol: "globe", color: .white.opacity(0.8))
-                        .help("The browser opens \(link.host)")
+                        .hoverLabel("The browser opens \(link.host)")
                 }
                 if let refusal = link.refusal {
                     Chip(text: "won't open from here", symbol: "hand.raised", color: .orange)
-                        .help(refusal.reason)
+                        .hoverLabel(refusal.reason)
                 } else if !link.isEncrypted {
                     Chip(text: "not HTTPS", symbol: "lock.open", color: .orange)
                 }
                 if link.hasUserInfo {
                     Chip(text: "user@ before the host", symbol: "exclamationmark.shield", color: .orange)
-                        .help("Everything before @ is a user name, not the site; the site is \(link.host)")
+                        .hoverLabel("Everything before @ is a user name, not the site; the site is \(link.host)")
                 }
                 if link.hasInternationalHost {
                     Chip(text: link.unicodeHost.map { "international host: \(Chip.shortened($0, limit: 30))" } ?? "international host name",
                          symbol: "character", color: .orange)
-                        .help("Shown as punycode. Look-alike characters can imitate another site.")
+                        .hoverLabel("Shown as punycode. Look-alike characters can imitate another site.")
                 }
                 if link.hasEscapedCharacters {
                     Chip(text: "hidden characters shown escaped", symbol: "exclamationmark.triangle", color: .orange)

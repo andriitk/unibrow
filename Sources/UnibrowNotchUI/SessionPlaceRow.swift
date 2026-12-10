@@ -45,7 +45,14 @@ struct SessionPlaceRow: View {
                     .foregroundStyle(.white.opacity(0.4))
                     .fixedSize()
             }
+            .hoverLabel("At \(CardHeader.clock(since))")
         }
+    }
+
+    /// `Project unibrow in ~/code/unibrow`, or just the name outside git.
+    static func projectLabel(name: String, root: String?) -> String {
+        guard let root else { return "Project \(name)" }
+        return "Project \(name) in \((root as NSString).abbreviatingWithTildeInPath)"
     }
 
     private func line(showsBranch: Bool, namesApp: Bool, truncatesProject: Bool) -> some View {
@@ -59,20 +66,21 @@ struct SessionPlaceRow: View {
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
                 .fixedSize(horizontal: !truncatesProject, vertical: false)
+                .hoverLabel(Self.projectLabel(name: projectName, root: projectRoot))
             if showsBranch, let branch {
                 Chip(text: Chip.shortened(branch), symbol: "arrow.triangle.branch")
-                    .help("Git branch \(branch)")
+                    .hoverLabel(Chip.branchLabel(branch))
             }
             Chip(text: sessionTag, symbol: "terminal")
-                .help("Claude Code session \(sessionID)")
+                .hoverLabel(Chip.sessionLabel(sessionID))
             if namesApp, let agent {
                 Chip(text: Chip.subagent(agent), symbol: "person.2")
-                    .help(Chip.subagentHelp(agent).replacingOccurrences(of: "Asked by", with: "From"))
+                    .hoverLabel(Chip.subagentHelp(agent).replacingOccurrences(of: "Asked by", with: "From"))
                     .accessibilityLabel("Subagent \(agent.title)")
             }
             if let agents {
                 Chip(text: agents.count, symbol: "person.3")
-                    .help(agents.help)
+                    .hoverLabel(agents.help)
             }
             Spacer(minLength: 4)
             if let hostAppName {
@@ -83,7 +91,7 @@ struct SessionPlaceRow: View {
                     }
                 }
                 .buttonStyle(.pill(.quiet))
-                .help("Open the session in \(hostAppName)")
+                .hoverLabel("Open the session in \(hostAppName)")
                 .accessibilityLabel("Open the session in \(hostAppName)")
             }
         }
@@ -106,7 +114,7 @@ struct AgentsLine: View {
                 .truncationMode(.tail)
         }
         .foregroundStyle(.white.opacity(0.55))
-        .help(agents.help)
+        .hoverLabel(agents.help)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(agents.help)
     }

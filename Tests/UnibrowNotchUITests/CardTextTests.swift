@@ -61,6 +61,15 @@ struct CardTextTests {
         #expect(SubagentAttribution.text(long).count == 26)
     }
 
+    @Test("Hover labels name the whole branch, session and project")
+    func hoverLabels() {
+        #expect(Chip.branchLabel("feature/payment-retries") == "Git branch: feature/payment-retries")
+        #expect(Chip.sessionLabel("1e21d38f").hasPrefix("Claude Code session 1e21d38f."))
+        #expect(SessionPlaceRow.projectLabel(name: "notes", root: nil) == "Project notes")
+        #expect(SessionPlaceRow.projectLabel(name: "app", root: "/tmp/app") == "Project app in /tmp/app")
+        #expect(NotchArtwork.Slot.request(Requests.bash).hoverText == "Claude Code is waiting for your answer")
+    }
+
     @Test("Hovering a subagent's name shows its whole task with type and number")
     func subagentTask() {
         #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))
@@ -97,12 +106,21 @@ struct CardTextTests {
                     request: request,
                     agent: .init(type: "Explore", number: 2, description: "Hover check: full task text should appear in a bubble"),
                     bringToFront: {}),
-                symbol: "terminal", title: "Bash", showsAgentTask: true
+                symbol: "terminal", title: "Bash"
             )
             .modifier(CardBackground())
+            .environment(\.hoverLabelShown, "Subagent Explore #2: Hover check: full task text should appear in a bubble")
+            // Another card hovered on its session chip, its bubble near the bottom edge.
+            CardHeader(
+                context: RequestContext(request: request, agent: nil, bringToFront: {}),
+                symbol: "terminal", title: "Bash"
+            )
+            .modifier(CardBackground())
+            .environment(\.hoverLabelShown, Chip.sessionLabel(request.sessionID))
         }
         .frame(width: 420)
         .padding(16)
+        .hoverLabelHost()
         .background(Color.black)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
