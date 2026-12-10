@@ -44,7 +44,7 @@ UNIBROW_SOCKET=/tmp/unibrow-dev.sock make run
 
 ## Pull requests
 
-Releases are cut from `main`, and merging a `VERSION` change publishes one.
+Releases are cut from `main`, and merging a `VERSION` change tags one.
 So nothing lands there without a pull request and green CI, maintainers
 included.
 
@@ -59,14 +59,16 @@ included.
 1. Open a pull request that bumps `VERSION` and turns the `CHANGELOG.md`
    entries into a `## [x.y.z] - YYYY-MM-DD` section. CI checks that the two
    agree.
-2. Merge it. The release workflow tests, builds the universal app, tags the
-   merge commit `vx.y.z` and publishes the release with that changelog
-   section as its notes. Do not push tags by hand.
-3. Check that the release has `Unibrow.zip` and `Unibrow.zip.sha256` and that
-   the cask in `andriitk/homebrew-unibrow` moved to the new version. Signing,
-   notarization and the secrets they need are in
-   [docs/RELEASING.md](docs/RELEASING.md). Users get the update from the app
-   itself (the daily check or **Check for Updates…**) or from Homebrew.
+2. Merge it. The *Tag a version* workflow tests, builds the universal app as
+   a check and tags the merge commit `vx.y.z`. It signs and publishes
+   nothing. Do not push tags by hand.
+3. The maintainer's release pipeline builds the app from that tag, signs and
+   notarizes it, publishes it on the Releases page with that changelog section
+   as its notes and moves the cask in `andriitk/homebrew-unibrow`
+   ([docs/RELEASING.md](docs/RELEASING.md)). Check that the release has
+   `Unibrow.zip` and `Unibrow.zip.sha256` and that the cask moved. Users get
+   the update from the app itself (the daily check or **Check for Updates…**)
+   or from Homebrew.
 
 ## Reporting bugs
 
