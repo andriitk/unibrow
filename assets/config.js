@@ -17,10 +17,10 @@
      `gen.py` is a local preview and uses today's date.
    - prelaunchDate: needed in 'launch' only: the day the prelaunch release was published. */
 window.UNIBROW = {
-  stage: 'prelaunch',
-  appStoreUrl: '',
+  stage: 'launch',
+  appStoreUrl: 'https://apps.apple.com/app/unibrow-agent-remote/id6841695711',
   versions: { prelaunch: '0.5.0', launch: '1.0.0' },
   iphoneVersion: '1.0.0',
-  publicationDate: 'December 9, 2026',
-  prelaunchDate: ''
+  publicationDate: 'December 28, 2026',
+  prelaunchDate: 'December 9, 2026'
 };
