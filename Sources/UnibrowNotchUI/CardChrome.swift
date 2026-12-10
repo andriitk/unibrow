@@ -31,7 +31,14 @@ struct CardHeader: View {
     /// Hovering `↳ type` shows the subagent's whole task over the chips.
     /// `.help` would not: the notch is a non-activating panel, and AppKit
     /// draws tooltips only for the active app.
-    @State private var showsAgentTask = false
+    @State private var showsAgentTask: Bool
+
+    init(context: RequestContext, symbol: String, title: String, showsAgentTask: Bool = false) {
+        self.context = context
+        self.symbol = symbol
+        self.title = title
+        _showsAgentTask = State(initialValue: showsAgentTask)
+    }
 
     var body: some View {
         // Every row after the first starts at the card's left edge, like
@@ -51,6 +58,8 @@ struct CardHeader: View {
                 ToolChip(symbol: symbol)
                 chips
             }
+            // The card's whole width, so the bubble has room to be wide.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .topLeading) {
                 if showsAgentTask, let agent = context.agent {
                     SubagentTaskBubble(text: SubagentAttribution.task(agent))

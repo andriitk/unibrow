@@ -91,9 +91,15 @@ struct CardTextTests {
                 )
                 .modifier(CardBackground())
             }
-            // The hover bubble as it lies over a card's chip row.
-            SubagentTaskBubble(text: SubagentAttribution.task(
-                .init(type: "Explore", number: 2, description: "Notch test subagent 2: fetch the status line of example.org")))
+            // A hovered card: the bubble lies over its chip row, as wide as the card allows.
+            CardHeader(
+                context: RequestContext(
+                    request: request,
+                    agent: .init(type: "Explore", number: 2, description: "Hover check: full task text should appear in a bubble"),
+                    bringToFront: {}),
+                symbol: "terminal", title: "Bash", showsAgentTask: true
+            )
+            .modifier(CardBackground())
         }
         .frame(width: 420)
         .padding(16)
