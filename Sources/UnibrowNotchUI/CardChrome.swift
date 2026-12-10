@@ -28,6 +28,11 @@ struct CardHeader: View {
     let symbol: String
     let title: String
 
+    /// Hovering `↳ type` shows the subagent's whole task over the chips.
+    /// `.help` would not: the notch is a non-activating panel, and AppKit
+    /// draws tooltips only for the active app.
+    @State private var showsAgentTask = false
+
     var body: some View {
         // Every row after the first starts at the card's left edge, like
         // the card's body below it: one edge, nothing indented.
@@ -37,6 +42,7 @@ struct CardHeader: View {
                 titleText
                 if let agent = context.agent {
                     SubagentAttribution(label: agent)
+                        .onHover { showsAgentTask = $0 }
                 }
                 Spacer(minLength: 6)
                 trailing
@@ -45,7 +51,16 @@ struct CardHeader: View {
                 ToolChip(symbol: symbol)
                 chips
             }
+            .overlay(alignment: .topLeading) {
+                if showsAgentTask, let agent = context.agent {
+                    SubagentTaskBubble(text: SubagentAttribution.task(agent))
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.12), value: showsAgentTask)
         }
+        // The bubble may reach past the chips over the card's body.
+        .zIndex(1)
     }
 
     private var titleText: some View {
@@ -119,9 +134,15 @@ struct SubagentAttribution: View {
                 .truncationMode(.tail)
         }
         .foregroundStyle(.white.opacity(0.55))
-        .help(Chip.subagentHelp(label))
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Chip.subagentHelp(label))
+        .accessibilityLabel(Self.task(label))
+    }
+
+    /// What the hover shows: `Subagent Explore #2: Notch test subagent 2`.
+    static func task(_ label: RunningSubagents.Label) -> String {
+        guard let description = label.description else { return "Subagent \(label.name)" }
+        return "Subagent \(label.name): \(description)"
     }
 
     /// Types that say nothing about the job; their task names them instead.
@@ -134,6 +155,25 @@ struct SubagentAttribution: View {
             return Chip.shortened(description, limit: 26)
         }
         return "\(Chip.shortened(label.type))\(label.numberSuffix)"
+    }
+}
+
+/// The subagent's whole task, drawn by the card itself on hover.
+struct SubagentTaskBubble: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(.white.opacity(0.9))
+            .lineLimit(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.white.opacity(0.1)))
+            .shadow(color: .black.opacity(0.5), radius: 6, y: 2)
+            .allowsHitTesting(false)
     }
 }
 

@@ -61,6 +61,13 @@ struct CardTextTests {
         #expect(SubagentAttribution.text(long).count == 26)
     }
 
+    @Test("Hovering a subagent's name shows its whole task with type and number")
+    func subagentTask() {
+        #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))
+            == "Subagent Explore #2: Notch test subagent 2")
+        #expect(SubagentAttribution.task(.init(type: "designer")) == "Subagent designer")
+    }
+
     /// With `UNIBROW_DIALOG_SHOTS` set to a folder, request card headers are drawn there to be looked at.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
     func drawSubagentChips() throws {
@@ -84,6 +91,9 @@ struct CardTextTests {
                 )
                 .modifier(CardBackground())
             }
+            // The hover bubble as it lies over a card's chip row.
+            SubagentTaskBubble(text: SubagentAttribution.task(
+                .init(type: "Explore", number: 2, description: "Notch test subagent 2: fetch the status line of example.org")))
         }
         .frame(width: 420)
         .padding(16)
