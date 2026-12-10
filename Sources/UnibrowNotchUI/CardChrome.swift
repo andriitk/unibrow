@@ -19,9 +19,10 @@ struct RequestContext {
     }
 }
 
-/// Shared card header, two rows: the artwork's drawing, the title, host app
-/// and age; then, from the card's left edge like the body, the tool as the
-/// first chip before branch, agents and session.
+/// Shared card header, two rows: the artwork's drawing, the title, the
+/// subagent that asks (``SubagentAttribution``), host app and age; then,
+/// from the card's left edge like the body, the tool as the first chip
+/// before branch and session.
 struct CardHeader: View {
     let context: RequestContext
     let symbol: String
@@ -34,6 +35,9 @@ struct CardHeader: View {
             HStack(spacing: 8) {
                 RowMark(slot: .request(context.request))
                 titleText
+                if let agent = context.agent {
+                    SubagentAttribution(label: agent)
+                }
                 Spacer(minLength: 6)
                 trailing
             }
@@ -57,12 +61,6 @@ struct CardHeader: View {
         if let branch = context.request.branch {
             Chip(text: Chip.shortened(branch), symbol: "arrow.triangle.branch")
                 .help("Git branch \(branch)")
-        }
-        // Who asks, not how many run: "2 agents" here read as "agent number 2".
-        if let agent = context.agent {
-            Chip(text: Chip.subagent(agent), symbol: "person.2")
-                .help(Chip.subagentHelp(agent))
-                .accessibilityLabel(Chip.subagentHelp(agent))
         }
         // The start of the Claude Code session ID: the same on every card
         // that comes from one terminal, different across terminals.
@@ -101,6 +99,41 @@ struct CardHeader: View {
         case ..<3600: return "\(seconds / 60)m"
         default: return "\(seconds / 3600)h"
         }
+    }
+}
+
+/// Who asks when it is a subagent, next to the tool's title, the way the
+/// session rows' ``AgentsLine`` names working agents: `↳ video-producer`.
+/// The type says who it is at a glance; the task and number are in the
+/// help. A card from the main agent has none, so its absence means "main".
+struct SubagentAttribution: View {
+    let label: RunningSubagents.Label
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "arrow.turn.down.right")
+                .font(.system(size: 8, weight: .semibold))
+            Text(Self.text(label))
+                .font(.system(size: 11, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .foregroundStyle(.white.opacity(0.55))
+        .help(Chip.subagentHelp(label))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Chip.subagentHelp(label))
+    }
+
+    /// Types that say nothing about the job; their task names them instead.
+    static let genericTypes: Set<String> = ["general-purpose", "claude"]
+
+    /// `video-producer`, `reviewer #2`; for a generic type the task when it
+    /// is known, `Site 2.0 designer, round 4`, else `general-purpose #2`.
+    static func text(_ label: RunningSubagents.Label) -> String {
+        if genericTypes.contains(label.type), let description = label.description {
+            return Chip.shortened(description, limit: 26)
+        }
+        return "\(Chip.shortened(label.type))\(label.numberSuffix)"
     }
 }
 
