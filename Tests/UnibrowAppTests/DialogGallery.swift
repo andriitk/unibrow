@@ -1,3 +1,5 @@
+import CoreGraphics
+import CoreImage
 import Foundation
 import UnibrowCore
 @testable import UnibrowApp
@@ -33,6 +35,30 @@ enum DialogGallery {
                 title: "Remove the old logs?", message: "They go to the Trash.",
                 detail: "~/Library/Logs/Example", footnote: "Last written 3 days ago",
                 primary: .init("Remove", emphasis: .destructive), secondary: "Cancel")),
+        ]
+    }
+
+    /// A QR code of the project's address, one pixel per module: a picture that must stay black and white.
+    static let scanCode: CGImage? = {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data("https://github.com/andriitk/unibrow".utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let code = filter.outputImage else { return nil }
+        return CIContext().createCGImage(code, from: code.extent)
+    }()
+
+    /// Made-up dialogs with a picture, a link, or both.
+    static var withPicture: [(name: String, dialog: UnibrowDialog)] {
+        let link = UnibrowDialog.Link("github.com/andriitk/unibrow", url: URL(string: "https://github.com/andriitk/unibrow")!)
+        let picture = scanCode.map { UnibrowDialog.Picture(image: $0, label: "A code that opens the project's page", scaling: .pixelExact) }
+        return [
+            ("25-picture-link", UnibrowDialog(
+                title: "Open the project on your phone",
+                message: "Scan the code with the camera, or open the page here.",
+                picture: picture, link: link, primary: .init("Done"), secondary: "Cancel")),
+            ("26-link-detail", UnibrowDialog(
+                title: "Read the guide first?", message: "It explains each setting.",
+                detail: "docs/ARCHITECTURE.md", link: link, primary: .init("Continue"), secondary: "Cancel")),
         ]
     }
 

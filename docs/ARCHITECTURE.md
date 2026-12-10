@@ -700,6 +700,8 @@ let dialog = UnibrowDialog(
     title: "Remove the old logs?",
     message: "They go to the Trash.",
     detail: "~/Library/Logs/Example",   // optional: a file, a path, a command
+    picture: nil,                       // optional: .init(image:label:side:scaling:)
+    link: nil,                          // optional: .init("example.com", url: …)
     code: nil,                          // optional: a short code, e.g. "493 027"
     footnote: nil,                      // optional: one line of small text
     primary: .init("Remove", emphasis: .destructive),   // or .init("Connect")
@@ -716,7 +718,7 @@ UnibrowDialogs.shared.dismiss(id: "example.sync")
 ```
 
 - `UnibrowDialog` is plain data (`Equatable`, `Sendable`): a mark, a title, a
-  message, an optional detail line, an optional code and footnote, optional
+  message, an optional picture, detail line and link, an optional code and footnote, optional
   progress steps, a first button (suggested or destructive) and an optional
   second one. A dialog may have only the second button.
 - The mark sets the face in the island at the top: eyes open (`.asking`,
@@ -727,6 +729,14 @@ UnibrowDialogs.shared.dismiss(id: "example.sync")
   digits of one width, as passed: the caller groups it (`"493 027"`). It can
   be selected, and VoiceOver reads it character by character with a pause
   between groups (`spokenCode`). A code too long for the line is scaled down.
+- `picture` is a `CGImage` drawn centred under the message in a square of
+  `side` points (160 by default), keeping its proportions. `label` is what
+  VoiceOver says for it. `scaling: .pixelExact` draws it without interpolation,
+  so a code to scan stays only the colours it has at any size (a test draws one
+  at a size that is no whole multiple and finds only black and white); the
+  default `.smooth` is for drawings and photographs.
+- `link` is a title and a web address, drawn in amber and underlined under the
+  detail line; a click opens the address in the default browser.
 - `footnote` is one line of small text: centred under the code, or under the
   message and detail when there is no code.
 - One dialog per `id`. Asking for an open one again brings it to the front and

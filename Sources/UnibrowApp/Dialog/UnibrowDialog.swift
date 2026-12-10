@@ -1,3 +1,6 @@
+public import CoreGraphics
+public import Foundation
+
 /// What a dialog says and offers, as plain data: the app's dialogs and an extension's are written as values of this
 /// type and shown with ``UnibrowDialogs``. Nothing here draws or opens a window, so every dialog can be compared and
 /// tested.
@@ -55,6 +58,44 @@ public struct UnibrowDialog: Equatable, Sendable {
         }
     }
 
+    /// A picture under the message, centred: a code to scan, a diagram.
+    public struct Picture: Equatable, Sendable {
+        /// How the image is scaled to its size on screen.
+        public enum Scaling: Equatable, Sendable {
+            /// Smoothed: photographs, drawings.
+            case smooth
+            /// Each pixel kept as a hard-edged block, never blended with its neighbours: a code to scan or pixel art
+            /// stays only the colours it has.
+            case pixelExact
+        }
+
+        public var image: CGImage
+        /// What VoiceOver says for the picture: what it shows or what it is for.
+        public var label: String
+        /// The side of the square the picture is drawn in, in points (it keeps its proportions inside it).
+        public var side: Double
+        public var scaling: Scaling
+
+        public init(image: CGImage, label: String, side: Double = 160, scaling: Scaling = .smooth) {
+            self.image = image
+            self.label = label
+            self.side = side
+            self.scaling = scaling
+        }
+    }
+
+    /// A web address shown as a link under the message; a click opens it in the default browser.
+    public struct Link: Equatable, Sendable {
+        /// What the link reads: a short phrase or the address itself.
+        public var title: String
+        public var url: URL
+
+        public init(_ title: String, url: URL) {
+            self.title = title
+            self.url = url
+        }
+    }
+
     /// How a dialog ended.
     public enum Choice: Equatable, Sendable {
         /// The first button.
@@ -71,6 +112,10 @@ public struct UnibrowDialog: Equatable, Sendable {
     public var message: String
     /// A line set apart under the message: the file that changes, a path, a command to copy.
     public var detail: String?
+    /// Drawn under the message (and above the detail line).
+    public var picture: Picture?
+    /// Under the detail line.
+    public var link: Link?
     /// A short code to read or compare, shown large and centred, in digits of one width. It is shown as passed:
     /// group it for reading yourself (`"493 027"`, not `"493027"`). It can be selected and copied, and VoiceOver
     /// reads it character by character (``spokenCode``).
@@ -84,13 +129,16 @@ public struct UnibrowDialog: Equatable, Sendable {
     public var secondary: String?
 
     public init(
-        mark: Mark = .asking, title: String, message: String, detail: String? = nil, code: String? = nil,
-        footnote: String? = nil, progress: Progress? = nil, primary: Action?, secondary: String? = nil
+        mark: Mark = .asking, title: String, message: String, detail: String? = nil, picture: Picture? = nil,
+        link: Link? = nil, code: String? = nil, footnote: String? = nil, progress: Progress? = nil,
+        primary: Action?, secondary: String? = nil
     ) {
         self.mark = mark
         self.title = title
         self.message = message
         self.detail = detail
+        self.picture = picture
+        self.link = link
         self.code = code
         self.footnote = footnote
         self.progress = progress
@@ -124,7 +172,9 @@ public struct UnibrowDialog: Equatable, Sendable {
     /// What VoiceOver reads when the dialog opens.
     public var spokenSummary: String {
         var parts = [title, message]
+        if let picture { parts.append(picture.label) }
         if let detail { parts.append(detail) }
+        if let link { parts.append(link.title) }
         if let spokenCode { parts.append(spokenCode) }
         if let footnote { parts.append(footnote) }
         if let progress, progress.steps.indices.contains(progress.current) {

@@ -83,6 +83,7 @@ struct AppDialogsTests {
             ("second button", DialogTheme.title, DialogTheme.ghost),
             ("code in its well", DialogTheme.title, DialogTheme.well),
             ("footnote on surface", DialogTheme.quiet, DialogTheme.surface),
+            ("link on surface", DialogTheme.amber, DialogTheme.surface),
         ]
         for (name, text, background) in pairs {
             #expect(text.contrast(with: background) >= 4.5, "\(name): \(text.contrast(with: background))")

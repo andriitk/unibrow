@@ -47,6 +47,46 @@ struct DialogRenderTests {
         #expect(abs(size(long).width - DialogTheme.width) < 0.5)
     }
 
+    @Test("A picture adds its side and a link one line, and the width stays")
+    func pictureAndLink() throws {
+        let plain = UnibrowDialog(title: "T", message: "M", primary: .init("OK"), secondary: "Cancel")
+        var withPicture = plain
+        withPicture.picture = .init(image: try #require(DialogGallery.scanCode), label: "code", side: 160)
+        var withLink = withPicture
+        withLink.link = .init("example.com", url: try #require(URL(string: "https://example.com")))
+        let heights = [plain, withPicture, withLink].map { size($0).height }
+        #expect(abs(heights[1] - heights[0] - 176) < 1, "the picture's side and its gap")
+        #expect(heights[2] > heights[1] + 15 && heights[2] < heights[1] + 40)
+        for (name, dialog) in DialogGallery.withPicture {
+            let measured = size(dialog)
+            #expect(abs(measured.width - DialogTheme.width) < 0.5, "\(name)")
+            #expect(measured.height < 480, "\(name): \(measured.height) pt tall")
+        }
+    }
+
+    /// The colours of the picture as drawn at 2x, on a white backdrop.
+    private func greys(_ scaling: UnibrowDialog.Picture.Scaling) throws -> Set<UInt8> {
+        let picture = UnibrowDialog.Picture(
+            image: try #require(DialogGallery.scanCode), label: "code", side: 151, scaling: scaling)
+        let renderer = ImageRenderer(content: DialogPicture(picture: picture).frame(width: 151).background(.white))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let context = try #require(
+            CGContext(
+                data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let pixels = try #require(context.data).bindMemory(to: UInt8.self, capacity: image.width * image.height)
+        return Set(UnsafeBufferPointer(start: pixels, count: image.width * image.height))
+    }
+
+    @Test("A pixel-exact picture stays black and white at a size that is no whole multiple of it")
+    func pixelExactPicture() throws {
+        #expect(try greys(.pixelExact) == [0, 255])
+        // Smoothed, the same picture gets grey edges: the check above can tell the two apart.
+        #expect(try greys(.smooth).count > 2)
+    }
+
     @Test("More text makes a dialog taller instead of being cut off")
     func growsWithText() {
         let short = UnibrowDialog(title: "Title", message: "One line.", primary: .init("OK"))
@@ -73,7 +113,7 @@ struct DialogRenderTests {
     func saveDrawings() throws {
         let folder = URL(filePath: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] ?? "")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var shots = DialogGallery.all + DialogGallery.withCode
+        var shots = DialogGallery.all + DialogGallery.withCode + DialogGallery.withPicture
         // Wording far longer than the app's own, and button titles that do not fit one row: nothing may be clipped.
         shots.append((
             "90-long-text",

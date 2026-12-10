@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One dialog, drawn: the island with the face hanging from the top edge (as the notch hangs from the screen), the
-/// title, the message, an optional detail line, code, footnote or progress, and the buttons. A fixed width; the height follows the
+/// title, the message, an optional picture, detail line, link, code, footnote or progress, and the buttons. A fixed width; the height follows the
 /// text, so larger text makes the dialog taller instead of clipping.
 struct DialogView: View {
     let dialog: UnibrowDialog
@@ -20,9 +20,17 @@ struct DialogView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 22)
+            if let picture = dialog.picture {
+                DialogPicture(picture: picture)
+                    .padding(.top, 16)
+            }
             if let detail = dialog.detail {
                 DialogDetail(text: detail)
                     .padding(.top, 16)
+            }
+            if let link = dialog.link {
+                DialogLink(link: link)
+                    .padding(.top, dialog.detail == nil ? 12 : 8)
             }
             if let code = dialog.code {
                 DialogCode(code: code, spoken: dialog.spokenCode ?? code)

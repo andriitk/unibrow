@@ -1,3 +1,5 @@
+import CoreGraphics
+import Foundation
 import Testing
 @testable import UnibrowApp
 
@@ -60,6 +62,17 @@ struct UnibrowDialogTests {
         #expect(UnibrowDialog.Progress(steps: ["A", "B"], current: 7).current == 1)
         #expect(UnibrowDialog.Progress(steps: ["A", "B"], current: -1).current == 0)
         #expect(UnibrowDialog.Progress(steps: [], current: 3).current == 0)
+    }
+
+    @Test func aPictureAndALinkAreOptionalAndHeardInTheOrderTheyAreDrawn() throws {
+        let plain = UnibrowDialog(title: "Title", message: "Message", detail: "detail", primary: .init("OK"))
+        #expect(plain.picture == nil && plain.link == nil)
+        var dialog = plain
+        dialog.picture = .init(image: try #require(DialogGallery.scanCode), label: "A code to scan")
+        dialog.link = .init("Open the guide", url: try #require(URL(string: "https://example.com/guide")))
+        #expect(dialog.spokenSummary == "Title. Message. A code to scan. detail. Open the guide")
+        #expect(dialog != plain)
+        #expect(dialog.picture?.side == 160 && dialog.picture?.scaling == .smooth)
     }
 
     @Test func voiceOverHearsTheTitleTheMessageTheDetailAndTheStep() {
