@@ -35,6 +35,18 @@ public struct NotchArtwork {
         public init(_ notice: FinishedSession) {
             self = notice.isUpdate ? .update(notice) : .finished(notice)
         }
+
+        /// What the drawing means, for its hover label; the wing has none.
+        var hoverText: String? {
+            switch self {
+            case .wing: nil
+            case .request: "Claude Code is waiting for your answer"
+            case .needsInput: "A background agent is waiting for your input"
+            case .failure: "This session stopped on an error"
+            case .finished: "Claude Code finished its turn"
+            case .update: "Claude Code replied; work still runs in the background"
+            }
+        }
     }
 
     /// Width of each wing beside the camera housing.
@@ -88,6 +100,14 @@ struct RowMark: View {
     @Environment(\.notchArtwork) private var artwork
 
     var body: some View {
+        if let text = slot.hoverText {
+            drawing.hoverLabel(text)
+        } else {
+            drawing
+        }
+    }
+
+    private var drawing: some View {
         artwork.draw(slot).frame(width: artwork.rowWidth).accessibilityHidden(true)
     }
 }

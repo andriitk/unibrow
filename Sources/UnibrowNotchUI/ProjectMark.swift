@@ -12,9 +12,11 @@ struct ProjectMark: View {
         if let projectRoot, ProjectMarks.shared.isOnGitHub(projectRoot) {
             GitHubMark().fill(style: FillStyle(eoFill: false)).frame(width: side, height: side)
                 .accessibilityLabel("GitHub repository")
+                .hoverLabel("A git repository on GitHub")
         } else {
             Image(systemName: "folder.fill").font(.system(size: side - 1))
                 .accessibilityHidden(true)
+                .hoverLabel(projectRoot == nil ? "A folder outside git" : "A git repository, not on GitHub")
         }
     }
 }

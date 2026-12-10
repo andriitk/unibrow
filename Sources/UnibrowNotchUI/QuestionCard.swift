@@ -31,7 +31,9 @@ struct QuestionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            CardHeader(context: context, symbol: "questionmark.bubble", title: "Claude asks")
+            CardHeader(
+                context: context, symbol: "questionmark.bubble", title: "Claude asks",
+                toolLabel: "Claude Code asks you a question")
 
             ForEach(questions) { question in
                 QuestionBlock(
@@ -58,7 +60,7 @@ struct QuestionCard: View {
                         .imageScale(.small)
                 }
                 .buttonStyle(.pill(.quiet))
-                .help("Remove this card and answer in \(context.hostAppName) instead")
+                .hoverLabel("Remove this card and answer in \(context.hostAppName) instead")
 
                 Spacer(minLength: 0)
 
@@ -150,7 +152,7 @@ private struct QuestionBlock: View {
                         .foregroundStyle(.white.opacity(0.4))
                 }
                 .buttonStyle(.plain)
-                .help("Cancel your own answer")
+                .hoverLabel("Cancel your own answer")
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 7)

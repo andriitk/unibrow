@@ -109,7 +109,7 @@ private struct AlertRow: View {
                     .font(.system(size: 9, weight: .bold))
             }
             .buttonStyle(.pill(.quiet))
-            .help("Dismiss")
+            .hoverLabel("Dismiss")
             .opacity(isHovered ? 1 : 0.4)
         }
         .padding(.horizontal, 10)

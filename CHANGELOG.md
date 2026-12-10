@@ -38,6 +38,10 @@ Unibrow comes to the iPhone.
 - A request from a subagent says so next to its title, `Bash ↳ Explore`, with
   the same arrow a session uses for its working subagents; a general-purpose
   one shows its task instead. Hover the name to read the whole task.
+- Hover anything in the notch to read what it is: the session chip shows the
+  whole session ID, the branch chip the whole branch, the drawing what the
+  session is waiting for, the project its folder, the buttons what they do.
+  Tooltips never showed in the notch before.
 
 ## [0.5.0] - 2026-12-08
 
