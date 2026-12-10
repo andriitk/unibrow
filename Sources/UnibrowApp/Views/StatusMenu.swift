@@ -203,8 +203,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var update: Update
         /// The newer release's version, once the daily check or the menu found one.
         var availableVersion: String? = nil
-        /// The first section: an extension's, or "Coming Soon".
-        var section: MenuSection = .comingSoon
+        /// The first section: an extension's; none without one.
+        var section: MenuSection? = nil
         /// The extension's line under the version.
         var buildNote: String? = nil
 
@@ -226,10 +226,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     /// The menu for `state`, top to bottom.
     static func items(for state: MenuState) -> [Item] {
-        var items: [Item] = [.header(state.section.title)]
-        items += state.section.entries.map(Item.entry)
+        var items: [Item] = []
+        if let section = state.section {
+            items += [.header(section.title)] + section.entries.map(Item.entry) + [.separator]
+        }
         items += [
-            .separator,
             .header("Notch"),
             .text(notchStatus(state)),
         ]

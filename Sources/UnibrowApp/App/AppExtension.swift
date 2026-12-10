@@ -81,10 +81,6 @@ public struct MenuSection: Equatable, Sendable {
         self.title = title
         self.entries = entries
     }
-
-    /// The section of a build with no extension.
-    public static let comingSoon = MenuSection(
-        title: "Remote", entries: [.note(title: "Connect iPhone", symbol: "iphone", badge: "Coming Soon")])
 }
 
 /// One entry of ``MenuSection``. `id` comes back in ``AppExtension/perform(_:)``.
@@ -187,7 +183,7 @@ public enum NoticeKind: Sendable, Hashable, CaseIterable {
     }
 }
 
-/// No extension: what the app does on its own.
+/// No extension: the menu has no first section and starts with the notch.
 extension AppExtension? {
-    @MainActor var section: MenuSection { self?.menuSection ?? .comingSoon }
+    @MainActor var section: MenuSection? { self?.menuSection }
 }

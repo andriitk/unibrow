@@ -33,6 +33,8 @@ Unibrow comes to the iPhone.
 
 - The README says the drawings in the released app are the Geezers,
   Unibrow's own.
+- A build from source, which has no iPhone link, no longer shows
+  "Connect iPhone · Coming Soon": its menu starts with the notch.
 
 ## [0.5.0] - 2026-12-08
 
