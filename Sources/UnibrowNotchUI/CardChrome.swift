@@ -63,6 +63,7 @@ struct CardHeader: View {
 
     @ViewBuilder
     private var chips: some View {
+        SourceChip(source: context.request.source)
         if let branch = context.request.branch {
             Chip(text: Chip.shortened(branch), symbol: "arrow.triangle.branch")
                 .hoverLabel(Chip.branchLabel(branch))
@@ -114,7 +115,8 @@ struct CardHeader: View {
 }
 
 /// Who asks when it is a subagent, next to the tool's title, the way the
-/// session rows' ``AgentsLine`` names working agents: `↳ video-producer`.
+/// session rows' ``AgentsLine`` names working agents: `↳ 🤖 video-producer`,
+/// the robot (``RobotGlyph``) saying it is an agent, not a person or a tool.
 /// The type says who it is at a glance; the task and number are in its
 /// hover label. A card from the main agent has none, so its absence means "main".
 struct SubagentAttribution: View {
@@ -124,6 +126,7 @@ struct SubagentAttribution: View {
         HStack(spacing: 4) {
             Image(systemName: "arrow.turn.down.right")
                 .font(.system(size: 8, weight: .semibold))
+            RobotGlyph()
             Text(Self.text(label))
                 .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)

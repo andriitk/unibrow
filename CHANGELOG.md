@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The open notch says what it holds in words beside the camera: up to two of
+  "needs you" (orange), "failed" (red), "working" (blue, with Claude Code's
+  spinner) and "finished" (green), the most urgent first. Closed, it looks as
+  before.
+- Every card shows where its event comes from ("✳ Claude Code").
+- A subagent is marked with a small robot on request cards and in updates.
+- A command waiting for approval sits in its own inset field.
+- An update lists each working subagent on its own line, with its task, a
+  spinner and how long it has been working, instead of a count chip.
+
 ## [1.0.0] - 2026-12-28
 
 Unibrow comes to the iPhone.

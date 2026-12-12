@@ -33,6 +33,7 @@ struct RequestCard: View {
                     .lineLimit(isShowingDetail || review.fitsInHeadline ? nil : 3)
                     .truncationMode(.tail)
                     .textSelection(.enabled)
+                    .modifier(CommandField(isOn: Self.showsCommandField(request.toolName)))
             }
 
             if let caption = summary.caption, !caption.isEmpty {
@@ -136,6 +137,9 @@ struct RequestCard: View {
         }
     }
 
+    /// A command is read in its own inset field, like a line in a terminal.
+    static func showsCommandField(_ toolName: String) -> Bool { noun(for: toolName) == "command" }
+
     /// What "Show full …" reveals.
     static func noun(for toolName: String) -> String {
         switch toolName {
@@ -144,6 +148,29 @@ struct RequestCard: View {
         case "Write", "NotebookEdit": "content"
         case "ExitPlanMode": "plan"
         default: "input"
+        }
+    }
+}
+
+// MARK: - Command field
+
+/// The command inside a subtle inset: rounded, a little lighter than the card.
+private struct CommandField: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(.white.opacity(0.07))
+                )
+        } else {
+            content
         }
     }
 }

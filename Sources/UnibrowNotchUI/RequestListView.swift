@@ -200,6 +200,7 @@ struct NoticeSection: View {
                 FinishedRow(
                     notice: notice,
                     agents: model.subagents.badge(sessionID: notice.sessionID),
+                    agentRows: model.subagents.rows(sessionID: notice.sessionID),
                     onOpen: { model.open(notice) },
                     onDismiss: { model.dismiss(notice) }
                 )
@@ -212,6 +213,8 @@ struct NoticeSection: View {
 private struct FinishedRow: View {
     let notice: FinishedSession
     let agents: RunningSubagents.Badge?
+    /// The session's working agents, one per row on an update.
+    let agentRows: [RunningSubagents.Row]
     let onOpen: () -> Void
     let onDismiss: () -> Void
 
@@ -221,6 +224,10 @@ private struct FinishedRow: View {
         notice.hostPID.flatMap { NSRunningApplication(processIdentifier: $0) }
     }
 
+    /// An update lists its agents one per row under the blue line, so the
+    /// count chip and the one-line names would only repeat it.
+    private var listsAgents: Bool { notice.isUpdate && !agentRows.isEmpty }
+
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             RowMark(slot: NotchArtwork.Slot(notice))
@@ -229,15 +236,17 @@ private struct FinishedRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 SessionPlaceRow(
                     projectName: notice.projectName, projectRoot: notice.projectRoot, branch: notice.branch,
-                    sessionTag: notice.sessionTag, sessionID: notice.sessionID, agents: agents, hostAppName: hostApp?.localizedName,
+                    sessionTag: notice.sessionTag, sessionID: notice.sessionID, source: notice.source,
+                    agents: listsAgents ? nil : agents, hostAppName: hostApp?.localizedName,
                     since: notice.finishedAt, onOpen: onOpen)
-                if let agents { AgentsLine(agents: agents) }
+                if !listsAgents, let agents { AgentsLine(agents: agents) }
                 if let line = notice.updateLine {
                     Text(line)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(NotchIndicator.updateTint)
                         .lineLimit(1)
                 }
+                if listsAgents { SubagentRows(rows: agentRows) }
                 if let summary = notice.summary {
                     Text(summary)
                         .font(.system(size: 11))
