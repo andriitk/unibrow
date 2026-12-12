@@ -4,20 +4,6 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Changed
-
-- The open notch says what it holds in words beside the camera: up to two of
-  "needs you" (orange), "failed" (red), "working" (blue, with Claude Code's
-  spinner) and "finished" (green), the most urgent first. Closed, it looks as
-  before.
-- Every card shows where its event comes from ("✳ Claude Code").
-- A subagent is marked with a small robot on request cards and in updates.
-- A command waiting for approval sits in its own inset field.
-- An update lists each working subagent on its own line, with its task, a
-  spinner and how long it has been working, instead of a count chip.
-
 ## [1.0.0] - 2026-12-28
 
 Unibrow comes to the iPhone.
@@ -48,12 +34,25 @@ Unibrow comes to the iPhone.
 - A build from source, which has no iPhone link, no longer shows
   "Connect iPhone · Coming Soon": its menu starts with the notch.
 - A request from a subagent says so next to its title, `Bash ↳ Explore`, with
-  the same arrow a session uses for its working subagents; a general-purpose
-  one shows its task instead. Hover the name to read the whole task.
+  the same arrow a session uses for its working subagents, and a small robot:
+  `Bash ↳ 🤖 general-purpose`. It always names the agent's type; hover it to
+  read the whole task, even for an agent that started before the app.
 - Hover anything in the notch to read what it is: the session chip shows the
   whole session ID, the branch chip the whole branch, the drawing what the
   session is waiting for, the project its folder, the buttons what they do.
   Tooltips never showed in the notch before.
+- The open notch says what it holds in words beside the camera: up to two of
+  "needs you" (orange), "failed" (red), "working" (blue, with Claude Code's
+  spinner) and "finished" (green), the most urgent first. Closed, it looks as
+  before; open, the drawing and the pill make room for these words.
+- Every card shows where its event comes from ("✳ Claude Code").
+- A command waiting for approval sits in its own inset field.
+- An update lists each working subagent on its own line, with its type, task,
+  a spinner and how long it has been working, instead of a count chip. A row
+  goes away as soon as its agent ends; when the last one ends, the update
+  becomes a finish.
+- A card names its project by the folder the session started in, not the
+  folder it moved to later.
 
 ## [0.5.0] - 2026-12-08
 
