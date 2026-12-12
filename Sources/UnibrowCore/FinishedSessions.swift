@@ -19,6 +19,40 @@ public struct BackgroundWork: Sendable, Hashable {
     /// started later). At most `maxNames`.
     public let listedAgents: [ListedAgent]
 
+    /// The running background tasks `background_tasks` listed (shells,
+    /// monitors, …), not the shells a waiting subagent waits on: one per
+    /// task in `tasks`. At most `maxNames`.
+    public let listedTasks: [ListedTask]
+
+    /// A background task as `background_tasks` lists it, escaped for display:
+    /// `{"id":"b1","type":"shell","description":"Wait two minutes","command":"sleep 120"}`.
+    public struct ListedTask: Sendable, Hashable {
+        /// The task's `id`, the shell's `backgroundTaskId`.
+        public let id: String?
+        /// `shell`, `monitor`, …
+        public let type: String?
+        /// What it is for, as Claude Code described it.
+        public let description: String?
+        /// The command a shell runs.
+        public let command: String?
+
+        public init(id: String?, type: String?, description: String?, command: String?) {
+            self.id = id
+            self.type = type
+            self.description = description
+            self.command = command
+        }
+
+        /// Untrusted task text for display, at most `limit` characters, with
+        /// line breaks and control characters shown escaped (one line); a
+        /// description keeps its first line only.
+        static func line(_ text: String?, limit: Int, firstLineOnly: Bool = false) -> String? {
+            guard let text else { return nil }
+            let shown = ElicitationRequest.display(firstLineOnly ? ToolSummary.firstLine(of: text) : text, limit: limit).text
+            return shown.isEmpty ? nil : shown
+        }
+    }
+
     /// An agent as `background_tasks` lists it, escaped for display.
     public struct ListedAgent: Sendable, Hashable {
         /// The task's `id`, which is the subagent's `agent_id`.
@@ -37,12 +71,19 @@ public struct BackgroundWork: Sendable, Hashable {
 
     public static let maxNames = 16
 
-    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = [], listedAgents: [ListedAgent] = []) {
+    public init(
+        agents: Int = 0, tasks: Int = 0, agentNames: [String] = [], listedAgents: [ListedAgent] = [],
+        listedTasks: [ListedTask] = []
+    ) {
         self.agents = max(0, agents)
         self.tasks = max(0, tasks)
         self.agentNames = Array(agentNames.prefix(Self.maxNames))
         self.listedAgents = Array(listedAgents.prefix(Self.maxNames))
+        self.listedTasks = Array(listedTasks.prefix(Self.maxNames))
     }
+
+    /// The longest task command or description kept; the row shows one line of it.
+    public static let maxTaskTextLength = 240
 
     public var isEmpty: Bool { agents == 0 && tasks == 0 }
     public var total: Int { agents + tasks }
@@ -66,7 +107,7 @@ public struct BackgroundWork: Sendable, Hashable {
         var names: [String] = []
         var listed: [ListedAgent] = []
         var listedAgents: Set<String> = []
-        var others: [String?] = []
+        var others: [ListedTask] = []
         for task in list {
             if let status = task["status"]?.stringValue?.lowercased(), Self.endedStatuses.contains(status) { continue }
             if Self.isAmbient(task) { continue }
@@ -78,19 +119,27 @@ public struct BackgroundWork: Sendable, Hashable {
                 let type = task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
                 if let name = description ?? type { names.append(name) }
                 listed.append(ListedAgent(id: task["id"]?.stringValue, type: type, description: description))
-            default: others.append(task["id"]?.stringValue)
+            default:
+                others.append(ListedTask(
+                    id: task["id"]?.stringValue,
+                    type: task["type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 },
+                    description: ListedTask.line(
+                        task["description"]?.stringValue, limit: Self.maxTaskTextLength, firstLineOnly: true),
+                    command: ListedTask.line(task["command"]?.stringValue, limit: Self.maxTaskTextLength)))
             }
         }
         var owned: Set<String> = []
         for agent in waiting where !listedAgents.contains(agent.id) {
-            let shells = agent.shells.filter { shell in !owned.contains(shell) && others.contains { $0 == shell } }
+            let shells = agent.shells.filter { shell in !owned.contains(shell) && others.contains { $0.id == shell } }
             guard !shells.isEmpty else { continue }
             owned.formUnion(shells)
             agents += 1
             let note = shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
             names.append(RunningSubagents.name(agent.description ?? agent.type ?? "agent", waiting: note))
         }
-        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names, listedAgents: listed)
+        // A waiting agent's shells are its work, shown on its row: not tasks of their own.
+        let tasks = others.filter { $0.id.map { !owned.contains($0) } ?? true }
+        self.init(agents: agents, tasks: tasks.count, agentNames: names, listedAgents: listed, listedTasks: tasks)
     }
 
     /// Claude Code's own session plumbing, not work the turn waits for: the
@@ -127,7 +176,8 @@ public struct BackgroundWork: Sendable, Hashable {
         } else if agents <= listedAgents.count {
             return nil
         }
-        return BackgroundWork(agents: agents - 1, tasks: tasks, agentNames: names, listedAgents: listed)
+        return BackgroundWork(
+            agents: agents - 1, tasks: tasks, agentNames: names, listedAgents: listed, listedTasks: listedTasks)
     }
 
     /// "2 agents still working", "1 background task still running",

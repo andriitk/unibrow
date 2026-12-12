@@ -93,6 +93,8 @@ struct FinishedSessionsTests {
     static let endedShell = #"{"id":"b2","type":"shell","status":"completed","description":"make test","command":"make test"}"#
 
     static let listedAgent = BackgroundWork.ListedAgent(id: "a1", type: "Explore", description: "Review the diff")
+    static let listedShell = BackgroundWork.ListedTask(
+        id: "b1", type: "shell", description: "tail logs", command: "tail -f /var/log/syslog")
 
     @Test("A turn that ends while background agents run is an update, not a finish")
     func updateWithAgents() throws {
@@ -107,7 +109,7 @@ struct FinishedSessionsTests {
     @Test("A background shell makes an update too")
     func updateWithShell() throws {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundShell)]")))
-        #expect(notice.kind == .update(BackgroundWork(tasks: 1)))
+        #expect(notice.kind == .update(BackgroundWork(tasks: 1, listedTasks: [Self.listedShell])))
         #expect(notice.updateLine == "Claude Code replied · 1 background task still running")
     }
 
@@ -131,10 +133,14 @@ struct FinishedSessionsTests {
         #expect(
             notice.backgroundWork?.namedPhrase
                 == "2 agents and 1 background task still working: Review the diff · Site 2.0 designer, round 4 (waiting on 1 shell)")
+        // The waiting agent's shell is its work, on its own row: never a task row too.
+        #expect(notice.backgroundWork?.listedTasks == [Self.listedShell])
+        #expect(subagents.rows(for: notice).map(\.name) == ["designer", "Explore", "Bash"])
+        #expect(subagents.rows(for: notice).map(\.kind) == [.agent, .agent, .task])
 
         // Its shell is not listed any more: it does not count.
         let over = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundShell)]"), subagents: subagents))
-        #expect(over.kind == .update(BackgroundWork(tasks: 1)))
+        #expect(over.kind == .update(BackgroundWork(tasks: 1, listedTasks: [Self.listedShell])))
     }
 
     @Test("An agent without a task goes by its type; one without either only counts")
@@ -192,6 +198,29 @@ struct FinishedSessionsTests {
         #expect(sessions.items.first { $0.sessionID == "d" }?.kind == .finished)
     }
 
+    // As Claude Code 2.1.346 sends it (captured from a real session): a shell and an agent.
+    static let realStop = #"[{"id":"bzmcf3fg9","type":"shell","status":"running","description":"Wait two minutes for the probe","command":"sleep 120"},{"id":"a6f0","type":"subagent","status":"running","description":"Probe helper","agent_type":"general-purpose"}]"#
+
+    @Test("Every running background task is listed for its own row: what it is for, its command")
+    func listedTasks() throws {
+        let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: Self.realStop)))
+        #expect(work.agents == 1 && work.tasks == 1)
+        #expect(work.listedTasks == [
+            .init(id: "bzmcf3fg9", type: "shell", description: "Wait two minutes for the probe", command: "sleep 120"),
+        ])
+        // A description keeps its first line; a command stays whole, made inert, bounded.
+        let long = String(repeating: "x", count: 500)
+        let messy = try #require(BackgroundWork(stopPayload: Self.stop(
+            tasks: #"[{"id":"b","type":"shell","status":"running","command":"make test\nmake lint \#(long)"}]"#)))
+        let command = try #require(messy.listedTasks.first?.command)
+        // The whole command for the hover (the row shows its first line), cut at the limit.
+        #expect(command.hasPrefix("make test\nmake lint xxx") && command.hasSuffix("…"))
+        #expect(messy.listedTasks.first?.description == nil)
+        let wide = try #require(BackgroundWork(stopPayload: Self.stop(
+            tasks: #"[{"id":"b","type":"shell","status":"running","command":"\#(long)"}]"#)))
+        #expect((wide.listedTasks.first?.command?.count ?? 0) <= BackgroundWork.maxTaskTextLength + 1)
+    }
+
     @Test("Nothing running, only ended tasks, or no background_tasks at all: finished", arguments: ["[]", "[\(endedShell)]", nil] as [String?])
     func finishedWhenNothingRuns(tasks: String?) throws {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: tasks)))
@@ -203,7 +232,12 @@ struct FinishedSessionsTests {
     func taskTypes() throws {
         let tasks = #"[{"id":"t","type":"teammate","status":"running"},{"id":"m","type":"MCP task"},{"id":"w","type":"workflow","status":"pending"}]"#
         let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
-        #expect(work == BackgroundWork(agents: 1, tasks: 2, listedAgents: [.init(id: "t", type: nil, description: nil)]))
+        #expect(work == BackgroundWork(
+            agents: 1, tasks: 2, listedAgents: [.init(id: "t", type: nil, description: nil)],
+            listedTasks: [
+                .init(id: "m", type: "MCP task", description: nil, command: nil),
+                .init(id: "w", type: "workflow", description: nil, command: nil),
+            ]))
     }
 
     // Claude Code's watch on an artifact the session published, as the Stop
@@ -223,7 +257,9 @@ struct FinishedSessionsTests {
         let monitor = #"{"id":"m","type":"monitor","status":"running","description":"watch the deploy log"}"#
         let tasks = "[\(Self.artifactWatch),\(ambient),\(monitor),\(Self.backgroundAgent)]"
         let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
-        #expect(work == BackgroundWork(agents: 1, tasks: 1, agentNames: ["Review the diff"], listedAgents: [Self.listedAgent]))
+        #expect(work == BackgroundWork(
+            agents: 1, tasks: 1, agentNames: ["Review the diff"], listedAgents: [Self.listedAgent],
+            listedTasks: [.init(id: "m", type: "monitor", description: "watch the deploy log", command: nil)]))
     }
 
     @Test("The real finish replaces the session's update: one notice per session")

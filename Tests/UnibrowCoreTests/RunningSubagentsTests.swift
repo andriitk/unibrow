@@ -87,6 +87,35 @@ struct RunningSubagentsTests {
         #expect(agents.rows(for: FinishedSession(sessionID: "s1", cwd: "/p")).map(\.id) == ["seen"])
     }
 
+    @Test("An update's rows: agents first, then each background task as Bash with what it is for, timed from its start")
+    func taskRows() throws {
+        let start = Date(timeIntervalSinceReferenceDate: 5_000)
+        var agents = RunningSubagents()
+        agents.handle(.subagentStart, payload: Self.payload(agent: "a1", type: "designer"), now: start)
+        agents.handle(.postToolUse, payload: Self.payload(extra: [
+            "tool_name": .string("Bash"),
+            "tool_response": .object(["backgroundTaskId": .string("b1")]),
+        ]), now: start + 3)
+        let stop = try HookPayload(data: Data(#"""
+        {"session_id":"s1","cwd":"/p","hook_event_name":"Stop","background_tasks":[
+         {"id":"b1","type":"shell","status":"running","description":"Wait two minutes","command":"sleep 120"},
+         {"id":"b2","type":"shell","status":"running","command":"tail -f log"},
+         {"id":"m1","type":"monitor","status":"running","description":"watch the deploy"},
+         {"id":"a1","type":"subagent","status":"running","agent_type":"designer"}]}
+        """#.utf8))
+        let notice = try #require(FinishedSession(stopPayload: stop, subagents: agents))
+        let rows = agents.rows(for: notice)
+        #expect(rows.map(\.kind) == [.agent, .task, .task, .task])
+        #expect(rows.map(\.name) == ["designer", "Bash", "Bash", "monitor"])
+        #expect(rows.map(\.description) == [nil, "Wait two minutes", "tail -f log", "watch the deploy"])
+        #expect(rows[1].command == "sleep 120")
+        #expect(rows[1].startedAt == start + 3)
+        #expect(rows[2].startedAt == nil)
+        let allRunning = rows.allSatisfy { $0.isRunning }
+        #expect(allRunning)
+        #expect(notice.backgroundWork?.total == rows.count)
+    }
+
     @Test("A card names the subagent's type; a number appears once a second of that type starts")
     func labelNumbersByStartOrder() {
         var agents = Self.started(["a"], type: "general-purpose")

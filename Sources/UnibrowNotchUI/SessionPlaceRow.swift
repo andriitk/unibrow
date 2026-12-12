@@ -128,7 +128,8 @@ struct AgentsLine: View {
     }
 }
 
-/// An update's working agents, one per row under its blue line:
+/// An update's working agents, then its background tasks, one per row under its blue line:
+/// `↳ >_ Bash  Wait two minutes   ✻ 1m` for a task,
 /// `↳ 🤖 general-purpose  Notch states audit   ✻ 4m`. A running agent has
 /// the blue working spinner; one that waits on a shell says so instead.
 /// At most `maxShown` rows, then `+N more`; every agent is in the hover label.
@@ -163,8 +164,10 @@ private struct SubagentRow: View {
             Image(systemName: "arrow.turn.down.right")
                 .font(.system(size: 8, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.45))
-            RobotGlyph()
-                .foregroundStyle(.white.opacity(0.55))
+            Group {
+                if row.kind == .task { TerminalGlyph() } else { RobotGlyph() }
+            }
+            .foregroundStyle(.white.opacity(0.55))
             Text(row.name)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.white.opacity(0.8))
@@ -206,8 +209,15 @@ private struct SubagentRow: View {
 }
 
 extension SubagentRows {
-    /// `Subagent general-purpose #2: Notch states audit, working since 17:03:12`.
+    /// `Subagent general-purpose #2: Notch states audit, working since 17:03:12`;
+    /// for a task `Background Bash: Wait two minutes` and its command on the next line.
     static func label(_ row: RunningSubagents.Row) -> String {
+        if row.kind == .task {
+            let what = row.description.map { "Background \(row.name): \($0)" } ?? "Background \(row.name)"
+            let command = row.command.flatMap { $0 == row.description ? nil : "\n$ \($0)" } ?? ""
+            let since = row.startedAt.map { "\nRunning since \(CardHeader.clock($0))" } ?? ""
+            return what + command + since
+        }
         let who = row.description.map { "Subagent \(row.name): \($0)" } ?? "Subagent \(row.name)"
         let state = row.waitingNote ?? row.startedAt.map { "working since \(CardHeader.clock($0))" } ?? "working"
         return "\(who), \(state)"

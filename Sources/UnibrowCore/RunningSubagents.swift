@@ -111,16 +111,36 @@ public struct RunningSubagents: Sendable, Equatable {
     /// its type (with its number when several of that type started), its
     /// task when known, since when it works, and whether it waits on a shell.
     public struct Row: Sendable, Equatable, Identifiable {
-        /// `agent_id`.
+        /// An agent's row, or a background task's (a shell, a monitor, …).
+        public enum Kind: Sendable, Equatable { case agent, task }
+
+        public let kind: Kind
+        /// `agent_id`, or the task's `id`.
         public let id: String
-        /// `general-purpose #2`; `agent` when the type is unknown.
+        /// `general-purpose #2`, `agent` when the type is unknown; `Bash` for a shell, else the task's type.
         public let name: String
-        /// The task it was started with; `nil` until a hook tells it.
+        /// The agent's task, or what the background task is for (else its
+        /// command); `nil` until a hook tells it.
         public let description: String?
-        /// When this app saw it start; `nil` for an agent known only from an update's list.
+        /// A shell's command, for its hover label.
+        public let command: String?
+        /// When this app saw it start; `nil` when it started before the app or is known only from an update's list.
         public let startedAt: Date?
         /// `waiting on 1 shell`, or `nil` while it runs.
         public let waitingNote: String?
+
+        public init(
+            kind: Kind = .agent, id: String, name: String, description: String?, command: String? = nil,
+            startedAt: Date?, waitingNote: String?
+        ) {
+            self.kind = kind
+            self.id = id
+            self.name = name
+            self.description = description
+            self.command = command
+            self.startedAt = startedAt
+            self.waitingNote = waitingNote
+        }
 
         /// Running now, not waiting on a shell it started.
         public var isRunning: Bool { waitingNote == nil }
@@ -135,7 +155,7 @@ public struct RunningSubagents: Sendable, Equatable {
         }
     }
 
-    /// The rows of an update: every agent this app saw start in the
+    /// The rows of an update, agents first, then background tasks: every agent this app saw start in the
     /// session, then those the update's `background_tasks` listed that it
     /// never saw (the app started later), by type and task as listed, then
     /// one `agent` row for each agent the update counts but nobody named. So
@@ -160,6 +180,13 @@ public struct RunningSubagents: Sendable, Equatable {
                 rows.append(Row(id: "unnamed-\(index)", name: "agent", description: nil, startedAt: nil, waitingNote: nil))
             }
         }
+        // Then the background tasks, after every agent: `Bash  Wait two minutes`.
+        for (index, task) in work.listedTasks.enumerated() {
+            rows.append(Row(
+                kind: .task, id: task.id ?? "task-\(index)", name: task.type == "shell" ? "Bash" : task.type ?? "task",
+                description: task.description ?? task.command, command: task.command,
+                startedAt: taskStart(sessionID: notice.sessionID, taskID: task.id), waitingNote: nil))
+        }
         return rows
     }
 
@@ -182,6 +209,10 @@ public struct RunningSubagents: Sendable, Equatable {
         var descriptions: [String: String] = [:]
         /// Agent IDs in `descriptions`, oldest first.
         var described: [String] = []
+        /// Background task ID → when its `PostToolUse` arrived (it started then).
+        var shellStarts: [String: Date] = [:]
+        /// Task IDs in `shellStarts`, oldest first.
+        var shellOrder: [String] = []
     }
 
     private var started: [String: Started] = [:]
@@ -194,6 +225,8 @@ public struct RunningSubagents: Sendable, Equatable {
     public static let maxSessions = 100
     public static let maxDescriptionLength = 60
     public static let maxShellsPerAgent = 16
+    /// Background task start times kept per session.
+    public static let maxShellsPerSession = 64
     /// How much of a badge's text the names may take before `+N more`.
     public static let maxBadgeNamesLength = 72
     /// How many agents a badge's help lists before `+N more`.
@@ -314,7 +347,7 @@ public struct RunningSubagents: Sendable, Equatable {
             startedSessions.removeAll { $0 == sessionID }
             return sessions.removeValue(forKey: sessionID) != nil
         default:
-            if event == .postToolUse { changed = noteToolResult(payload, sessionID: sessionID) }
+            if event == .postToolUse { changed = noteToolResult(payload, sessionID: sessionID, now: now) }
             // Any other event from inside a subagent shows it is alive.
             if let id = payload.agentID, var agents = sessions[sessionID],
                let index = agents.firstIndex(where: { $0.id == id })
@@ -333,7 +366,26 @@ public struct RunningSubagents: Sendable, Equatable {
     /// What a `PostToolUse` says about subagents: the task of the agent an
     /// `Agent` call started, and the background shell a subagent's call
     /// started.
-    private mutating func noteToolResult(_ payload: HookPayload, sessionID: String) -> Bool {
+    /// When a background task started, as far as the app saw it; `nil` when it started before the app.
+    public func taskStart(sessionID: String, taskID: String?) -> Date? {
+        taskID.flatMap { started[sessionID]?.shellStarts[$0] }
+    }
+
+    private mutating func noteShellStart(_ id: String, sessionID: String, now: Date) {
+        remember(sessionID) { session in
+            guard session.shellStarts[id] == nil else { return }
+            session.shellStarts[id] = now
+            session.shellOrder.append(id)
+            if session.shellOrder.count > Self.maxShellsPerSession {
+                for dropped in session.shellOrder.prefix(session.shellOrder.count - Self.maxShellsPerSession) {
+                    session.shellStarts[dropped] = nil
+                }
+                session.shellOrder.removeFirst(session.shellOrder.count - Self.maxShellsPerSession)
+            }
+        }
+    }
+
+    private mutating func noteToolResult(_ payload: HookPayload, sessionID: String, now: Date) -> Bool {
         guard let response = payload.raw["tool_response"] else { return false }
         var changed = false
         if payload.toolName == "Agent" || payload.toolName == "Task",
@@ -341,6 +393,9 @@ public struct RunningSubagents: Sendable, Equatable {
            let text = response["description"]?.stringValue ?? payload.toolInput?["description"]?.stringValue
         {
             changed = describe(agentID, as: text, sessionID: sessionID)
+        }
+        if let shell = response["backgroundTaskId"]?.stringValue, !shell.isEmpty {
+            noteShellStart(shell, sessionID: sessionID, now: now)
         }
         if let owner = payload.agentID, let shell = response["backgroundTaskId"]?.stringValue, !shell.isEmpty,
            var agents = sessions[sessionID], let index = agents.firstIndex(where: { $0.id == owner }),

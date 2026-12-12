@@ -51,6 +51,10 @@ Unibrow comes to the iPhone.
   a spinner and how long it has been working, instead of a count chip. A row
   goes away as soon as its agent ends; when the last one ends, the update
   becomes a finish.
+- Each background task an update waits on (a shell Claude Code left
+  running) has its own line too, after the agents: a small terminal, `Bash`,
+  what it is for or its command, a spinner and its age. Hover it for the
+  whole command.
 - A card names its project by the folder the session started in, not the
   folder it moved to later.
 
