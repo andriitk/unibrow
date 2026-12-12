@@ -739,6 +739,7 @@ final class AppModel: NotchHost {
         else { return }
         notice.branch = message.branch
         notice.projectRoot = message.projectRoot
+        notice.startFolder = inbox.origins.folder(sessionID: notice.sessionID)
         Task {
             let app = await Self.hostApp(for: message, hookPID: hookPID)
             notice.hostPID = app?.processIdentifier
@@ -758,6 +759,7 @@ final class AppModel: NotchHost {
         var alert = alert
         alert.branch = message.branch
         alert.projectRoot = message.projectRoot
+        alert.startFolder = inbox.origins.folder(sessionID: alert.sessionID)
         Task {
             let app = await Self.hostApp(for: message, hookPID: hookPID)
             alert.hostPID = app?.processIdentifier

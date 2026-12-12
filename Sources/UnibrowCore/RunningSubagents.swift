@@ -61,8 +61,8 @@ public struct RunningSubagents: Sendable, Equatable {
         /// Its turn ended while `shells` still run.
         public var isWaiting = false
 
-        /// ` (waiting on 1 shell)`, or nothing while it runs.
-        var waitingNote: String? {
+        /// `waiting on 1 shell`, or nothing while it runs.
+        public var waitingNote: String? {
             guard isWaiting else { return nil }
             return shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
         }
@@ -105,6 +105,62 @@ public struct RunningSubagents: Sendable, Equatable {
         public var name: String { type + numberSuffix }
         /// What leads on a card: the task, else `name`.
         public var title: String { description ?? name }
+    }
+
+    /// One working agent as a line of its own, for a session's update:
+    /// its type (with its number when several of that type started), its
+    /// task when known, since when it works, and whether it waits on a shell.
+    public struct Row: Sendable, Equatable, Identifiable {
+        /// `agent_id`.
+        public let id: String
+        /// `general-purpose #2`; `agent` when the type is unknown.
+        public let name: String
+        /// The task it was started with; `nil` until a hook tells it.
+        public let description: String?
+        /// When this app saw it start; `nil` for an agent known only from an update's list.
+        public let startedAt: Date?
+        /// `waiting on 1 shell`, or `nil` while it runs.
+        public let waitingNote: String?
+
+        /// Running now, not waiting on a shell it started.
+        public var isRunning: Bool { waitingNote == nil }
+    }
+
+    /// The session's working agents, one row each, oldest first.
+    public func rows(sessionID: String) -> [Row] {
+        agents(sessionID: sessionID).map { agent in
+            Row(
+                id: agent.id, name: typeName(of: agent, sessionID: sessionID), description: agent.description,
+                startedAt: agent.startedAt, waitingNote: agent.waitingNote)
+        }
+    }
+
+    /// The rows of an update: every agent this app saw start in the
+    /// session, then those the update's `background_tasks` listed that it
+    /// never saw (the app started later), by type and task as listed, then
+    /// one `agent` row for each agent the update counts but nobody named. So
+    /// an update that says "2 agents still working" has two rows. A finished
+    /// session's rows are only the agents seen.
+    public func rows(for notice: FinishedSession) -> [Row] {
+        var rows = rows(sessionID: notice.sessionID)
+        guard let work = notice.backgroundWork else { return rows }
+        let seen = Set(rows.map(\.id))
+        for (index, agent) in work.listedAgents.enumerated() where agent.id.map({ !seen.contains($0) }) ?? true {
+            // What the app learned of it since (its type and task, `learn`) fills what the list left out.
+            let type = agent.type ?? agent.id.flatMap { started[notice.sessionID]?.entries[$0]?.type }
+            let name = type.map { label(sessionID: notice.sessionID, agentID: agent.id, agentType: $0)?.name ?? $0 }
+            rows.append(Row(
+                id: agent.id ?? "listed-\(index)", name: name ?? "agent",
+                description: agent.description ?? description(sessionID: notice.sessionID, agentID: agent.id),
+                startedAt: nil, waitingNote: nil))
+        }
+        let unnamed = min(work.agents, BackgroundWork.maxNames) - rows.count
+        if unnamed > 0 {
+            for index in 0..<unnamed {
+                rows.append(Row(id: "unnamed-\(index)", name: "agent", description: nil, startedAt: nil, waitingNote: nil))
+            }
+        }
+        return rows
     }
 
     /// Agents per session, oldest first.
@@ -391,6 +447,17 @@ public struct RunningSubagents: Sendable, Equatable {
         agents[index].description = description
         sessions[sessionID] = agents
         return true
+    }
+
+    /// What Claude Code's own record says of an agent this value never saw
+    /// start (`SubagentMeta`): its type and task. Changes nothing it knows.
+    @discardableResult
+    public mutating func learn(sessionID: String, agentID: String, type: String?, description: String?) -> Bool {
+        guard !agentID.isEmpty else { return false }
+        let known = started[sessionID]?.entries[agentID] != nil
+        if !known { number(id: agentID, type: Self.displayType(type), sessionID: sessionID) }
+        let described = description.map { describe(agentID, as: $0, sessionID: sessionID) } ?? false
+        return described || (!known && started[sessionID]?.entries[agentID] != nil)
     }
 
     /// Drops agents not heard from for `maxAge`.

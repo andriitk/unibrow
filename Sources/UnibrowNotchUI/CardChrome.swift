@@ -63,6 +63,7 @@ struct CardHeader: View {
 
     @ViewBuilder
     private var chips: some View {
+        SourceChip(source: context.request.source)
         if let branch = context.request.branch {
             Chip(text: Chip.shortened(branch), symbol: "arrow.triangle.branch")
                 .hoverLabel(Chip.branchLabel(branch))
@@ -114,9 +115,10 @@ struct CardHeader: View {
 }
 
 /// Who asks when it is a subagent, next to the tool's title, the way the
-/// session rows' ``AgentsLine`` names working agents: `↳ video-producer`.
-/// The type says who it is at a glance; the task and number are in its
-/// hover label. A card from the main agent has none, so its absence means "main".
+/// session rows' ``AgentsLine`` names working agents: `↳ 🤖 video-producer`,
+/// the robot (``RobotGlyph``) saying it is an agent, not a person or a tool.
+/// The type says who it is at a glance, for every type, generic ones too;
+/// the task is in its hover label. A card from the main agent has none, so its absence means "main".
 struct SubagentAttribution: View {
     let label: RunningSubagents.Label
 
@@ -124,6 +126,7 @@ struct SubagentAttribution: View {
         HStack(spacing: 4) {
             Image(systemName: "arrow.turn.down.right")
                 .font(.system(size: 8, weight: .semibold))
+            RobotGlyph()
             Text(Self.text(label))
                 .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)
@@ -135,22 +138,19 @@ struct SubagentAttribution: View {
         .accessibilityLabel(Self.task(label))
     }
 
-    /// What the hover shows: `Subagent Explore #2: Notch test subagent 2`.
+    /// What the hover shows: `Subagent Explore #2: Notch test subagent 2`;
+    /// the task is always named, or said to be unknown.
     static func task(_ label: RunningSubagents.Label) -> String {
-        guard let description = label.description else { return "Subagent \(label.name)" }
-        return "Subagent \(label.name): \(description)"
+        "Subagent \(label.name): \(label.description ?? unknownTask)"
     }
 
-    /// Types that say nothing about the job; their task names them instead.
-    static let genericTypes: Set<String> = ["general-purpose", "claude"]
+    /// A subagent whose task neither the hooks nor Claude Code's record of it told.
+    static let unknownTask = "task unknown (started before the app)"
 
-    /// `video-producer`, `reviewer #2`; for a generic type the task when it
-    /// is known, `Site 2.0 designer, round 4`, else `general-purpose #2`.
+    /// Always the type: `video-producer`, `reviewer #2`, `general-purpose`.
+    /// The task, generic types' included, is in the hover label (`task`).
     static func text(_ label: RunningSubagents.Label) -> String {
-        if genericTypes.contains(label.type), let description = label.description {
-            return Chip.shortened(description, limit: 26)
-        }
-        return "\(Chip.shortened(label.type))\(label.numberSuffix)"
+        "\(Chip.shortened(label.type))\(label.numberSuffix)"
     }
 }
 

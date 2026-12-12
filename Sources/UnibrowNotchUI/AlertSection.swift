@@ -63,7 +63,7 @@ private struct AlertRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 SessionPlaceRow(
                     projectName: alert.projectName, projectRoot: alert.projectRoot, branch: alert.branch,
-                    sessionTag: alert.sessionTag, sessionID: alert.sessionID, agent: agent, agents: agents, hostAppName: hostApp?.localizedName,
+                    sessionTag: alert.sessionTag, sessionID: alert.sessionID, source: alert.source, agent: agent, agents: agents, hostAppName: hostApp?.localizedName,
                     since: alert.receivedAt, onOpen: onOpen)
                 if let agents { AgentsLine(agents: agents) }
 

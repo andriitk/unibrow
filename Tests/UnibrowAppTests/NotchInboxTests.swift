@@ -339,6 +339,115 @@ struct NotchInboxTests {
         #expect(main.request.agentDescription == nil)
     }
 
+    @Test("A subagent that ends leaves its session's update at once; the last one makes it a finish")
+    func subagentStopShrinksTheUpdate() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        for (id, type) in [("a1", "designer"), ("a2", "Explore")] {
+            try await rig.post(Self.event(.subagentStart, extra: ["agent_id": .string(id), "agent_type": .string(type)]))
+        }
+        let listed: JSONValue = .array(["a1", "a2", "late"].map {
+            .object(["id": .string($0), "type": .string("subagent"), "status": .string("running")])
+        })
+        let stop = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"), "background_tasks": listed,
+        ]))
+        rig.inbox.record(try #require(FinishedSession(stopPayload: stop, subagents: rig.inbox.subagents)))
+        func notice() -> FinishedSession? { rig.inbox.finished.items.first }
+        #expect(notice()?.updateLine == "Claude Code replied · 3 agents still working")
+        #expect(rig.inbox.subagents.rows(for: try #require(notice())).map(\.name) == ["designer", "Explore", "agent"])
+
+        try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("a1"), "agent_type": .string("designer")]))
+        #expect(notice()?.updateLine == "Claude Code replied · 2 agents still working")
+        #expect(rig.inbox.subagents.rows(for: try #require(notice())).map(\.name) == ["Explore", "agent"])
+
+        // One the app never saw start, known only from the Stop's list: matched by its ID.
+        try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("late")]))
+        #expect(rig.inbox.subagents.rows(for: try #require(notice())).map(\.name) == ["Explore"])
+
+        // An agent the update never counted (a subagent's own subagent) changes nothing.
+        try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("nested")]))
+        #expect(notice()?.updateLine == "Claude Code replied · 1 agent still working")
+
+        try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("a2"), "agent_type": .string("Explore")]))
+        #expect(notice()?.kind == .finished)
+        #expect(notice()?.summary == "Claude Code replied · all agents done")
+        #expect(rig.inbox.finished.updateItems.isEmpty)
+    }
+
+    @Test("A subagent the app never saw start is named by Claude Code's record of it, read once")
+    func taskFromClaudeCodesRecord() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ubi-meta-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let transcript = folder.appending(path: "s1.jsonl")
+        try FileManager.default.createDirectory(at: folder.appending(path: "s1/subagents"), withIntermediateDirectories: true)
+        try Data(#"{"agentType":"general-purpose","description":"Notch 1.0.1 hover strip + agent rows","toolUseId":"t"}"#.utf8)
+            .write(to: folder.appending(path: "s1/subagents/agent-aafc01.meta.json"))
+
+        let asked = try await rig.request(HookMessage(
+            event: .permissionRequest,
+            payload: .object([
+                "session_id": .string("s1"), "cwd": .string("/tmp/repo"), "transcript_path": .string(transcript.path),
+                "tool_name": .string("Bash"), "tool_input": .object(["command": .string("ls")]),
+                "agent_id": .string("aafc01"), "agent_type": .string("general-purpose"),
+            ])))
+        defer { close(asked.hook) }
+        #expect(asked.request.agentDescription == "Notch 1.0.1 hover strip + agent rows")
+        #expect(rig.inbox.subagents.label(for: asked.request)?.description == "Notch 1.0.1 hover strip + agent rows")
+
+        // A Stop that lists it by ID alone: its row has the type and task from the record.
+        let stop = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([.object(["id": .string("aafc01"), "type": .string("subagent"), "status": .string("running")])]),
+        ]))
+        let notice = try #require(FinishedSession(stopPayload: stop, subagents: rig.inbox.subagents))
+        let row = try #require(rig.inbox.subagents.rows(for: notice).first)
+        #expect(row.name == "general-purpose")
+        #expect(row.description == "Notch 1.0.1 hover strip + agent rows")
+    }
+
+    @Test("A subagent that stops while its own shell runs still counts as working")
+    func waitingSubagentStillCounts() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        try await rig.post(Self.event(.subagentStart, extra: ["agent_id": .string("a1"), "agent_type": .string("designer")]))
+        try await rig.post(Self.event(.postToolUse, extra: [
+            "agent_id": .string("a1"), "tool_name": .string("Bash"),
+            "tool_response": .object(["backgroundTaskId": .string("sh1")]),
+        ]))
+        let stop = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([.object(["id": .string("a1"), "type": .string("subagent"), "status": .string("running")])]),
+        ]))
+        rig.inbox.record(try #require(FinishedSession(stopPayload: stop, subagents: rig.inbox.subagents)))
+        try await rig.post(Self.event(.subagentStop, extra: [
+            "agent_id": .string("a1"), "agent_type": .string("designer"),
+            "background_tasks": .array([.object(["id": .string("sh1"), "type": .string("shell"), "status": .string("running")])]),
+        ]))
+        #expect(rig.inbox.finished.items.first?.updateLine == "Claude Code replied · 1 agent still working")
+    }
+
+    @Test("A card names the project the session started in, not the folder it moved to")
+    func projectIsTheStartFolder() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        try await rig.post(HookMessage(
+            event: .userPromptSubmit,
+            payload: .object(["session_id": .string("s9"), "cwd": .string("/tmp/Jarvis"), "prompt": .string("hi")])))
+        let asked = try await rig.request(HookMessage(
+            event: .permissionRequest,
+            payload: .object([
+                "session_id": .string("s9"), "cwd": .string("/tmp/Jarvis/memory"), "tool_name": .string("Bash"),
+                "tool_input": .object(["command": .string("ls")]),
+            ])))
+        defer { close(asked.hook) }
+        #expect(asked.request.projectName == "Jarvis")
+        #expect(asked.request.cwd == "/tmp/Jarvis/memory")
+        #expect(rig.inbox.origins.folder(sessionID: "s9") == "/tmp/Jarvis")
+    }
+
     @Test("Notices go away when dismissed, cleared or expired")
     func noticesEnd() throws {
         let rig = try Rig()

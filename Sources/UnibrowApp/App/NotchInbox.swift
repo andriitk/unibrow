@@ -59,6 +59,8 @@ final class NotchInbox {
     /// Subagents working per session. Kept here, and brought up to date before anything else a message does, so a
     /// request that arrives already carries its subagent's task for the card and for the mirror.
     private(set) var subagents = RunningSubagents()
+    /// The folder each session started in, which names its project on every card.
+    private(set) var origins = SessionOrigins()
 
     /// Called on every request that left the list, before the hook hears about it.
     @ObservationIgnored var onRequestClosed: ((PendingRequest) -> Void)?
@@ -177,7 +179,16 @@ final class NotchInbox {
         case .message(let id, let message, let hookPID):
             let payload = HookPayload(raw: message.payload)
             var arrival = Arrival(message: message, payload: payload, hookPID: hookPID)
+            origins.handle(message.event, payload: payload)
             subagents.handle(message.event, payload: payload)
+            learnSubagentTasks(payload)
+            // A subagent that ended for good leaves its session's update at once. The phone hears only of the
+            // last one, when the update turns into a finished notice: one write, not one per agent.
+            if message.event == .subagentStop, let sessionID = payload.sessionID,
+               !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }),
+               let notice = finished.agentEnded(sessionID: sessionID, agentID: payload.agentID), !notice.isUpdate {
+                mirror?.recorded(notice)
+            }
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.
                 if let notice = finished.items.first(where: { $0.sessionID == sessionID }) {
@@ -223,6 +234,28 @@ final class NotchInbox {
 
     // MARK: - Private
 
+    /// Subagents whose task file was already looked for, so each is read at most once.
+    private var taskLookups: Set<String> = []
+    private static let maxTaskLookups = 1_000
+
+    /// Names the subagents this payload mentions whose task is unknown (the app started after they did) from
+    /// Claude Code's own record of them, one small file per agent (`SubagentMeta`).
+    private func learnSubagentTasks(_ payload: HookPayload) {
+        guard let sessionID = payload.sessionID, let transcript = payload.transcriptPath else { return }
+        var ids = payload.agentID.map { [$0] } ?? []
+        for task in payload.raw["background_tasks"]?.arrayValue ?? [] where task["type"]?.stringValue == "subagent" {
+            if let id = task["id"]?.stringValue { ids.append(id) }
+        }
+        for id in ids where subagents.description(sessionID: sessionID, agentID: id) == nil {
+            let key = "\(sessionID)/\(id)"
+            guard !taskLookups.contains(key) else { continue }
+            if taskLookups.count >= Self.maxTaskLookups { taskLookups.removeAll() }
+            taskLookups.insert(key)
+            guard let meta = SubagentMeta.read(transcriptPath: transcript, agentID: id) else { continue }
+            subagents.learn(sessionID: sessionID, agentID: id, type: meta.type, description: meta.description)
+        }
+    }
+
     /// The notch answered a request the mirror showed: the card goes now; the mirror decides what the answer does.
     private func answerShown(_ id: UUID, _ answer: MirrorAnswer) {
         guard close(id, .drop, reporting: .withdrawn) else { return }
@@ -261,6 +294,7 @@ final class NotchInbox {
             return nil
         }
         request.agentDescription = subagents.description(sessionID: request.sessionID, agentID: request.agentID)
+        request.startFolder = origins.folder(sessionID: request.sessionID)
         queue.append(request)
         mirror?.opened(request) { [weak self] decision in self?.answerFromMirror(id, decision) ?? false }
         if let deadline = request.answerDeadline {

@@ -14,13 +14,34 @@ public struct BackgroundWork: Sendable, Hashable {
     /// display; a waiting one reads `Site designer (waiting on 1 shell)`.
     /// At most `maxNames`; `agents` is the whole number.
     public let agentNames: [String]
+    /// The running agents `background_tasks` listed, as listed: what an
+    /// update can still name when this app never saw them start (it was
+    /// started later). At most `maxNames`.
+    public let listedAgents: [ListedAgent]
+
+    /// An agent as `background_tasks` lists it, escaped for display.
+    public struct ListedAgent: Sendable, Hashable {
+        /// The task's `id`, which is the subagent's `agent_id`.
+        public let id: String?
+        /// `agent_type`, when the entry has one.
+        public let type: String?
+        /// The task it was started with (`description`), when the entry has one.
+        public let description: String?
+
+        public init(id: String?, type: String?, description: String?) {
+            self.id = id
+            self.type = type
+            self.description = description
+        }
+    }
 
     public static let maxNames = 16
 
-    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = []) {
+    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = [], listedAgents: [ListedAgent] = []) {
         self.agents = max(0, agents)
         self.tasks = max(0, tasks)
         self.agentNames = Array(agentNames.prefix(Self.maxNames))
+        self.listedAgents = Array(listedAgents.prefix(Self.maxNames))
     }
 
     public var isEmpty: Bool { agents == 0 && tasks == 0 }
@@ -43,6 +64,7 @@ public struct BackgroundWork: Sendable, Hashable {
         guard let list = payload.raw["background_tasks"]?.arrayValue else { return nil }
         var agents = 0
         var names: [String] = []
+        var listed: [ListedAgent] = []
         var listedAgents: Set<String> = []
         var others: [String?] = []
         for task in list {
@@ -52,9 +74,10 @@ public struct BackgroundWork: Sendable, Hashable {
             case "subagent", "teammate":
                 agents += 1
                 if let id = task["id"]?.stringValue { listedAgents.insert(id) }
-                let name = task["description"]?.stringValue.flatMap(RunningSubagents.displayDescription)
-                    ?? task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
-                if let name { names.append(name) }
+                let description = task["description"]?.stringValue.flatMap(RunningSubagents.displayDescription)
+                let type = task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
+                if let name = description ?? type { names.append(name) }
+                listed.append(ListedAgent(id: task["id"]?.stringValue, type: type, description: description))
             default: others.append(task["id"]?.stringValue)
             }
         }
@@ -67,7 +90,7 @@ public struct BackgroundWork: Sendable, Hashable {
             let note = shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
             names.append(RunningSubagents.name(agent.description ?? agent.type ?? "agent", waiting: note))
         }
-        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names)
+        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names, listedAgents: listed)
     }
 
     /// Claude Code's own session plumbing, not work the turn waits for: the
@@ -83,6 +106,28 @@ public struct BackgroundWork: Sendable, Hashable {
         if task["ambient"]?.boolValue == true { return true }
         return task["type"]?.stringValue == "monitor"
             && task["description"]?.stringValue?.hasPrefix(artifactWatchPrefix) == true
+    }
+
+    /// The same work after one of its agents ended for good: the listed
+    /// entry with `agentID` goes, else one listed without an ID, else one of
+    /// the agents counted but not listed. `nil` when the work has no such
+    /// agent (one it never counted, such as an agent's own subagent).
+    public func endingAgent(_ agentID: String?) -> BackgroundWork? {
+        var listed = listedAgents
+        let index = agentID.flatMap { id in listed.firstIndex { $0.id == id } }
+            ?? listed.firstIndex { $0.id == nil }
+        var names = agentNames
+        if let index {
+            // Names were taken from the listed entries first, in order, for each one that had a name.
+            let entry = listed.remove(at: index)
+            if entry.description ?? entry.type != nil {
+                let nameIndex = listedAgents[..<index].filter { $0.description ?? $0.type != nil }.count
+                if nameIndex < names.count { names.remove(at: nameIndex) }
+            }
+        } else if agents <= listedAgents.count {
+            return nil
+        }
+        return BackgroundWork(agents: agents - 1, tasks: tasks, agentNames: names, listedAgents: listed)
     }
 
     /// "2 agents still working", "1 background task still running",
@@ -125,10 +170,14 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     public let sessionID: String
     public let cwd: String
     public let finishedAt: Date
-    public let kind: Kind
+    /// `update` until the session's next `Stop`; its work shrinks as agents end.
+    public internal(set) var kind: Kind
     /// First line of Claude's last message, shortened.
     public let summary: String?
     public var branch: String?
+    /// The folder the session started in (`SessionOrigins`), which names
+    /// the project; `nil` when unknown, and `cwd` names it.
+    public var startFolder: String?
     public var projectRoot: String?
     public var hostPID: Int32?
 
@@ -180,14 +229,16 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     }
 
     public var projectName: String {
-        let name = URL(filePath: cwd).lastPathComponent
+        let name = URL(filePath: startFolder ?? cwd).lastPathComponent
         return name.isEmpty || name == "/" ? "Claude Code" : name
     }
 
     public var sessionTag: String { String(sessionID.prefix(4)) }
 
+    /// Replied while work goes on. An update whose work is all over is
+    /// not one: nothing anywhere shows blue or "still working" for it.
     public var isUpdate: Bool {
-        if case .update = kind { true } else { false }
+        if case .update(let work) = kind { !work.isEmpty } else { false }
     }
 
     /// The background work an update waits on; `nil` for a finished session.
@@ -196,7 +247,7 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     }
 
     /// The update's plain line, "Claude Code replied · 2 agents still
-    /// working"; `nil` for a finished session.
+    /// working"; `nil` for a finished session, or work that is all over.
     public var updateLine: String? {
         guard let phrase = backgroundWork?.phrase else { return nil }
         return "Claude Code replied · \(phrase)"
@@ -266,6 +317,33 @@ public struct FinishedSessions: Sendable, Equatable {
     public mutating func update(sessionID: String, _ change: (inout FinishedSession) -> Void) {
         guard let index = items.firstIndex(where: { $0.sessionID == sessionID }) else { return }
         change(&items[index])
+    }
+
+    /// What an update says once the last agent it waited on ended.
+    public static let allAgentsDone = "Claude Code replied · all agents done"
+
+    /// A subagent of the session ended for good (`SubagentStop`, and it
+    /// waits on no shell): the session's update stops counting it. When
+    /// nothing is left running the update becomes a finished notice at
+    /// once ("all agents done"; the parent's reply, written while the agents
+    /// still ran, is dropped), until the session's next `Stop` replaces it.
+    /// Returns the changed notice; `nil` when nothing changed.
+    @discardableResult
+    public mutating func agentEnded(sessionID: String, agentID: String?, now: Date = .now) -> FinishedSession? {
+        guard let index = items.firstIndex(where: { $0.sessionID == sessionID }),
+              let work = items[index].backgroundWork?.endingAgent(agentID)
+        else { return nil }
+        guard work.isEmpty else {
+            items[index].kind = .update(work)
+            return items[index]
+        }
+        let update = items[index]
+        var finished = FinishedSession(
+            sessionID: update.sessionID, cwd: update.cwd, finishedAt: now, summary: Self.allAgentsDone,
+            branch: update.branch, projectRoot: update.projectRoot, hostPID: update.hostPID)
+        finished.startFolder = update.startFolder
+        items[index] = finished
+        return finished
     }
 
     /// Clears a session's notice when it becomes active again.
