@@ -8,7 +8,7 @@ public enum NotchStatus: Int, CaseIterable, Comparable, Sendable {
     case needsYou
     /// A session that stopped on an error.
     case failed
-    /// A session that replied while its background work goes on.
+    /// An agent or background task still working after its session replied.
     case working
     /// A session that finished its turn.
     case finished
@@ -53,15 +53,17 @@ extension NotchStatus {
 }
 
 extension NotchHost {
-    /// How many of each kind the island holds, counted the way the list's sections are:
-    /// requests and agents waiting for input need you, failed sessions failed,
-    /// updates work on, finished sessions finished.
+    /// How many of each kind the island holds: requests and agents waiting
+    /// for input need you, failed sessions failed, finished sessions
+    /// finished, and working is what the updates' blue lines count, agents
+    /// and background tasks summed, so "3 working" matches "2 agents still
+    /// working" plus "1 agent still working".
     public var statusCounts: [NotchStatus: Int] {
         let failed = alerts.items.filter(\.isFailure).count
         return [
             .needsYou: queue.count + alerts.count - failed,
             .failed: failed,
-            .working: finished.updateItems.count,
+            .working: finished.updateItems.reduce(0) { $0 + ($1.backgroundWork?.total ?? 0) },
             .finished: finished.finishedItems.count,
         ]
     }

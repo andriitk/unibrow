@@ -40,21 +40,33 @@ struct StatusStripTests {
         #expect(NotchStatus.finished.text(count: 1) == "1 finished")
     }
 
-    @Test("The host's counts follow the list: requests and waiting agents need you, failures, updates, finished")
+    @Test("The host's counts: requests and waiting agents need you, failures, the updates' agents and tasks, finished")
     func countsFromHost() {
         let host = RecordingHost()
         #expect(host.statusStrip.isEmpty)
-        host.finished.record(FinishedSession(sessionID: "u1", cwd: "/p", kind: .update(BackgroundWork(agents: 1))))
-        host.finished.record(FinishedSession(sessionID: "u2", cwd: "/p", kind: .update(BackgroundWork(tasks: 1))))
-        #expect(host.statusStrip == [.init(status: .working, count: 2)])
+        host.finished.record(FinishedSession(sessionID: "u1", cwd: "/p", kind: .update(BackgroundWork(agents: 2))))
+        host.finished.record(FinishedSession(sessionID: "u2", cwd: "/p", kind: .update(BackgroundWork(agents: 1, tasks: 1))))
+        // "2 agents still working" + "1 agent and 1 background task still working".
+        #expect(host.statusStrip == [.init(status: .working, count: 4)])
         host.finished.record(FinishedSession(sessionID: "d1", cwd: "/p"))
-        #expect(host.statusStrip == [.init(status: .working, count: 2), .init(status: .finished, count: 1)])
+        #expect(host.statusStrip == [.init(status: .working, count: 4), .init(status: .finished, count: 1)])
         host.alerts.record(SessionAlert(sessionID: "f1", cwd: "/p", kind: .stopFailure(.rateLimit, details: nil)))
-        #expect(host.statusStrip == [.init(status: .failed, count: 1), .init(status: .working, count: 2)])
+        #expect(host.statusStrip == [.init(status: .failed, count: 1), .init(status: .working, count: 4)])
         host.queue.append(Requests.bash)
         host.alerts.record(SessionAlert(sessionID: "w1", cwd: "/p", kind: .needsInput(title: nil, message: "Hi")))
-        #expect(host.statusCounts == [.needsYou: 2, .failed: 1, .working: 2, .finished: 1])
+        #expect(host.statusCounts == [.needsYou: 2, .failed: 1, .working: 4, .finished: 1])
         #expect(host.statusStrip.map(\.text) == ["2 need you", "1 failed"])
+    }
+
+    @Test("An update whose agents all ended counts nothing as working, and its card stays")
+    func allAgentsDone() {
+        let host = RecordingHost()
+        host.finished.record(FinishedSession(sessionID: "u1", cwd: "/p", kind: .update(BackgroundWork(agents: 1))))
+        host.finished.agentEnded(sessionID: "u1", agentID: nil)
+        #expect(host.statusCounts[.working] == 0)
+        #expect(host.statusStrip.isEmpty)
+        #expect(host.finished.updateItems.count == 1)
+        #expect(host.hasContent)
     }
 
     @Test("The working spinner cycles Claude Code's asterisks forth and back")
