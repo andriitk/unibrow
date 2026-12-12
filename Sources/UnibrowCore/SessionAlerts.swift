@@ -74,6 +74,9 @@ public struct SessionAlert: Sendable, Identifiable, Hashable {
     public let kind: Kind
     public let receivedAt: Date
     public var branch: String?
+    /// The folder the session started in (`SessionOrigins`), which names
+    /// the project; `nil` when unknown, and `cwd` names it.
+    public var startFolder: String?
     public var projectRoot: String?
     public var hostPID: Int32?
     /// Set when the hook fired inside a subagent: which one (`agent_id`) and
@@ -123,7 +126,7 @@ public struct SessionAlert: Sendable, Identifiable, Hashable {
     }
 
     public var projectName: String {
-        let name = URL(filePath: cwd).lastPathComponent
+        let name = URL(filePath: startFolder ?? cwd).lastPathComponent
         return name.isEmpty || name == "/" ? "Claude Code" : name
     }
 

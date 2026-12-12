@@ -152,6 +152,9 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     /// First line of Claude's last message, shortened.
     public let summary: String?
     public var branch: String?
+    /// The folder the session started in (`SessionOrigins`), which names
+    /// the project; `nil` when unknown, and `cwd` names it.
+    public var startFolder: String?
     public var projectRoot: String?
     public var hostPID: Int32?
 
@@ -203,7 +206,7 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     }
 
     public var projectName: String {
-        let name = URL(filePath: cwd).lastPathComponent
+        let name = URL(filePath: startFolder ?? cwd).lastPathComponent
         return name.isEmpty || name == "/" ? "Claude Code" : name
     }
 

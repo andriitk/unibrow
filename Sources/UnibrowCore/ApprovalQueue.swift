@@ -22,6 +22,9 @@ public struct PendingRequest: Sendable, Identifiable, Hashable {
     /// `description`), when the app knew it as the request arrived.
     public var agentDescription: String?
     /// Root of the git repository the session works in, if any.
+    /// The folder the session started in (`SessionOrigins`), which names
+    /// the project; `nil` when unknown, and `cwd` names it.
+    public var startFolder: String?
     public var projectRoot: String?
     /// Set for an MCP elicitation (an `Elicitation` hook), which waits in the
     /// queue like a permission request but asks for a form or a URL.
@@ -130,9 +133,10 @@ public struct PendingRequest: Sendable, Identifiable, Hashable {
         }
     }
 
-    /// Project name shown in the UI: the last path component of `cwd`.
+    /// Project name shown in the UI: the last path component of the folder
+    /// the session started in, else of `cwd`.
     public var projectName: String {
-        let name = URL(filePath: cwd).lastPathComponent
+        let name = URL(filePath: startFolder ?? cwd).lastPathComponent
         return name.isEmpty || name == "/" ? "Claude Code" : name
     }
 }
