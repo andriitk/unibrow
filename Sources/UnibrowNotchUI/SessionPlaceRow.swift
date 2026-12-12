@@ -189,12 +189,14 @@ private struct SubagentRow: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(NotchIndicator.updateTint)
             }
-            TimelineView(.periodic(from: .now, by: 30)) { timeline in
-                Text(CardHeader.age(from: row.startedAt, to: timeline.date))
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.4))
-                    .fixedSize()
+            if let startedAt = row.startedAt {
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    Text(CardHeader.age(from: startedAt, to: timeline.date))
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.4))
+                        .fixedSize()
+                }
             }
         }
         .hoverLabel(SubagentRows.label(row))
@@ -207,7 +209,7 @@ extension SubagentRows {
     /// `Subagent general-purpose #2: Notch states audit, working since 17:03:12`.
     static func label(_ row: RunningSubagents.Row) -> String {
         let who = row.description.map { "Subagent \(row.name): \($0)" } ?? "Subagent \(row.name)"
-        let state = row.waitingNote ?? "working since \(CardHeader.clock(row.startedAt))"
+        let state = row.waitingNote ?? row.startedAt.map { "working since \(CardHeader.clock($0))" } ?? "working"
         return "\(who), \(state)"
     }
 }

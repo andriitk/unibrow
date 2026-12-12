@@ -200,7 +200,7 @@ struct NoticeSection: View {
                 FinishedRow(
                     notice: notice,
                     agents: model.subagents.badge(sessionID: notice.sessionID),
-                    agentRows: model.subagents.rows(sessionID: notice.sessionID),
+                    agentRows: model.subagents.rows(for: notice),
                     onOpen: { model.open(notice) },
                     onDismiss: { model.dismiss(notice) }
                 )

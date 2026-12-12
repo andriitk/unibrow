@@ -92,10 +92,13 @@ struct FinishedSessionsTests {
     static let backgroundShell = #"{"id":"b1","type":"shell","status":"running","description":"tail logs","command":"tail -f /var/log/syslog"}"#
     static let endedShell = #"{"id":"b2","type":"shell","status":"completed","description":"make test","command":"make test"}"#
 
+    static let listedAgent = BackgroundWork.ListedAgent(id: "a1", type: "Explore", description: "Review the diff")
+
     @Test("A turn that ends while background agents run is an update, not a finish")
     func updateWithAgents() throws {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundAgent),\(Self.backgroundAgent)]")))
-        #expect(notice.kind == .update(BackgroundWork(agents: 2, agentNames: ["Review the diff", "Review the diff"])))
+        #expect(notice.kind == .update(BackgroundWork(
+            agents: 2, agentNames: ["Review the diff", "Review the diff"], listedAgents: [Self.listedAgent, Self.listedAgent])))
         #expect(notice.updateLine == "Claude Code replied · 2 agents still working")
         #expect(notice.backgroundWork?.namedPhrase == "2 agents still working: Review the diff · Review the diff")
         #expect(notice.summary == "Started the review.")
@@ -161,7 +164,7 @@ struct FinishedSessionsTests {
     func taskTypes() throws {
         let tasks = #"[{"id":"t","type":"teammate","status":"running"},{"id":"m","type":"MCP task"},{"id":"w","type":"workflow","status":"pending"}]"#
         let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
-        #expect(work == BackgroundWork(agents: 1, tasks: 2))
+        #expect(work == BackgroundWork(agents: 1, tasks: 2, listedAgents: [.init(id: "t", type: nil, description: nil)]))
     }
 
     // Claude Code's watch on an artifact the session published, as the Stop
@@ -181,7 +184,7 @@ struct FinishedSessionsTests {
         let monitor = #"{"id":"m","type":"monitor","status":"running","description":"watch the deploy log"}"#
         let tasks = "[\(Self.artifactWatch),\(ambient),\(monitor),\(Self.backgroundAgent)]"
         let work = try #require(BackgroundWork(stopPayload: Self.stop(tasks: tasks)))
-        #expect(work == BackgroundWork(agents: 1, tasks: 1, agentNames: ["Review the diff"]))
+        #expect(work == BackgroundWork(agents: 1, tasks: 1, agentNames: ["Review the diff"], listedAgents: [Self.listedAgent]))
     }
 
     @Test("The real finish replaces the session's update: one notice per session")

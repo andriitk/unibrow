@@ -117,8 +117,8 @@ public struct RunningSubagents: Sendable, Equatable {
         public let name: String
         /// The task it was started with; `nil` until a hook tells it.
         public let description: String?
-        /// When this app saw it start.
-        public let startedAt: Date
+        /// When this app saw it start; `nil` for an agent known only from an update's list.
+        public let startedAt: Date?
         /// `waiting on 1 shell`, or `nil` while it runs.
         public let waitingNote: String?
 
@@ -133,6 +133,30 @@ public struct RunningSubagents: Sendable, Equatable {
                 id: agent.id, name: typeName(of: agent, sessionID: sessionID), description: agent.description,
                 startedAt: agent.startedAt, waitingNote: agent.waitingNote)
         }
+    }
+
+    /// The rows of an update: every agent this app saw start in the
+    /// session, then those the update's `background_tasks` listed that it
+    /// never saw (the app started later), by type and task as listed, then
+    /// one `agent` row for each agent the update counts but nobody named. So
+    /// an update that says "2 agents still working" has two rows. A finished
+    /// session's rows are only the agents seen.
+    public func rows(for notice: FinishedSession) -> [Row] {
+        var rows = rows(sessionID: notice.sessionID)
+        guard let work = notice.backgroundWork else { return rows }
+        let seen = Set(rows.map(\.id))
+        for (index, agent) in work.listedAgents.enumerated() where agent.id.map({ !seen.contains($0) }) ?? true {
+            rows.append(Row(
+                id: agent.id ?? "listed-\(index)", name: agent.type ?? "agent", description: agent.description,
+                startedAt: nil, waitingNote: nil))
+        }
+        let unnamed = min(work.agents, BackgroundWork.maxNames) - rows.count
+        if unnamed > 0 {
+            for index in 0..<unnamed {
+                rows.append(Row(id: "unnamed-\(index)", name: "agent", description: nil, startedAt: nil, waitingNote: nil))
+            }
+        }
+        return rows
     }
 
     /// Agents per session, oldest first.

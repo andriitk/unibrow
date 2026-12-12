@@ -14,13 +14,34 @@ public struct BackgroundWork: Sendable, Hashable {
     /// display; a waiting one reads `Site designer (waiting on 1 shell)`.
     /// At most `maxNames`; `agents` is the whole number.
     public let agentNames: [String]
+    /// The running agents `background_tasks` listed, as listed: what an
+    /// update can still name when this app never saw them start (it was
+    /// started later). At most `maxNames`.
+    public let listedAgents: [ListedAgent]
+
+    /// An agent as `background_tasks` lists it, escaped for display.
+    public struct ListedAgent: Sendable, Hashable {
+        /// The task's `id`, which is the subagent's `agent_id`.
+        public let id: String?
+        /// `agent_type`, when the entry has one.
+        public let type: String?
+        /// The task it was started with (`description`), when the entry has one.
+        public let description: String?
+
+        public init(id: String?, type: String?, description: String?) {
+            self.id = id
+            self.type = type
+            self.description = description
+        }
+    }
 
     public static let maxNames = 16
 
-    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = []) {
+    public init(agents: Int = 0, tasks: Int = 0, agentNames: [String] = [], listedAgents: [ListedAgent] = []) {
         self.agents = max(0, agents)
         self.tasks = max(0, tasks)
         self.agentNames = Array(agentNames.prefix(Self.maxNames))
+        self.listedAgents = Array(listedAgents.prefix(Self.maxNames))
     }
 
     public var isEmpty: Bool { agents == 0 && tasks == 0 }
@@ -43,6 +64,7 @@ public struct BackgroundWork: Sendable, Hashable {
         guard let list = payload.raw["background_tasks"]?.arrayValue else { return nil }
         var agents = 0
         var names: [String] = []
+        var listed: [ListedAgent] = []
         var listedAgents: Set<String> = []
         var others: [String?] = []
         for task in list {
@@ -52,9 +74,10 @@ public struct BackgroundWork: Sendable, Hashable {
             case "subagent", "teammate":
                 agents += 1
                 if let id = task["id"]?.stringValue { listedAgents.insert(id) }
-                let name = task["description"]?.stringValue.flatMap(RunningSubagents.displayDescription)
-                    ?? task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
-                if let name { names.append(name) }
+                let description = task["description"]?.stringValue.flatMap(RunningSubagents.displayDescription)
+                let type = task["agent_type"]?.stringValue.map(ElicitationRequest.label).flatMap { $0.isEmpty ? nil : $0 }
+                if let name = description ?? type { names.append(name) }
+                listed.append(ListedAgent(id: task["id"]?.stringValue, type: type, description: description))
             default: others.append(task["id"]?.stringValue)
             }
         }
@@ -67,7 +90,7 @@ public struct BackgroundWork: Sendable, Hashable {
             let note = shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
             names.append(RunningSubagents.name(agent.description ?? agent.type ?? "agent", waiting: note))
         }
-        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names)
+        self.init(agents: agents, tasks: others.count - owned.count, agentNames: names, listedAgents: listed)
     }
 
     /// Claude Code's own session plumbing, not work the turn waits for: the
