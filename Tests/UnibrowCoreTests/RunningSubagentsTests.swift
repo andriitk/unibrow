@@ -27,6 +27,35 @@ struct RunningSubagentsTests {
         return request
     }
 
+    @Test("An update lists every working agent as a row: type with its number, task, start, running or waiting on a shell")
+    func rowsPerAgent() {
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        var agents = RunningSubagents()
+        agents.handle(.subagentStart, payload: Self.payload(agent: "a", type: "general-purpose"), now: start)
+        agents.handle(.subagentStart, payload: Self.payload(agent: "b", type: "general-purpose"), now: start + 5)
+        agents.handle(.subagentStart, payload: Self.payload(agent: "v", type: "video-producer"), now: start + 9)
+        agents.handle(.postToolUse, payload: Self.payload(extra: [
+            "tool_name": .string("Agent"),
+            "tool_response": .object(["agentId": .string("v"), "description": .string("Promo video")]),
+        ]))
+        agents.handle(.postToolUse, payload: Self.payload(agent: "b", type: "general-purpose", extra: [
+            "tool_name": .string("Bash"),
+            "tool_response": .object(["backgroundTaskId": .string("sh1")]),
+        ]))
+        agents.handle(.subagentStop, payload: Self.payload(agent: "b", type: "general-purpose", extra: [
+            "background_tasks": .array([.object(["id": .string("sh1"), "type": .string("shell"), "status": .string("running")])]),
+        ]))
+
+        let rows = agents.rows(sessionID: "s1")
+        #expect(rows.map(\.id) == ["a", "b", "v"])
+        #expect(rows.map(\.name) == ["general-purpose #1", "general-purpose #2", "video-producer"])
+        #expect(rows.map(\.description) == [nil, nil, "Promo video"])
+        #expect(rows.map(\.startedAt) == [start, start + 5, start + 9])
+        #expect(rows.map(\.isRunning) == [true, false, true])
+        #expect(rows[1].waitingNote == "waiting on 1 shell")
+        #expect(agents.rows(sessionID: "other").isEmpty)
+    }
+
     @Test("A card names the subagent's type; a number appears once a second of that type starts")
     func labelNumbersByStartOrder() {
         var agents = Self.started(["a"], type: "general-purpose")

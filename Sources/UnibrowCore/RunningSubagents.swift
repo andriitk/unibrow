@@ -61,8 +61,8 @@ public struct RunningSubagents: Sendable, Equatable {
         /// Its turn ended while `shells` still run.
         public var isWaiting = false
 
-        /// ` (waiting on 1 shell)`, or nothing while it runs.
-        var waitingNote: String? {
+        /// `waiting on 1 shell`, or nothing while it runs.
+        public var waitingNote: String? {
             guard isWaiting else { return nil }
             return shells.count == 1 ? "waiting on 1 shell" : "waiting on \(shells.count) shells"
         }
@@ -105,6 +105,34 @@ public struct RunningSubagents: Sendable, Equatable {
         public var name: String { type + numberSuffix }
         /// What leads on a card: the task, else `name`.
         public var title: String { description ?? name }
+    }
+
+    /// One working agent as a line of its own, for a session's update:
+    /// its type (with its number when several of that type started), its
+    /// task when known, since when it works, and whether it waits on a shell.
+    public struct Row: Sendable, Equatable, Identifiable {
+        /// `agent_id`.
+        public let id: String
+        /// `general-purpose #2`; `agent` when the type is unknown.
+        public let name: String
+        /// The task it was started with; `nil` until a hook tells it.
+        public let description: String?
+        /// When this app saw it start.
+        public let startedAt: Date
+        /// `waiting on 1 shell`, or `nil` while it runs.
+        public let waitingNote: String?
+
+        /// Running now, not waiting on a shell it started.
+        public var isRunning: Bool { waitingNote == nil }
+    }
+
+    /// The session's working agents, one row each, oldest first.
+    public func rows(sessionID: String) -> [Row] {
+        agents(sessionID: sessionID).map { agent in
+            Row(
+                id: agent.id, name: typeName(of: agent, sessionID: sessionID), description: agent.description,
+                startedAt: agent.startedAt, waitingNote: agent.waitingNote)
+        }
     }
 
     /// Agents per session, oldest first.
