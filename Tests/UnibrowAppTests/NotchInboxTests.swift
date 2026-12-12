@@ -375,6 +375,39 @@ struct NotchInboxTests {
         #expect(rig.inbox.finished.updateItems.isEmpty)
     }
 
+    @Test("A subagent the app never saw start is named by Claude Code's record of it, read once")
+    func taskFromClaudeCodesRecord() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ubi-meta-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let transcript = folder.appending(path: "s1.jsonl")
+        try FileManager.default.createDirectory(at: folder.appending(path: "s1/subagents"), withIntermediateDirectories: true)
+        try Data(#"{"agentType":"general-purpose","description":"Notch 1.0.1 hover strip + agent rows","toolUseId":"t"}"#.utf8)
+            .write(to: folder.appending(path: "s1/subagents/agent-aafc01.meta.json"))
+
+        let asked = try await rig.request(HookMessage(
+            event: .permissionRequest,
+            payload: .object([
+                "session_id": .string("s1"), "cwd": .string("/tmp/repo"), "transcript_path": .string(transcript.path),
+                "tool_name": .string("Bash"), "tool_input": .object(["command": .string("ls")]),
+                "agent_id": .string("aafc01"), "agent_type": .string("general-purpose"),
+            ])))
+        defer { close(asked.hook) }
+        #expect(asked.request.agentDescription == "Notch 1.0.1 hover strip + agent rows")
+        #expect(rig.inbox.subagents.label(for: asked.request)?.description == "Notch 1.0.1 hover strip + agent rows")
+
+        // A Stop that lists it by ID alone: its row has the type and task from the record.
+        let stop = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([.object(["id": .string("aafc01"), "type": .string("subagent"), "status": .string("running")])]),
+        ]))
+        let notice = try #require(FinishedSession(stopPayload: stop, subagents: rig.inbox.subagents))
+        let row = try #require(rig.inbox.subagents.rows(for: notice).first)
+        #expect(row.name == "general-purpose")
+        #expect(row.description == "Notch 1.0.1 hover strip + agent rows")
+    }
+
     @Test("A subagent that stops while its own shell runs still counts as working")
     func waitingSubagentStillCounts() async throws {
         let rig = try Rig()

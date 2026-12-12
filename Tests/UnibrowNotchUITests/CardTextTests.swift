@@ -75,7 +75,7 @@ struct CardTextTests {
     func subagentTask() {
         #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))
             == "Subagent Explore #2: Notch test subagent 2")
-        #expect(SubagentAttribution.task(.init(type: "designer")) == "Subagent designer")
+        #expect(SubagentAttribution.task(.init(type: "designer")) == "Subagent designer: task unknown (started before the app)")
     }
 
     /// With `UNIBROW_DIALOG_SHOTS` set to a folder, request card headers are drawn there to be looked at.

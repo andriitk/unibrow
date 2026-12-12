@@ -138,11 +138,14 @@ struct SubagentAttribution: View {
         .accessibilityLabel(Self.task(label))
     }
 
-    /// What the hover shows: `Subagent Explore #2: Notch test subagent 2`.
+    /// What the hover shows: `Subagent Explore #2: Notch test subagent 2`;
+    /// the task is always named, or said to be unknown.
     static func task(_ label: RunningSubagents.Label) -> String {
-        guard let description = label.description else { return "Subagent \(label.name)" }
-        return "Subagent \(label.name): \(description)"
+        "Subagent \(label.name): \(label.description ?? unknownTask)"
     }
+
+    /// A subagent whose task neither the hooks nor Claude Code's record of it told.
+    static let unknownTask = "task unknown (started before the app)"
 
     /// Always the type: `video-producer`, `reviewer #2`, `general-purpose`.
     /// The task, generic types' included, is in the hover label (`task`).

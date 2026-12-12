@@ -146,8 +146,12 @@ public struct RunningSubagents: Sendable, Equatable {
         guard let work = notice.backgroundWork else { return rows }
         let seen = Set(rows.map(\.id))
         for (index, agent) in work.listedAgents.enumerated() where agent.id.map({ !seen.contains($0) }) ?? true {
+            // What the app learned of it since (its type and task, `learn`) fills what the list left out.
+            let type = agent.type ?? agent.id.flatMap { started[notice.sessionID]?.entries[$0]?.type }
+            let name = type.map { label(sessionID: notice.sessionID, agentID: agent.id, agentType: $0)?.name ?? $0 }
             rows.append(Row(
-                id: agent.id ?? "listed-\(index)", name: agent.type ?? "agent", description: agent.description,
+                id: agent.id ?? "listed-\(index)", name: name ?? "agent",
+                description: agent.description ?? description(sessionID: notice.sessionID, agentID: agent.id),
                 startedAt: nil, waitingNote: nil))
         }
         let unnamed = min(work.agents, BackgroundWork.maxNames) - rows.count
@@ -443,6 +447,17 @@ public struct RunningSubagents: Sendable, Equatable {
         agents[index].description = description
         sessions[sessionID] = agents
         return true
+    }
+
+    /// What Claude Code's own record says of an agent this value never saw
+    /// start (`SubagentMeta`): its type and task. Changes nothing it knows.
+    @discardableResult
+    public mutating func learn(sessionID: String, agentID: String, type: String?, description: String?) -> Bool {
+        guard !agentID.isEmpty else { return false }
+        let known = started[sessionID]?.entries[agentID] != nil
+        if !known { number(id: agentID, type: Self.displayType(type), sessionID: sessionID) }
+        let described = description.map { describe(agentID, as: $0, sessionID: sessionID) } ?? false
+        return described || (!known && started[sessionID]?.entries[agentID] != nil)
     }
 
     /// Drops agents not heard from for `maxAge`.
