@@ -70,7 +70,7 @@ window.UnibrowDemo = (() => {
           yes: '  ⎿ Migrated staging · 14 tests pass', done: 'Ran the migration on staging',
           out: 'Applying 0042_vat_fields… done\nSeeding vat_rates… 27 rows\n\nPASS src/invoices/totals.test.ts\nPASS src/invoices/model.test.ts\nTests: 14 passed, 14 total\n M src/invoices/model.ts\n?? db/migrations/0042_vat_fields.sql' },
         edit: { kind: 'edit', project: 'aurora-web', tool: 'Edit', title: 'Allow Edit?', live: 'Claude Code asks to use Edit',
-          body: 'src/charts/LineChart.tsx', rule: 'Edit in src/charts', agent: 'ui-reviewer', age: 3,
+          body: 'src/charts/LineChart.tsx', rule: 'Edit in src/charts', agent: 'ui-reviewer', task: 'Review the chart components', age: 3,
           rm: 'const data = useMemo(() => rows, [rows]);', add: 'const data = useMemo(() => rows.filter(r => r.vat != null), [rows]);',
           call: '● Update(src/charts/LineChart.tsx)', ask: 'Do you want to make this edit?', choices: EDIT3,
           yes: '  ⎿ Updated with 1 addition and 1 removal', done: 'Edited LineChart.tsx' },
@@ -88,7 +88,7 @@ window.UnibrowDemo = (() => {
           yes: '  ⎿ Plan approved', done: 'Plan approved' }
       },
       // In the first half minute: a command outside the sandbox, a diff and a plan waiting together, an update in blue.
-      script: [{ add: 'bash', step: 1 }, { phone: 'bash', step: 2 }, { add: 'edit' }, { add: 'plan' }, { host: 'edit', step: 3 }, { update: 'aurora-web', text: 'The legend is in. Two agents are writing the chart tests now.', phrase: '2 agents still working' }, { phone: 'plan' },
+      script: [{ add: 'bash', step: 1 }, { phone: 'bash', step: 2 }, { add: 'edit' }, { add: 'plan' }, { host: 'edit', step: 3 }, { update: 'aurora-web', text: 'The legend is in. Two agents are writing the chart tests now.', phrase: '2 agents still working', agents: [['test-writer', 'Line chart tests', 95], ['general-purpose', 'Legend snapshot tests', 40]] }, { phone: 'plan' },
         { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
         { add: 'hidden' }, { add: 'question' }, { host: 'hidden', how: 'deny' }, { phone: 'question', pick: 1 },
         { finish: 'aurora-web', text: 'The line chart, the legend and the filters are in. 18 tests pass.' },
@@ -153,7 +153,7 @@ window.UnibrowDemo = (() => {
         { finish: 'trail-api', text: 'GET /trails takes a cursor and a limit now. 31 tests pass.' },
         { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
         { add: 'o-test' }, { host: 'o-test' }, { add: 'o-plan' }, { phone: 'o-plan' },
-        { update: 'trail-ios', text: 'The plan is approved. Two agents write the tile download and its tests.', phrase: '2 agents still working' },
+        { update: 'trail-ios', text: 'The plan is approved. Two agents write the tile download and its tests.', phrase: '2 agents still working', agents: [['general-purpose', 'Offline tile download', 130], ['test-writer', 'Tile download tests', 50]] },
         { fail: 'design-tokens', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] },
 
     { id: 'imac', device: 'imac', name: 'iMac M6', model: 'iMac', chip: 'M6', glyph: 'imac', paired: '14 Nov 2026',
@@ -209,7 +209,7 @@ window.UnibrowDemo = (() => {
           yes: '  ⎿ Updated with 1 addition and 1 removal', done: 'Edited InvoiceForm.tsx' }
       },
       // In the first half minute: a plan, a diff and a question waiting together, three agents at work in blue.
-      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { add: 'i-q' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working' }, { phone: 'i-q', pick: 1 },
+      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { add: 'i-q' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working', agents: [['general-purpose', 'Type the accounts package', 150], ['general-purpose #2', 'Type the invoices package', 140], ['general-purpose #3', 'Type the reports package', 130]] }, { phone: 'i-q', pick: 1 },
         { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
         { add: 'i-fetch' }, { host: 'i-fetch' }, { add: 'i-mv' }, { add: 'i-edit2' }, { phone: 'i-mv' }, { host: 'i-edit2' },
         { finish: 'ledger-core', text: 'ledger-core compiles in strict mode: 214 errors fixed, 0 left.' },
@@ -403,13 +403,13 @@ window.UnibrowDemo = (() => {
     if (kind === 'update') { state.log[id].push({ t: 'reply', text: b.text, shown: b.text.length, done: true }); state.status[id] = 'background'; }
     else if (kind === 'finished') { state.log[id].push({ t: 'reply', text: b.text, shown: b.text.length, done: true }, { t: 'end', text: 'Brewed for 41s' }); state.status[id] = 'done'; }
     else { state.log[id].push({ t: 'res', ok: false, fail: true, term: '  ⎿ API Error: rate limit reached', phone: 'Stopped' }); state.status[id] = 'stopped'; }
-    const n = { id: h.id + '-n' + (++noticeN), host: h.id, kind, session: id, project: id, title: s.title, text: kind === 'update' ? b.phrase : b.text, line: kind === 'update' ? 'Claude Code replied · ' + b.phrase : '', headline: b.headline, details: b.details, ago: 'now' };
+    const n = { id: h.id + '-n' + (++noticeN), host: h.id, kind, session: id, project: id, title: s.title, text: kind === 'update' ? b.phrase : b.text, line: kind === 'update' ? 'Claude Code replied · ' + b.phrase : '', agents: kind === 'update' ? b.agents : null, reply: kind === 'update' ? b.text : '', headline: b.headline, details: b.details, ago: 'now' };
     state.notices.unshift(n); state.focus[h.id] = id;
     if (!quiet) emit({ type: 'notice', notice: n, host: h.id });
   }
 
   // ---------- The scenario of the host shown. It plays by itself until a person takes over; any step can be replayed. ----------
-  const kindOf = b => Object.keys(b).find(k => k !== 'step' && k !== 'how' && k !== 'pick' && k !== 'text' && k !== 'headline' && k !== 'details' && k !== 'phrase');
+  const kindOf = b => Object.keys(b).find(k => k !== 'step' && k !== 'how' && k !== 'pick' && k !== 'text' && k !== 'headline' && k !== 'details' && k !== 'phrase' && k !== 'agents');
   const GAP = { update: 3000, add: 2600, phone: 3200, host: 2600, fresh: 3600, takeover: 5200, open: 4600, finish: 3400, fail: 3400 };
   // A beat that has nothing left to do (answered by the visitor, or not possible on this host) is passed over.
   function moot(h, b) {

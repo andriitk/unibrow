@@ -1573,6 +1573,99 @@ html:not(.js) .mascot use { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) { .qr-pop { transition: none; } }
 
+/* ---------- The notch of 1.0.0 (open core #81) ----------
+   Closed, as before: the drawing on the left ear, the coloured pill on the right. Open, both fade and the strip says in
+   words what the list holds, beside the camera: up to two of needs you (orange), failed (red), working (blue, Claude
+   Code's spinner) and finished (green), the most urgent first, left of the camera. Values from StatusStrip.swift. */
+.st { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-need { color: #ff9f0a; } .st-fail { color: #ff5a52; } .st-work { color: var(--upd); } .st-fin { color: #4cd964; }
+.st-dot { flex: none; width: 6px; height: 6px; margin: 0 1px; border-radius: 50%; background: currentColor; animation: st-pulse 1.6s ease-in-out infinite; }
+.st-fin .st-dot { animation-duration: 2.6s; animation-name: st-pulse-soft; }
+@keyframes st-pulse { 50% { opacity: .45; } }
+@keyframes st-pulse-soft { 50% { opacity: .7; } }
+/* The working asterisk: · ✢ ✳ ✶ ✻ ✽ and back, one frame each 0.12 s; a still ✻ under reduced motion. */
+.cc-spin { display: inline-block; flex: none; width: 10px; height: 1.2em; overflow: hidden; line-height: 1.2em; text-align: center; vertical-align: -.2em; }
+.cc-spin i { display: block; font-style: normal; animation: cc-spin 1.2s steps(10) infinite; }
+@keyframes cc-spin { to { transform: translateY(-12em); } }
+
+/* The live demo: the strip lies over the ears inside the same band; the ears leave first, the words come after. */
+.wings .strip { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.wings .strip .st + .st { margin-left: auto; }
+.island.open .strip { opacity: 1; transition: opacity .2s .2s var(--ease-out); }
+.island.open .wing-l, .island.open .count { opacity: 0; transition: opacity .16s .1s var(--ease-out); }
+.island:not(.open) .wing-l { transition: opacity .2s .12s var(--ease-out); }
+.wing-l .label { display: none; }
+
+/* The static cards: the open notch's band is the strip, not a second drawing with a count. */
+.ex-strip { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 6px; }
+
+/* Every card: where its event comes from. */
+.chip.src { gap: 3px; color: var(--brand); font-weight: 600; }
+.chip.src b { font-size: 9px; font-weight: 700; }
+/* A subagent's request: `Bash ↳ 🤖 general-purpose`, next to the title. */
+.via { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: rgba(255,255,255,.55); font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.via .turn, .ag-row .turn { width: 9px; height: 9px; flex: none; stroke-width: 1.6; }
+.robot { display: block; flex: none; width: 13.5px; height: 9px; fill: currentColor; shape-rendering: crispEdges; }
+/* A command, in its own inset field (RequestCard's CommandField). */
+.req-body.cmd-field { padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+/* An update's working agents, one row each: `↳ 🤖 type  task  ✻ 2m`. A row goes when its agent ends. */
+.ag-rows { display: grid; gap: 3px; margin-top: 4px; }
+.ag-row { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11px; color: rgba(255,255,255,.5); }
+.ag-row .turn { color: rgba(255,255,255,.45); }
+.ag-row .robot { color: rgba(255,255,255,.55); }
+.ag-row b { flex: none; font-weight: 500; color: rgba(255,255,255,.8); }
+.ag-task { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-row .sp { flex: 1 0 4px; }
+.ag-spin { color: var(--upd); font-weight: 600; }
+.ag-row .age { flex: none; font-size: 10px; color: rgba(255,255,255,.4); }
+.upd-hl + .ag-rows + .req-sub { margin-top: 4px; }
+
+/* The four signal tiles: each closed notch opens now and then (and on hover) to the word it shows for its state. */
+.sig-notch { --sig-cw: min(86%, 214px); }
+@media (max-width: 480px) { .sig-notch { --sig-cw: 132px; } }
+.sig-word { position: absolute; left: 16px; top: 50%; translate: 0 -50%; font-size: 15px; gap: 7px; opacity: 0; }
+.sig-word .st-dot { width: 8px; height: 8px; }
+.sig-word .cc-spin { width: 12px; }
+.sig-notch > .mascot, .sig-notch > .sig-badge { transition: opacity .2s; }
+@media (prefers-reduced-motion: no-preference) {
+  .sigs .sig-notch { animation: sig-open 9s var(--ease-out) infinite; }
+  .sigs .sig-notch > .mascot, .sigs .sig-notch > .sig-badge { animation: sig-ears 9s infinite; }
+  .sigs .sig-word { animation: sig-word 9s infinite; }
+  .sigs li:nth-child(2) :is(.sig-notch, .sig-notch > *) { animation-delay: .2s; }
+  .sigs li:nth-child(3) :is(.sig-notch, .sig-notch > *) { animation-delay: .4s; }
+  .sigs li:nth-child(4) :is(.sig-notch, .sig-notch > *) { animation-delay: .6s; }
+}
+@keyframes sig-open { 0%, 44% { width: var(--sig-cw); } 50%, 92% { width: calc(100% - 20px); } 98%, 100% { width: var(--sig-cw); } }
+@keyframes sig-ears { 0%, 44% { opacity: 1; } 46%, 94% { opacity: 0; } 97%, 100% { opacity: 1; } }
+@keyframes sig-word { 0%, 49% { opacity: 0; } 53%, 91% { opacity: 1; } 93%, 100% { opacity: 0; } }
+.sigs li:hover .sig-notch { animation: none; width: calc(100% - 20px); transition: width .45s var(--ease-out); }
+.sigs li:hover .sig-notch > :is(.mascot, .sig-badge) { animation: none; opacity: 0; }
+.sigs li:hover .sig-word { animation: none; opacity: 1; transition: opacity .2s .2s; }
+.sigs li:hover .sig-word .st-dot { animation-delay: 0s; }
+@media (max-width: 560px) { .sig-word { left: 11px; font-size: 13px; gap: 5px; } .sig-word .st-dot { width: 7px; height: 7px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-dot { animation: none; }
+  .cc-spin i { animation: none; transform: translateY(-4.8em); }
+  .wings .strip, .island.open .strip, .island.open :is(.wing-l, .count), .island:not(.open) .wing-l, .sig-notch > *, .sigs li:hover :is(.sig-notch, .sig-word) { transition: none; }
+}
+/* A row's line gives up the branch first when it runs short, as SessionPlaceRow does; the project's name stays whole. */
+.island .al-main { container-type: inline-size; }
+.island .al-main .req-h b { flex: none; }
+@container (max-width: 470px) { .island .al-main .req-h .chip:has(use[href="#i-branch"]) { display: none; } }
+@container (max-width: 330px) { .island .al-main .req-h .app { display: none; } }
+/* The title stays whole; the subagent's type gives way first. */
+.req-h b:has(+ .via) { flex: none; }
+.req-h .via { flex: 0 1 auto; }
+.island .fin-row .ag-row .age { display: inline; }
+/* On a narrow screen the open notch reaches under the eyebrow in the menu bar: the second word keeps clear of it. */
+@media (max-width: 640px) { .wings .strip { padding-right: 60px; } }
+/* Narrow: the app chip keeps only its arrow, so a subagent's type is read whole next to the title. */
+@media (max-width: 640px) {
+  :is(.island, .ex-island) .req-h:has(.via) .app { font-size: 0; gap: 0; }
+  :is(.island, .ex-island) .req-h:has(.via) .app .icon { width: 11px; height: 11px; }
+}
+
 /* Geezers in motion: generated by geezers.py, do not edit by hand */
 .mascot use[href="#m-ask"] { animation: m-ask 2400ms step-end infinite; }
 @keyframes m-ask { 0% { transform: translateX(0px); } 19.167% { transform: translateX(-20px); } 30% { transform: translateX(0px); } 36.667% { transform: translateX(-20px); } 47.5% { transform: translateX(0px); } 65.833% { transform: translateX(-40px); } 71.25% { transform: translateX(0px); } 86.667% { transform: translateX(-60px); } }
