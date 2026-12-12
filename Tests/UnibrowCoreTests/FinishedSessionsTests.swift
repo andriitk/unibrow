@@ -153,6 +153,37 @@ struct FinishedSessionsTests {
         #expect(BackgroundWork().phrase == nil)
     }
 
+    @Test("An ending agent leaves the work: by its listed ID, else one listed without an ID, else one counted unnamed")
+    func endingAgent() {
+        let work = BackgroundWork(
+            agents: 4, tasks: 1, agentNames: ["Review the diff", "Explore"],
+            listedAgents: [Self.listedAgent, .init(id: nil, type: "Explore", description: nil)])
+        let byID = work.endingAgent("a1")
+        #expect(byID == BackgroundWork(agents: 3, tasks: 1, agentNames: ["Explore"], listedAgents: [.init(id: nil, type: "Explore", description: nil)]))
+        let withoutID = byID?.endingAgent("zz")
+        #expect(withoutID == BackgroundWork(agents: 2, tasks: 1))
+        let unnamed = withoutID?.endingAgent(nil)
+        #expect(unnamed == BackgroundWork(agents: 1, tasks: 1))
+        #expect(BackgroundWork(agents: 1, listedAgents: [Self.listedAgent]).endingAgent("other") == nil)
+        #expect(BackgroundWork(tasks: 2).endingAgent(nil) == nil)
+    }
+
+    @Test("The last agent's end keeps the update, saying all agents are done; a finished session is left alone")
+    func allAgentsDone() {
+        var sessions = FinishedSessions()
+        sessions.record(FinishedSession(sessionID: "u", cwd: "/p", kind: .update(BackgroundWork(agents: 1, listedAgents: [Self.listedAgent]))))
+        sessions.record(FinishedSession(sessionID: "d", cwd: "/p"))
+        let ended = sessions.agentEnded(sessionID: "u", agentID: "a1")
+        #expect(ended)
+        let update = sessions.items.first { $0.sessionID == "u" }
+        #expect(update?.isUpdate == true)
+        #expect(update?.updateLine == "Claude Code replied · all agents done")
+        let again = sessions.agentEnded(sessionID: "u", agentID: "a1")
+        let finished = sessions.agentEnded(sessionID: "d", agentID: "a1")
+        #expect(!again && !finished)
+        #expect(sessions.items.first { $0.sessionID == "d" }?.kind == .finished)
+    }
+
     @Test("Nothing running, only ended tasks, or no background_tasks at all: finished", arguments: ["[]", "[\(endedShell)]", nil] as [String?])
     func finishedWhenNothingRuns(tasks: String?) throws {
         let notice = try #require(FinishedSession(stopPayload: Self.stop(tasks: tasks)))

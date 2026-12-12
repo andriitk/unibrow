@@ -108,6 +108,28 @@ public struct BackgroundWork: Sendable, Hashable {
             && task["description"]?.stringValue?.hasPrefix(artifactWatchPrefix) == true
     }
 
+    /// The same work after one of its agents ended for good: the listed
+    /// entry with `agentID` goes, else one listed without an ID, else one of
+    /// the agents counted but not listed. `nil` when the work has no such
+    /// agent (one it never counted, such as an agent's own subagent).
+    public func endingAgent(_ agentID: String?) -> BackgroundWork? {
+        var listed = listedAgents
+        let index = agentID.flatMap { id in listed.firstIndex { $0.id == id } }
+            ?? listed.firstIndex { $0.id == nil }
+        var names = agentNames
+        if let index {
+            // Names were taken from the listed entries first, in order, for each one that had a name.
+            let entry = listed.remove(at: index)
+            if entry.description ?? entry.type != nil {
+                let nameIndex = listedAgents[..<index].filter { $0.description ?? $0.type != nil }.count
+                if nameIndex < names.count { names.remove(at: nameIndex) }
+            }
+        } else if agents <= listedAgents.count {
+            return nil
+        }
+        return BackgroundWork(agents: agents - 1, tasks: tasks, agentNames: names, listedAgents: listed)
+    }
+
     /// "2 agents still working", "1 background task still running",
     /// "1 agent and 2 background tasks still working"; `nil` when empty.
     public var phrase: String? {
@@ -148,7 +170,8 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     public let sessionID: String
     public let cwd: String
     public let finishedAt: Date
-    public let kind: Kind
+    /// `update` until the session's next `Stop`; its work shrinks as agents end.
+    public internal(set) var kind: Kind
     /// First line of Claude's last message, shortened.
     public let summary: String?
     public var branch: String?
@@ -222,10 +245,11 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     }
 
     /// The update's plain line, "Claude Code replied · 2 agents still
-    /// working"; `nil` for a finished session.
+    /// working", or "… · all agents done" once every agent it waited on
+    /// ended before the session's next `Stop`; `nil` for a finished session.
     public var updateLine: String? {
-        guard let phrase = backgroundWork?.phrase else { return nil }
-        return "Claude Code replied · \(phrase)"
+        guard let work = backgroundWork else { return nil }
+        return "Claude Code replied · \(work.phrase ?? "all agents done")"
     }
 
     /// The first meaningful line of a Markdown message, without Markdown
@@ -292,6 +316,19 @@ public struct FinishedSessions: Sendable, Equatable {
     public mutating func update(sessionID: String, _ change: (inout FinishedSession) -> Void) {
         guard let index = items.firstIndex(where: { $0.sessionID == sessionID }) else { return }
         change(&items[index])
+    }
+
+    /// A subagent of the session ended for good (`SubagentStop`, and it
+    /// waits on no shell): the session's update stops counting it. When the
+    /// last one ends the update stays, saying all agents are done, until the
+    /// session's next `Stop` replaces it. Returns whether anything changed.
+    @discardableResult
+    public mutating func agentEnded(sessionID: String, agentID: String?) -> Bool {
+        guard let index = items.firstIndex(where: { $0.sessionID == sessionID }),
+              let work = items[index].backgroundWork?.endingAgent(agentID)
+        else { return false }
+        items[index].kind = .update(work)
+        return true
     }
 
     /// Clears a session's notice when it becomes active again.

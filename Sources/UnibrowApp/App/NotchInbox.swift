@@ -59,6 +59,8 @@ final class NotchInbox {
     /// Subagents working per session. Kept here, and brought up to date before anything else a message does, so a
     /// request that arrives already carries its subagent's task for the card and for the mirror.
     private(set) var subagents = RunningSubagents()
+    /// The folder each session started in, which names its project on every card.
+    private(set) var origins = SessionOrigins()
 
     /// Called on every request that left the list, before the hook hears about it.
     @ObservationIgnored var onRequestClosed: ((PendingRequest) -> Void)?
@@ -177,7 +179,14 @@ final class NotchInbox {
         case .message(let id, let message, let hookPID):
             let payload = HookPayload(raw: message.payload)
             var arrival = Arrival(message: message, payload: payload, hookPID: hookPID)
+            origins.handle(message.event, payload: payload)
             subagents.handle(message.event, payload: payload)
+            // A subagent that ended for good leaves its session's update at once. Not told to a mirror: the
+            // phone keeps the update's text until the session's next Stop, so an agent's end costs it no write.
+            if message.event == .subagentStop, let sessionID = payload.sessionID,
+               !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }) {
+                finished.agentEnded(sessionID: sessionID, agentID: payload.agentID)
+            }
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.
                 if let notice = finished.items.first(where: { $0.sessionID == sessionID }) {
@@ -261,6 +270,7 @@ final class NotchInbox {
             return nil
         }
         request.agentDescription = subagents.description(sessionID: request.sessionID, agentID: request.agentID)
+        request.startFolder = origins.folder(sessionID: request.sessionID)
         queue.append(request)
         mirror?.opened(request) { [weak self] decision in self?.answerFromMirror(id, decision) ?? false }
         if let deadline = request.answerDeadline {
