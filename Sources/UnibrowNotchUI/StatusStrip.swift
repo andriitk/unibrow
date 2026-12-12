@@ -223,18 +223,44 @@ struct RobotGlyph: View {
     nonisolated static let cell: CGFloat = 1.5
 
     var body: some View {
-        RobotShape()
+        PixelShape(rows: Self.rows, columns: Self.columns)
             .frame(width: CGFloat(Self.columns) * Self.cell, height: CGFloat(Self.rows.count) * Self.cell)
             .accessibilityHidden(true)
     }
 }
 
-private struct RobotShape: Shape {
+/// A terminal, `>_` in a frame, drawn like ``RobotGlyph`` and as large:
+/// marks a background task (a shell) where the robot marks an agent.
+/// SF Symbols' `apple.terminal` exists on macOS 14, but as a line drawing it
+/// does not sit beside the pixel robot.
+struct TerminalGlyph: View {
+    /// `#` filled, `.` empty: a frame, a prompt `>` and a cursor `_`.
+    nonisolated static let rows = [
+        "#########",
+        "#.#.....#",
+        "#..#....#",
+        "#.#.###.#",
+        "#.......#",
+        "#########",
+    ]
+
+    var body: some View {
+        PixelShape(rows: Self.rows, columns: RobotGlyph.columns)
+            .frame(width: CGFloat(RobotGlyph.columns) * RobotGlyph.cell, height: CGFloat(Self.rows.count) * RobotGlyph.cell)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The `#` cells of `rows` as one shape, scaled to the frame it gets.
+private struct PixelShape: Shape {
+    let rows: [String]
+    let columns: Int
+
     func path(in rect: CGRect) -> Path {
-        let width = rect.width / CGFloat(RobotGlyph.columns)
-        let height = rect.height / CGFloat(RobotGlyph.rows.count)
+        let width = rect.width / CGFloat(columns)
+        let height = rect.height / CGFloat(rows.count)
         var path = Path()
-        for (y, row) in RobotGlyph.rows.enumerated() {
+        for (y, row) in rows.enumerated() {
             for (x, cell) in row.enumerated() where cell == "#" {
                 path.addRect(CGRect(x: rect.minX + CGFloat(x) * width, y: rect.minY + CGFloat(y) * height, width: width, height: height))
             }

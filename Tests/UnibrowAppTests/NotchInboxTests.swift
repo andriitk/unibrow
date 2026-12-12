@@ -448,6 +448,40 @@ struct NotchInboxTests {
         #expect(rig.inbox.origins.folder(sessionID: "s9") == "/tmp/Jarvis")
     }
 
+    @Test("A background shell gets its own row after the agents, timed from its start; it outlives the agents' end")
+    func backgroundTaskRows() async throws {
+        let rig = try Rig()
+        defer { rig.tearDown() }
+        try await rig.post(Self.event(.subagentStart, extra: ["agent_id": .string("a1"), "agent_type": .string("video-producer")]))
+        try await rig.post(Self.event(.postToolUse, extra: [
+            "tool_name": .string("Bash"),
+            "tool_input": .object(["command": .string("sleep 120"), "run_in_background": .bool(true)]),
+            "tool_response": .object(["backgroundTaskId": .string("bz1")]),
+        ]))
+        let stop = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([
+                .object([
+                    "id": .string("bz1"), "type": .string("shell"), "status": .string("running"),
+                    "description": .string("Wait two minutes for the probe"), "command": .string("sleep 120"),
+                ]),
+                .object(["id": .string("a1"), "type": .string("subagent"), "status": .string("running"), "agent_type": .string("video-producer")]),
+            ]),
+        ]))
+        rig.inbox.record(try #require(FinishedSession(stopPayload: stop, subagents: rig.inbox.subagents)))
+        func notice() throws -> FinishedSession { try #require(rig.inbox.finished.items.first) }
+        #expect(try notice().updateLine == "Claude Code replied · 1 agent and 1 background task still working")
+        let rows = rig.inbox.subagents.rows(for: try notice())
+        #expect(rows.map(\.name) == ["video-producer", "Bash"])
+        #expect(rows.last?.description == "Wait two minutes for the probe")
+        #expect(rows.last?.startedAt != nil)
+
+        // The agent ends: its row goes; the shell still runs, so the update stays, with the shell's row.
+        try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("a1"), "agent_type": .string("video-producer")]))
+        #expect(try notice().updateLine == "Claude Code replied · 1 background task still running")
+        #expect(rig.inbox.subagents.rows(for: try notice()).map(\.kind) == [.task])
+    }
+
     @Test("Notices go away when dismissed, cleared or expired")
     func noticesEnd() throws {
         let rig = try Rig()

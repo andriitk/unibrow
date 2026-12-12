@@ -112,6 +112,24 @@ struct StatusStripTests {
         #expect(!RequestCard.showsCommandField("ExitPlanMode"))
     }
 
+    @Test("A background task's hover says what it is for, then its command and since when")
+    func taskLabel() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let row = RunningSubagents.Row(
+            kind: .task, id: "b1", name: "Bash", description: "Wait two minutes", command: "sleep 120",
+            startedAt: start, waitingNote: nil)
+        #expect(SubagentRows.label(row) == "Background Bash: Wait two minutes\n$ sleep 120\nRunning since \(CardHeader.clock(start))")
+        let bare = RunningSubagents.Row(
+            kind: .task, id: "b2", name: "Bash", description: "tail -f log", command: "tail -f log", startedAt: nil, waitingNote: nil)
+        #expect(SubagentRows.label(bare) == "Background Bash: tail -f log")
+    }
+
+    @Test("The terminal is drawn on the robot's grid")
+    func terminalGlyph() {
+        #expect(TerminalGlyph.rows.count == RobotGlyph.rows.count)
+        #expect(TerminalGlyph.rows.allSatisfy { $0.count == RobotGlyph.columns && $0.allSatisfy { "#.".contains($0) } })
+    }
+
     @Test("An update shows five agents, then how many more")
     func moreAgents() {
         #expect(SubagentRows.maxShown == 5)
@@ -137,7 +155,7 @@ struct StatusStripShots {
         feed(.postToolUse, #"{"session_id":"u1aa","tool_name":"Agent","tool_response":{"agentId":"a2","description":"3 redesigns of the strip"}}"#)
         feed(.subagentStart, #"{"session_id":"u1aa","agent_id":"a3","agent_type":"video-producer"}"#)
         let stop = Requests.payload(
-            #"{"session_id":"u1aa","cwd":"/p/unibrow","hook_event_name":"Stop","last_assistant_message":"Three agents are on it.","background_tasks":[{"id":"a1","type":"subagent","status":"running"},{"id":"a2","type":"subagent","status":"running"},{"id":"a3","type":"subagent","status":"running"}]}"#)
+            #"{"session_id":"u1aa","cwd":"/p/unibrow","hook_event_name":"Stop","last_assistant_message":"Three agents are on it.","background_tasks":[{"id":"a1","type":"subagent","status":"running"},{"id":"a2","type":"subagent","status":"running"},{"id":"a3","type":"subagent","status":"running"},{"id":"b1","type":"shell","status":"running","description":"Wait two minutes for the probe","command":"sleep 120"}]}"#)
         var update = try #require(FinishedSession(stopPayload: stop, subagents: working.subagents))
         update.branch = "notch/status-strip"
         working.finished.record(update)
