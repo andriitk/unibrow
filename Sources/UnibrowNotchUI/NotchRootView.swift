@@ -139,6 +139,9 @@ public struct NotchRootView: View {
             .animation(expanded ? .easeOut(duration: 0.16).delay(0.1) : .easeOut(duration: 0.2).delay(0.12), value: expanded)
             .overlay {
                 StatusStrip(items: model.statusStrip, gap: island.notchSize.width, isActive: expanded)
+                    // The labels change in place, never with the list's springs: a label removed in an
+                    // animated update (two kinds became one) stayed behind as a faint ghost in the band.
+                    .transaction { $0.animation = nil }
                     .opacity(expanded ? 1 : 0)
                     .animation(expanded ? .easeOut(duration: 0.2).delay(0.2) : .easeOut(duration: 0.1), value: expanded)
                     .accessibilityHidden(!expanded)
