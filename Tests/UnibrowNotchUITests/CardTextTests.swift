@@ -47,18 +47,19 @@ struct CardTextTests {
         #expect(Chip.subagent(long).count == 26)
     }
 
-    @Test("A request card names the asking subagent by type; a generic type by its task")
+    @Test("A request card always names the asking subagent by its type, generic types too; the task is on hover")
     func subagentAttribution() {
         #expect(SubagentAttribution.text(.init(type: "video-producer", description: "Video eval E3 title card"))
             == "video-producer")
         #expect(SubagentAttribution.text(.init(type: "reviewer", number: 2)) == "reviewer #2")
         #expect(SubagentAttribution.text(.init(type: "general-purpose", description: "Site 2.0 designer, round 4"))
-            == "Site 2.0 designer, round 4")
+            == "general-purpose")
         #expect(SubagentAttribution.text(.init(type: "general-purpose", number: 2)) == "general-purpose #2")
         #expect(SubagentAttribution.text(.init(type: "my-plugin:security-reviewer", number: 12))
             == "my-plugin…y-reviewer #12")
-        let long = RunningSubagents.Label(type: "claude", description: "Rewrite the whole onboarding flow for the new pricing")
-        #expect(SubagentAttribution.text(long).count == 26)
+        let generic = RunningSubagents.Label(type: "claude", description: "Rewrite the whole onboarding flow for the new pricing")
+        #expect(SubagentAttribution.text(generic) == "claude")
+        #expect(SubagentAttribution.task(generic) == "Subagent claude: Rewrite the whole onboarding flow for the new pricing")
     }
 
     @Test("Hover labels name the whole branch, session and project")
