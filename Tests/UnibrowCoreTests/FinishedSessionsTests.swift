@@ -168,19 +168,27 @@ struct FinishedSessionsTests {
         #expect(BackgroundWork(tasks: 2).endingAgent(nil) == nil)
     }
 
-    @Test("The last agent's end keeps the update, saying all agents are done; a finished session is left alone")
+    @Test("The last agent's end turns the update into a finish, without the reply written while agents ran")
     func allAgentsDone() {
         var sessions = FinishedSessions()
-        sessions.record(FinishedSession(sessionID: "u", cwd: "/p", kind: .update(BackgroundWork(agents: 1, listedAgents: [Self.listedAgent]))))
+        var update = FinishedSession(
+            sessionID: "u", cwd: "/p/sub", finishedAt: Date(timeIntervalSince1970: 0),
+            kind: .update(BackgroundWork(agents: 2, tasks: 0, listedAgents: [Self.listedAgent])),
+            summary: "Three agents are on it.", branch: "main")
+        update.startFolder = "/p"
+        sessions.record(update)
         sessions.record(FinishedSession(sessionID: "d", cwd: "/p"))
-        let ended = sessions.agentEnded(sessionID: "u", agentID: "a1")
-        #expect(ended)
-        let update = sessions.items.first { $0.sessionID == "u" }
-        #expect(update?.isUpdate == true)
-        #expect(update?.updateLine == "Claude Code replied · all agents done")
+        let first = sessions.agentEnded(sessionID: "u", agentID: "a1")
+        #expect(first?.isUpdate == true && first?.updateLine == "Claude Code replied · 1 agent still working")
+        let now = Date(timeIntervalSince1970: 100)
+        let last = sessions.agentEnded(sessionID: "u", agentID: nil, now: now)
+        #expect(last?.kind == .finished)
+        #expect(last?.summary == FinishedSessions.allAgentsDone)
+        #expect(last?.finishedAt == now && last?.branch == "main" && last?.projectName == "p")
+        #expect(sessions.finishedItems.count == 2 && sessions.updateItems.isEmpty)
         let again = sessions.agentEnded(sessionID: "u", agentID: "a1")
         let finished = sessions.agentEnded(sessionID: "d", agentID: "a1")
-        #expect(!again && !finished)
+        #expect(again == nil && finished == nil)
         #expect(sessions.items.first { $0.sessionID == "d" }?.kind == .finished)
     }
 

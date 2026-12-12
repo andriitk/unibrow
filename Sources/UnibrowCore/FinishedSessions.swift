@@ -235,8 +235,10 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
 
     public var sessionTag: String { String(sessionID.prefix(4)) }
 
+    /// Replied while work goes on. An update whose work is all over is
+    /// not one: nothing anywhere shows blue or "still working" for it.
     public var isUpdate: Bool {
-        if case .update = kind { true } else { false }
+        if case .update(let work) = kind { !work.isEmpty } else { false }
     }
 
     /// The background work an update waits on; `nil` for a finished session.
@@ -245,11 +247,10 @@ public struct FinishedSession: Sendable, Identifiable, Hashable {
     }
 
     /// The update's plain line, "Claude Code replied · 2 agents still
-    /// working", or "… · all agents done" once every agent it waited on
-    /// ended before the session's next `Stop`; `nil` for a finished session.
+    /// working"; `nil` for a finished session, or work that is all over.
     public var updateLine: String? {
-        guard let work = backgroundWork else { return nil }
-        return "Claude Code replied · \(work.phrase ?? "all agents done")"
+        guard let phrase = backgroundWork?.phrase else { return nil }
+        return "Claude Code replied · \(phrase)"
     }
 
     /// The first meaningful line of a Markdown message, without Markdown
@@ -318,17 +319,31 @@ public struct FinishedSessions: Sendable, Equatable {
         change(&items[index])
     }
 
+    /// What an update says once the last agent it waited on ended.
+    public static let allAgentsDone = "Claude Code replied · all agents done"
+
     /// A subagent of the session ended for good (`SubagentStop`, and it
-    /// waits on no shell): the session's update stops counting it. When the
-    /// last one ends the update stays, saying all agents are done, until the
-    /// session's next `Stop` replaces it. Returns whether anything changed.
+    /// waits on no shell): the session's update stops counting it. When
+    /// nothing is left running the update becomes a finished notice at
+    /// once ("all agents done"; the parent's reply, written while the agents
+    /// still ran, is dropped), until the session's next `Stop` replaces it.
+    /// Returns the changed notice; `nil` when nothing changed.
     @discardableResult
-    public mutating func agentEnded(sessionID: String, agentID: String?) -> Bool {
+    public mutating func agentEnded(sessionID: String, agentID: String?, now: Date = .now) -> FinishedSession? {
         guard let index = items.firstIndex(where: { $0.sessionID == sessionID }),
               let work = items[index].backgroundWork?.endingAgent(agentID)
-        else { return false }
-        items[index].kind = .update(work)
-        return true
+        else { return nil }
+        guard work.isEmpty else {
+            items[index].kind = .update(work)
+            return items[index]
+        }
+        let update = items[index]
+        var finished = FinishedSession(
+            sessionID: update.sessionID, cwd: update.cwd, finishedAt: now, summary: Self.allAgentsDone,
+            branch: update.branch, projectRoot: update.projectRoot, hostPID: update.hostPID)
+        finished.startFolder = update.startFolder
+        items[index] = finished
+        return finished
     }
 
     /// Clears a session's notice when it becomes active again.

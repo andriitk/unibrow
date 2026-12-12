@@ -181,11 +181,12 @@ final class NotchInbox {
             var arrival = Arrival(message: message, payload: payload, hookPID: hookPID)
             origins.handle(message.event, payload: payload)
             subagents.handle(message.event, payload: payload)
-            // A subagent that ended for good leaves its session's update at once. Not told to a mirror: the
-            // phone keeps the update's text until the session's next Stop, so an agent's end costs it no write.
+            // A subagent that ended for good leaves its session's update at once. The phone hears only of the
+            // last one, when the update turns into a finished notice: one write, not one per agent.
             if message.event == .subagentStop, let sessionID = payload.sessionID,
-               !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }) {
-                finished.agentEnded(sessionID: sessionID, agentID: payload.agentID)
+               !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }),
+               let notice = finished.agentEnded(sessionID: sessionID, agentID: payload.agentID), !notice.isUpdate {
+                mirror?.recorded(notice)
             }
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.

@@ -339,7 +339,7 @@ struct NotchInboxTests {
         #expect(main.request.agentDescription == nil)
     }
 
-    @Test("A subagent that ends leaves its session's update at once; the last one leaves 'all agents done'")
+    @Test("A subagent that ends leaves its session's update at once; the last one makes it a finish")
     func subagentStopShrinksTheUpdate() async throws {
         let rig = try Rig()
         defer { rig.tearDown() }
@@ -370,9 +370,9 @@ struct NotchInboxTests {
         #expect(notice()?.updateLine == "Claude Code replied · 1 agent still working")
 
         try await rig.post(Self.event(.subagentStop, extra: ["agent_id": .string("a2"), "agent_type": .string("Explore")]))
-        #expect(notice()?.isUpdate == true)
-        #expect(notice()?.updateLine == "Claude Code replied · all agents done")
-        #expect(rig.inbox.subagents.rows(for: try #require(notice())).isEmpty)
+        #expect(notice()?.kind == .finished)
+        #expect(notice()?.summary == "Claude Code replied · all agents done")
+        #expect(rig.inbox.finished.updateItems.isEmpty)
     }
 
     @Test("A subagent that stops while its own shell runs still counts as working")

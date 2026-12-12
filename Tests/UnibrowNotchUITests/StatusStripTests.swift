@@ -58,15 +58,28 @@ struct StatusStripTests {
         #expect(host.statusStrip.map(\.text) == ["2 need you", "1 failed"])
     }
 
-    @Test("An update whose agents all ended counts nothing as working, and its card stays")
-    func allAgentsDone() {
+    @Test("Nothing is blue or still working once no work is left: the last agent's end is a finish")
+    func nothingWorkingIsNeverBlue() {
         let host = RecordingHost()
-        host.finished.record(FinishedSession(sessionID: "u1", cwd: "/p", kind: .update(BackgroundWork(agents: 1))))
+        host.finished.record(FinishedSession(sessionID: "u1", cwd: "/p", kind: .update(BackgroundWork(agents: 2))))
+        #expect(host.indicator == .update)
         host.finished.agentEnded(sessionID: "u1", agentID: nil)
+        #expect(host.indicator == .update)
+        #expect(host.statusCounts[.working] == 1)
+        host.finished.agentEnded(sessionID: "u1", agentID: nil)
+        // The invariant: working 0 <=> no update card, no blue ear, no "working" label.
         #expect(host.statusCounts[.working] == 0)
-        #expect(host.statusStrip.isEmpty)
-        #expect(host.finished.updateItems.count == 1)
-        #expect(host.hasContent)
+        #expect(host.finished.updateItems.isEmpty)
+        #expect(host.indicator == .done)
+        #expect(host.statusStrip == [.init(status: .finished, count: 1)])
+        #expect(host.finished.items.first?.summary == "Claude Code replied · all agents done")
+
+        // Even an update built with no work left is a finish everywhere.
+        host.finished.record(FinishedSession(sessionID: "u2", cwd: "/p", kind: .update(BackgroundWork())))
+        #expect(host.finished.updateItems.isEmpty)
+        #expect(host.indicator == .done)
+        #expect(host.statusCounts[.working] == 0)
+        #expect(host.finished.items.allSatisfy { $0.updateLine == nil })
     }
 
     @Test("The working spinner cycles Claude Code's asterisks forth and back")
