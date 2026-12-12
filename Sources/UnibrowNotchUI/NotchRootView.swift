@@ -126,20 +126,31 @@ public struct NotchRootView: View {
         }
     }
 
-    /// The strips left and right of the camera housing: the artwork's
-    /// drawing on the left, the indicator on the right.
+    /// The strips left and right of the camera housing. Closed: the
+    /// artwork's drawing on the left, the indicator on the right (the ears).
+    /// Open: the ears fade out and the status strip says in words what the
+    /// list holds; they come back when it closes. The ears leave only once
+    /// the island has started to grow and the words come in after them, so
+    /// nothing changes under the pointer before the wider shape is there.
     private var wings: some View {
+        let expanded = mode == .expanded
+        return ears
+            .opacity(expanded ? 0 : 1)
+            .animation(expanded ? .easeOut(duration: 0.16).delay(0.1) : .easeOut(duration: 0.2).delay(0.12), value: expanded)
+            .overlay {
+                StatusStrip(items: model.statusStrip, gap: island.notchSize.width, isActive: expanded)
+                    .opacity(expanded ? 1 : 0)
+                    .animation(expanded ? .easeOut(duration: 0.2).delay(0.2) : .easeOut(duration: 0.1), value: expanded)
+                    .accessibilityHidden(!expanded)
+            }
+    }
+
+    private var ears: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 6) {
+            Group {
                 if let indicator = model.indicator {
                     artwork.draw(.wing(indicator, expanded: mode == .expanded))
                         .accessibilityHidden(true)
-                }
-                if mode == .expanded {
-                    Text("Claude Code")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .transition(.opacity)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
