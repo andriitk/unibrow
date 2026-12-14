@@ -573,4 +573,15 @@ window.UnibrowDemo = (() => {
   };
   return api;
 })();
+// The "Click anything" tags leave after the first real press inside any live demo of the page (the stage, a live iPhone,
+// the steps, the controls, the iPhone page's screen tabs), and do not come back.
+if (typeof document !== 'undefined') {
+  const used = e => {
+    if (!e.isTrusted || !e.target.closest || !e.target.closest('.duo, .story, .stage-ctl, .pdemo-phone, .moments')) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    document.documentElement.classList.add('demo-used');
+    ['pointerdown', 'keydown'].forEach(n => document.removeEventListener(n, used, true));
+  };
+  ['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, used, true));
+}
 if (typeof module !== 'undefined') module.exports = window.UnibrowDemo;
