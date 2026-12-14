@@ -146,6 +146,17 @@
     render();
   });
 
+  // The "Click anything" tag leaves after the first real press inside the demo (the stage, the iPhone, the steps, the
+  // controls), and does not come back.
+  { const sec = document.getElementById('demo');
+    const used = e => {
+      if (!e.isTrusted || !e.target.closest('.duo, .story, .stage-ctl')) return;
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      document.documentElement.classList.add('demo-used');
+      ['pointerdown', 'keydown'].forEach(n => sec.removeEventListener(n, used, true));
+    };
+    if (sec) ['pointerdown', 'keydown'].forEach(n => sec.addEventListener(n, used, true)); }
+
   { const dev = tabs.some(t => t.dataset.device === root.dataset.device) ? root.dataset.device : 'macbook';
     if (D.host.device !== dev) D.setHost(hostFor(dev).id, 'rig'); else show(tabs.find(t => t.dataset.device === dev), false, true); }
 })();
