@@ -1268,11 +1268,11 @@ main { overflow-x: clip; }
    Homebrew command (of no use on a phone) after them. */
 @media (max-width: 640px) {
   .hero:not(.ihero) { padding-top: 84px; }
-  .hero > .wrap { display: flex; flex-direction: column; align-items: center; }
-  .hero > .wrap > .cta { display: contents; }
-  .hero > .wrap > .cta > .cta-btns { order: 1; width: 100%; margin-top: 26px; }
-  .hero > .wrap > .facts { order: 2; margin-top: 14px; }
-  .hero > .wrap > .cta > .cta-brew { order: 3; width: 100%; margin-top: 16px; }
+  .hero:not(.ihero) > .wrap { display: flex; flex-direction: column; align-items: center; }
+  .hero:not(.ihero) > .wrap > .cta { display: contents; }
+  .hero:not(.ihero) > .wrap > .cta > .cta-btns { order: 1; width: 100%; margin-top: 26px; }
+  .hero:not(.ihero) > .wrap > .facts { order: 2; margin-top: 14px; }
+  .hero:not(.ihero) > .wrap > .cta > .cta-brew { order: 3; width: 100%; margin-top: 16px; }
 }
 .facts { display: block; max-width: 46em; text-wrap: balance; }
 .sec.tight { padding-top: clamp(48px, 6vw, 80px); }
