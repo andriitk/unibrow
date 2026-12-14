@@ -957,7 +957,8 @@ h1 { font-size: clamp(42px, 6.7vw, 100px); }
 .cta-brew .p { color: var(--brand); user-select: none; }
 .cta-brew .copy { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 600 13.500px/1 var(--sans); color: var(--text-2); transition: background .2s, color .2s; }
 .cta-brew .copy:hover { background: rgba(255,236,214,.1); color: var(--text); }
-.cta-brew .copy[data-done] { color: var(--ok); }
+/* background too: the later general `.copy[data-done]` rule would fill it green under the green word. */
+.cta-brew .copy[data-done], .cta-brew .copy[data-done]:hover { background: rgba(255,236,214,.1); color: var(--ok); }
 .cta-brew .copy .icon { font-size: 15px; }
 .cta + .facts { margin-top: 16px; }
 .final .cta { margin-top: 34px; }
