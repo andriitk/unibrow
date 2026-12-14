@@ -110,3 +110,60 @@
   jump();
 })();
 
+
+/* Counts for this website only, sent to GoatCounter: page views, the main buttons, the demos, the video, FAQ questions
+   and links to GitHub. No script is loaded for it and nothing is stored in the browser; see "This website" in the
+   privacy policy. Each name is counted once per page load, and only on the published site. */
+(() => {
+  if (location.hostname !== 'getunibrow.app' || navigator.webdriver || !navigator.sendBeacon || window.top !== window) return;
+  const first = location.pathname.split('/')[1].replace('index.html', '');
+  // Never the address as typed: an unknown one is the 404 page.
+  const page = !first ? 'home' : ['iphone', 'cli', 'faq', 'changelog', 'privacy', 'terms', 'support'].includes(first) ? first : '404';
+  // Only the address of the site the visitor came from, without its path; only the campaign words of our own links.
+  let from = '';
+  try { const u = new URL(document.referrer); if (u.hostname !== location.hostname) from = u.origin; } catch {}
+  const utm = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => /^utm_(source|medium|campaign)$/.test(k))).toString();
+  const sent = new Set();
+  const count = (path, title, event = true) => {
+    if (sent.has(path)) return;
+    sent.add(path);
+    const q = new URLSearchParams({ p: path, t: title, r: from });
+    if (event) q.set('e', 'true');
+    if (utm) q.set('q', '?' + utm);
+    navigator.sendBeacon('https://unibrow.goatcounter.com/count?' + q);
+  };
+
+  const view = () => {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', view);
+    count(page === 'home' ? '/' : '/' + page + '/', document.title, false);
+  };
+  document.addEventListener('visibilitychange', view);
+  view();
+
+  const onClick = e => {
+    // The demos press their own buttons: only a person's click counts. Not the right mouse button.
+    if (!e.isTrusted || e.button > 1 || !e.target.closest) return;
+    const at = sel => e.target.closest(sel);
+    const place = at('header.nav') ? 'header' : at('footer') ? 'footer' : (at('section[id], .hero[id]') || { id: 'top' }).id;
+    const button = (name, title) => count([name, page, place].join('/'), title);
+    const copy = at('[data-copy]'), device = at('button[data-device]'), summary = at('summary');
+    if (at('a[href$="/Unibrow.dmg"]')) button('download-mac', 'Download for macOS');
+    else if (at('a[href^="https://apps.apple.com/"][data-appstore]')) button('get-iphone', 'Get the iPhone app');
+    else if (at('[data-appstore]')) button('iphone-soon', 'Get the iPhone app, coming soon');
+    else if (copy) { if (copy.parentElement.querySelector('.cmd').textContent.startsWith('brew install')) button('copy-brew', 'Copy the Homebrew command'); }
+    else if (at('a[href^="https://github.com/andriitk/unibrow"]')) button('github', 'GitHub');
+    else if (device) count(`demo/${page}/host-${device.dataset.device}`, 'Demo: another host');
+    else if (at('[data-phone], .pdemo-phone, .moments')) count(`demo/${page}/iphone`, 'Demo: the iPhone');
+    else if (at('#stage, #rig, .duo .stage-ctl')) count(`demo/${page}/notch`, 'Demo: the notch');
+    else if (at('#cli-live, .cli-ctl')) count(`demo/${page}/terminal`, 'Demo: the terminal');
+    else if (summary && !summary.parentElement.open) {
+      const question = summary.textContent.trim();
+      count('faq/' + question.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), question);
+    }
+  };
+  // While the click goes down: a demo may redraw what was clicked before it comes back up.
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+  document.getElementById('video')?.addEventListener('play', () => count(`video/${page}`, 'Video played'));
+})();

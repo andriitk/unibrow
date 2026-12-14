@@ -21,7 +21,7 @@
 - Every command from the iPhone is signed with a key in the phone's Secure Enclave. Approving a request needs Face ID each time. Deny needs one tap.
 - The iPhone cannot delete sessions, cannot enable bypass permissions, cannot change Claude Code's settings and cannot browse files. A session started from the phone loads the same settings, rules, hooks and sandbox as one started in the terminal.
 - One iPhone per host; one iPhone can pair with several hosts.
-- The website uses Cloudflare Web Analytics without cookies. The apps do not.
+- The website counts visits (Cloudflare Web Analytics) and clicks (GoatCounter), without cookies. The apps have no analytics.
 
 ## Pages
 
