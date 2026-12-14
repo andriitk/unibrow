@@ -153,7 +153,8 @@ window.UnibrowDemo = (() => {
         { finish: 'trail-api', text: 'GET /trails takes a cursor and a limit now. 31 tests pass.' },
         { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
         { add: 'o-test' }, { host: 'o-test' }, { add: 'o-plan' }, { phone: 'o-plan' },
-        { update: 'trail-ios', text: 'The plan is approved. Two agents write the tile download and its tests.', phrase: '2 agents still working', agents: [['general-purpose', 'Offline tile download', 130], ['test-writer', 'Tile download tests', 50]] },
+        { update: 'trail-ios', text: 'The plan is approved. Two agents write the tile download and its tests. The app builds in the background.', phrase: '2 agents and 1 background task still working', agents: [['general-purpose', 'Offline tile download', 130], ['test-writer', 'Tile download tests', 50]],
+          tasks: [['Bash', 'Build the app for the simulator', 40, 'xcodebuild -scheme Trail -sdk iphonesimulator build']] },
         { fail: 'design-tokens', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] },
 
     { id: 'imac', device: 'imac', name: 'iMac M6', model: 'iMac', chip: 'M6', glyph: 'imac', paired: '14 Nov 2026',
@@ -403,13 +404,13 @@ window.UnibrowDemo = (() => {
     if (kind === 'update') { state.log[id].push({ t: 'reply', text: b.text, shown: b.text.length, done: true }); state.status[id] = 'background'; }
     else if (kind === 'finished') { state.log[id].push({ t: 'reply', text: b.text, shown: b.text.length, done: true }, { t: 'end', text: 'Brewed for 41s' }); state.status[id] = 'done'; }
     else { state.log[id].push({ t: 'res', ok: false, fail: true, term: '  ⎿ API Error: rate limit reached', phone: 'Stopped' }); state.status[id] = 'stopped'; }
-    const n = { id: h.id + '-n' + (++noticeN), host: h.id, kind, session: id, project: id, title: s.title, text: kind === 'update' ? b.phrase : b.text, line: kind === 'update' ? 'Claude Code replied · ' + b.phrase : '', agents: kind === 'update' ? b.agents : null, reply: kind === 'update' ? b.text : '', headline: b.headline, details: b.details, ago: 'now' };
+    const n = { id: h.id + '-n' + (++noticeN), host: h.id, kind, session: id, project: id, title: s.title, text: kind === 'update' ? b.phrase : b.text, line: kind === 'update' ? 'Claude Code replied · ' + b.phrase : '', agents: kind === 'update' ? b.agents : null, tasks: kind === 'update' ? b.tasks : null, reply: kind === 'update' ? b.text : '', headline: b.headline, details: b.details, ago: 'now' };
     state.notices.unshift(n); state.focus[h.id] = id;
     if (!quiet) emit({ type: 'notice', notice: n, host: h.id });
   }
 
   // ---------- The scenario of the host shown. It plays by itself until a person takes over; any step can be replayed. ----------
-  const kindOf = b => Object.keys(b).find(k => k !== 'step' && k !== 'how' && k !== 'pick' && k !== 'text' && k !== 'headline' && k !== 'details' && k !== 'phrase' && k !== 'agents');
+  const kindOf = b => Object.keys(b).find(k => k !== 'step' && k !== 'how' && k !== 'pick' && k !== 'text' && k !== 'headline' && k !== 'details' && k !== 'phrase' && k !== 'agents' && k !== 'tasks');
   const GAP = { update: 3000, add: 2600, phone: 3200, host: 2600, fresh: 3600, takeover: 5200, open: 4600, finish: 3400, fail: 3400 };
   // A beat that has nothing left to do (answered by the visitor, or not possible on this host) is passed over.
   function moot(h, b) {

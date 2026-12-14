@@ -399,8 +399,13 @@
 
   // An update's working agents, one row each under its blue line (SubagentRows): `↳ 🤖 type  task  ✻ 2m`.
   // `ago` is how long the agent has been at it when the update arrives; the time counts on from there.
-  const agentRows = n => !(n.agents || []).length ? '' : '<div class="ag-rows">' + n.agents.map(([type, task, ago]) =>
-    `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Subagent ${esc(type)}: ${esc(task)}, working">${turn}${robot}<b>${esc(type)}</b><span class="ag-task">${esc(task)}</span><span class="sp"></span><span class="ag-spin">${SPIN}</span><span class="age" data-age></span></div>`).join('') + '</div>';
+  // After the agents, each background task the update waits on (a shell Claude Code left running): `↳ >_ Bash  what for  ✻ 1m`,
+  // with the pixel terminal where an agent has the robot (TerminalGlyph).
+  const termpx = '<svg class="robot" viewBox="0 0 9 6" aria-hidden="true"><use href="#i-termpx"/></svg>';
+  const agentRows = n => !((n.agents || []).length + (n.tasks || []).length) ? '' : '<div class="ag-rows">' + (n.agents || []).map(([type, task, ago]) =>
+    `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Subagent ${esc(type)}: ${esc(task)}, working">${turn}${robot}<b>${esc(type)}</b><span class="ag-task">${esc(task)}</span><span class="sp"></span><span class="ag-spin">${SPIN}</span><span class="age" data-age></span></div>`).join('')
+    + (n.tasks || []).map(([name, what, ago, command]) =>
+    `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Background ${esc(name)}: ${esc(what)}&#10;$ ${esc(command)}">${turn}${termpx}<b>${esc(name)}</b><span class="ag-task">${esc(what)}</span><span class="sp"></span><span class="ag-spin">${SPIN}</span><span class="age" data-age></span></div>`).join('') + '</div>';
 
   // The strip beside the camera while the notch is open (StatusStrip): up to two of needs you, failed, working,
   // finished, the most urgent first, left of the camera; the second right of it. Working counts the agents and
@@ -409,7 +414,7 @@
   function renderStrip() {
     const live = queue.filter(sl => !sl.dataset.gone), notes = menu.showFinished ? D.noticesHere() : [];
     const c = { need: live.filter(sl => !(sl._it && sl._it.fail)).length, fail: live.filter(sl => sl._it && sl._it.fail).length,
-      work: notes.filter(n => n.kind === 'update').reduce((a, n) => a + Math.max(1, (n.agents || []).length), 0), fin: notes.filter(n => n.kind === 'finished').length };
+      work: notes.filter(n => n.kind === 'update').reduce((a, n) => a + Math.max(1, (n.agents || []).length + (n.tasks || []).length), 0), fin: notes.filter(n => n.kind === 'finished').length };
     const items = STRIP.filter(([k]) => c[k] > 0).slice(0, 2);
     stripEl.innerHTML = items.map(([k, f]) => `<span class="st st-${k}">${k === 'work' ? SPIN : '<i class="st-dot"></i>'}${f(c[k])}</span>`).join('');
     stripEl.classList.toggle('two', items.length > 1);
