@@ -42,6 +42,9 @@
   --p-tabsel: rgba(40,25,10,.08); --p-glass: rgba(255,255,255,.7); --p-glass-line: rgba(60,40,20,.14); --p-glow: .5; --p-code: #F2F2F5; --p-code-line: #DDD8D2;
 }
 .phone-ui button, .phone-ui a { font: inherit; color: inherit; letter-spacing: inherit; -webkit-tap-highlight-color: transparent; }
+/* The frame's size class `.phone.big` shares its name with the page's `.big` headline, whose `.big b` paints bold text
+   in the page's (white) text colour: titles vanished in the light theme. Bold text here takes the screen's own colour. */
+.phone-ui b { color: inherit; }
 .phone-ui button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
 .phone-ui :focus-visible { outline: 3px solid #f89a22; outline-offset: 2px; border-radius: 12px; }
 /* :where keeps this reset weaker than any class below (it used to zero their padding). */
