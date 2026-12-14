@@ -1256,13 +1256,24 @@ main { overflow-x: clip; }
 /* The first screen of 2026-12-14: a longer headline, a line of two sentences and a sentence of four. The headline
    takes three even lines at the size the iPhone page already sets it in; each sentence of the line gets its own row
    where it fits; what stands between host and phone is a paragraph of its own. */
-.hero > .wrap > h1 { max-width: 10em; font-size: clamp(40px, 5.9vw, 86px); line-height: 1.02; }
+.hero > .wrap > h1 { max-width: 10em; font-size: clamp(40px, 5.6vw, 80px); line-height: 1.02; }
+.hero:not(.ihero) { padding-top: 118px; }
 .hero .pos { max-width: none; font-size: clamp(20px, 1.85vw, 26px); }
-@media (min-width: 760px) { .hero .pos span { display: block; } }
+.hero .pos span { display: block; text-wrap: balance; }
 .hero > .wrap > .lede { max-width: 41em; text-wrap: balance; }
 .hero .lede.between { margin-top: 8px; }
 .hero .lede b { font-weight: 600; color: var(--text); white-space: nowrap; }
 @media (max-width: 360px) { .hero > .wrap > h1 { font-size: 34px; } }
+/* On a phone the browser's bars take a part of the first screen: both buttons and the price line come first, the
+   Homebrew command (of no use on a phone) after them. */
+@media (max-width: 640px) {
+  .hero:not(.ihero) { padding-top: 84px; }
+  .hero > .wrap { display: flex; flex-direction: column; align-items: center; }
+  .hero > .wrap > .cta { display: contents; }
+  .hero > .wrap > .cta > .cta-btns { order: 1; width: 100%; margin-top: 26px; }
+  .hero > .wrap > .facts { order: 2; margin-top: 14px; }
+  .hero > .wrap > .cta > .cta-brew { order: 3; width: 100%; margin-top: 16px; }
+}
 .facts { display: block; max-width: 46em; text-wrap: balance; }
 .sec.tight { padding-top: clamp(48px, 6vw, 80px); }
 
