@@ -18,6 +18,8 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    octx: '<path fill="currentColor" stroke="none" d="M8.2 2.5h7.6l5.7 5.700v7.600l-5.700 5.700H8.2l-5.700-5.700V8.2z"/><path stroke="var(--p-cut)" stroke-width="2.2" d="m9 9 6 6m0-6-6 6"/>',
+    checkc: '<circle cx="12" cy="12" r="9.500" fill="currentColor" stroke="none"/><path stroke="var(--p-cut)" stroke-width="2.2" d="m7.600 12.400 3 3 5.800-6.200"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
     gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     folder: '<path fill="currentColor" stroke="none" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h3.6c.6 0 1.2.3 1.6.7l.9 1h7.5A2.2 2.2 0 0 1 21 8.900V10H3z"/><path fill="currentColor" stroke="none" d="M3 11.2h18v5.600A2.200 2.200 0 0 1 18.800 19H5.200A2.200 2.200 0 0 1 3 16.800z"/>',
@@ -84,7 +86,7 @@
 
   const fresh = () => ({
     tab: 'inbox', stack: [], sheet: null, cover: null, islandOpen: false, hostMenu: false, menu: false,
-    theme: 'dark', alerts: 'phone', purchased: true, buying: false, usageSide: 'used',
+    theme: 'dark', alerts: 'phone', kinds: ['needs'], kindHint: null, purchased: true, buying: false, usageSide: 'used',
     picked: {}, draft: '', faceid: null, open: {}, all: {}
   });
 
@@ -309,6 +311,12 @@
   function settings(s) {
     const tile = (id, icon, label) => `<button type="button" role="radio" aria-checked="${s.theme === id}" data-theme="${id}">${ic(icon)}<span>${label}</span>${s.theme === id ? `<i>${ic('check')}</i>` : ''}</button>`;
     const alert = (id, title, text) => `<button type="button" class="p-set-row" role="radio" aria-checked="${s.alerts === id}" data-alerts="${id}"><span><b>${title}</b><small>${text}</small></span>${s.alerts === id ? ic('check', 'acc') : ''}</button>`;
+    // The kinds group of 1.0.1 (the app's SettingsScreen.kindsSection): its titles, lines, order and switches.
+    const KINDS = [['needs', ic('handfill'), 'Needs you', 'A request, a question or a plan waits for your answer.'],
+      ['failed', ic('octx'), 'Failed', 'It stopped on an error.'],
+      ['replied', '<i class="p-star">✻</i>', 'Replied, still working', 'It answered, but its agents or tasks go on. No sound, and at most one in 10 minutes per session.'],
+      ['finished', ic('checkc'), 'Finished', 'It is done and nothing runs any more.']];
+    const kind = ([id, mark, title, text]) => `<button type="button" class="p-set-row p-set-lead p-kind" role="switch" aria-checked="${s.kinds.includes(id)}" data-kind="${id}"><span class="p-symtile p-k-${id}">${mark}</span><span><b>${title}</b><small>${text}</small>${s.kindHint === id ? '<em class="p-kind-hint" role="status">One kind stays on. For none, choose Off above.</em>' : ''}</span><i class="p-sw" aria-hidden="true"></i></button>`;
     const link = (icon, title, href) => `<a class="p-set-row p-set-link" data-href="${href}">${ic(icon, 'acc')}<span>${title}</span>${ic('ext', 'p-ext')}</a>`;
     const bought = s.purchased;
     return `<div class="p-scr" data-glow="amber">
@@ -324,8 +332,10 @@
         <div class="p-group" role="radiogroup" aria-label="Which requests alert">
           ${alert('all', 'All sessions', 'Sessions you run from this iPhone and sessions in a terminal on your macOS host.')}
           ${alert('phone', 'Sessions from this iPhone only', 'Only sessions you run from this iPhone. A terminal session asks on the macOS host.')}
-          ${alert('off', 'Off', 'No banner and no sound.')}</div>
-        <p class="p-foot">An alert is a banner with a sound when Claude Code needs you. The Inbox, the number on the app icon and the Live Activity show every request, whatever you choose here.</p>
+          ${alert('off', 'Off', 'No banners and no sounds.')}</div>
+        ${s.alerts === 'off' ? '<p class="p-foot">The Inbox, the number on the app icon and the Live Activity still show every request.</p>' : `<h4 class="p-sec p-plain">Notify me about</h4>
+        <div class="p-group" role="group" aria-label="Notify me about">${KINDS.map(kind).join('')}</div>
+        <p class="p-foot">This chooses banners only. The Inbox and the Live Activity show everything, and the number on the app icon counts every request, whatever you choose here.</p>`}
         <h4 class="p-sec p-plain">About</h4>
         <div class="p-group">${link('hand', 'Privacy Policy', 'privacy/')}${link('doc', 'Terms of Use', 'terms/')}
           <a class="p-set-row p-set-link" data-href="support/">${ic('mail', 'acc')}<span>Support<small class="acc">support@getunibrow.app</small></span><em>Copy</em></a>
@@ -599,7 +609,14 @@
       else if (d.stepId) { s.open[d.stepId] = !s.open[d.stepId]; s.unfold = s.open[d.stepId] ? d.stepId : null; s.hold = true; }
       else if (d.more) { s.all[d.more] = true; s.hold = true; }
       else if (d.theme) s.theme = d.theme;
-      else if (d.alerts) s.alerts = d.alerts;
+      else if (d.alerts) { s.alerts = d.alerts; s.kindHint = null; }
+      else if (d.kind) {
+        // The app's rule (PhoneSettings.turn): the last kind that is on stays on, and the row says why.
+        const on = s.kinds.includes(d.kind);
+        if (on && s.kinds.length === 1) s.kindHint = d.kind;
+        else { s.kinds = on ? s.kinds.filter(k => k !== d.kind) : s.kinds.concat(d.kind); s.kindHint = null; }
+        s.hold = true;
+      }
       else if (d.side) s.usageSide = d.side;
       else if (d.pick) { const [k, i] = d.pick.split(':'); s.picked[k] = +i; }
       else if (d.approve && s.cover) {
