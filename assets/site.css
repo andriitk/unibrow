@@ -1654,59 +1654,25 @@ html:not(.js) .mascot use { animation: none; }
 .ag-row .age { flex: none; font-size: 10px; color: rgba(255,255,255,.4); }
 .upd-hl + .ag-rows + .req-sub { margin-top: 4px; }
 
-/* The four state tiles: each notch rests with its ears, then shows what an arrival looks like (open core after #83):
-   the status words beside the camera and, under them, the preview row with the one drawing, "project · what" and a
-   line of it (PeekRow, FinishedPeekRow, AlertPeekRow). Two tiles a row, so the preview has the room it has in the app;
-   drawn larger than life, as the ears are. */
-.sigs { grid-template-columns: 1fr 1fr; }
-.sigs .sig-screen { height: 150px; }
-.sig-notch { --sig-cw: min(86%, 214px); --sig-ow: min(100% - 20px, 540px); --sig-rh: 62px; --sig-rc: 0 0 20px 20px; --sig-ro: 0px; }
-[data-cutout="island"] .sig-notch { --sig-rc: 29px; --sig-ro: 22px 22px 0 0; }
+/* The four signal tiles: each closed notch opens now and then (and on hover) to the word it shows for its state. */
+.sig-notch { --sig-cw: min(86%, 214px); }
 @media (max-width: 480px) { .sig-notch { --sig-cw: 132px; } }
 .sig-word { position: absolute; left: 16px; top: 50%; translate: 0 -50%; font-size: 15px; gap: 7px; opacity: 0; }
-.sig-peek { position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 12px; padding: 0 16px; background: #000; border-radius: 0 0 22px 22px; box-shadow: 0 18px 30px -8px rgba(0,0,0,.6); text-align: left; }
-.sig-peek > * { opacity: 0; }
-.sig-peek .mascot { margin-top: 2px; }
-.sig-pk { min-width: 0; display: grid; gap: 3px; padding-top: 3px; }
-.sig-pk b { font: 600 13.5px/1.25 var(--sans); color: rgba(255,255,255,.6); }
-.sig-pk i { font: 400 15.5px/1.3 var(--sans); font-style: normal; color: #fff; }
-.sig-pk i.pk-mono { font: 400 14px/1.4 var(--mono); }
-.sig-pk :is(b, i) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sigs .sig-notch { border-radius: var(--sig-rc); }
-@media (max-width: 560px) {
-  .sigs { grid-template-columns: 1fr; gap: 12px; }
-  .sigs .sig-screen { height: 122px; min-height: 0; }
-  .sig-notch { --sig-ow: calc(100% - 20px); --sig-rh: 46px; }
-  [data-cutout="island"] .sig-notch { --sig-rc: 25px; }
-  .sig-peek { gap: 10px; padding: 0 12px; }
-  .sig-peek .mascot { zoom: .5; margin-top: 4px; }   /* one screen pixel per cell: the row's drawing as the app sizes it */
-  .sig-pk { gap: 2px; padding-top: 0; }
-  .sig-pk b { font-size: 11px; } .sig-pk i { font-size: 12px; } .sig-pk i.pk-mono { font-size: 11.5px; }
-}
 .sig-word .st-dot { width: 8px; height: 8px; }
 .sig-word .cc-spin { width: 12px; }
 .sig-notch > .mascot, .sig-notch > .sig-badge { transition: opacity .2s; }
 @media (prefers-reduced-motion: no-preference) {
   .sigs .sig-notch { animation: sig-open 9s var(--ease-out) infinite; }
-  .sigs .sig-peek { animation: sig-row 9s var(--ease-out) infinite; }
-  .sigs .sig-peek > * { animation: sig-rowin 9s infinite; }
-  .sigs li:nth-child(2) :is(.sig-peek, .sig-peek > *) { animation-delay: .2s; }
-  .sigs li:nth-child(3) :is(.sig-peek, .sig-peek > *) { animation-delay: .4s; }
-  .sigs li:nth-child(4) :is(.sig-peek, .sig-peek > *) { animation-delay: .6s; }
   .sigs .sig-notch > .mascot, .sigs .sig-notch > .sig-badge { animation: sig-ears 9s infinite; }
   .sigs .sig-word { animation: sig-word 9s infinite; }
   .sigs li:nth-child(2) :is(.sig-notch, .sig-notch > *) { animation-delay: .2s; }
   .sigs li:nth-child(3) :is(.sig-notch, .sig-notch > *) { animation-delay: .4s; }
   .sigs li:nth-child(4) :is(.sig-notch, .sig-notch > *) { animation-delay: .6s; }
 }
-@keyframes sig-open { 0%, 44% { width: var(--sig-cw); border-radius: var(--sig-rc); } 50%, 92% { width: var(--sig-ow); border-radius: var(--sig-ro); } 98%, 100% { width: var(--sig-cw); border-radius: var(--sig-rc); } }
-@keyframes sig-row { 0%, 44% { height: 0; } 50%, 92% { height: var(--sig-rh); } 98%, 100% { height: 0; } }
-@keyframes sig-rowin { 0%, 50% { opacity: 0; } 54%, 90% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes sig-open { 0%, 44% { width: var(--sig-cw); } 50%, 92% { width: calc(100% - 20px); } 98%, 100% { width: var(--sig-cw); } }
 @keyframes sig-ears { 0%, 44% { opacity: 1; } 46%, 94% { opacity: 0; } 97%, 100% { opacity: 1; } }
 @keyframes sig-word { 0%, 49% { opacity: 0; } 53%, 91% { opacity: 1; } 93%, 100% { opacity: 0; } }
-.sigs li:hover .sig-notch { animation: none; width: var(--sig-ow); border-radius: var(--sig-ro); transition: width .45s var(--ease-out), border-radius .3s var(--ease-out); }
-.sigs li:hover .sig-peek { animation: none; height: var(--sig-rh); transition: height .45s var(--ease-out); }
-.sigs li:hover .sig-peek > * { animation: none; opacity: 1; transition: opacity .2s .25s; }
+.sigs li:hover .sig-notch { animation: none; width: calc(100% - 20px); transition: width .45s var(--ease-out); }
 .sigs li:hover .sig-notch > :is(.mascot, .sig-badge) { animation: none; opacity: 0; }
 .sigs li:hover .sig-word { animation: none; opacity: 1; transition: opacity .2s .2s; }
 .sigs li:hover .sig-word .st-dot { animation-delay: 0s; }
@@ -1715,7 +1681,7 @@ html:not(.js) .mascot use { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .st-dot { animation: none; }
   .cc-spin i { animation: none; transform: translateY(-4.8em); }
-  .wings .strip, .island.open .strip, .island.open :is(.wing-l, .count), .island:not(.open) .wing-l, .sig-notch > *, .sigs li:hover :is(.sig-notch, .sig-word, .sig-peek, .sig-peek > *) { transition: none; }
+  .wings .strip, .island.open .strip, .island.open :is(.wing-l, .count), .island:not(.open) .wing-l, .sig-notch > *, .sigs li:hover :is(.sig-notch, .sig-word) { transition: none; }
 }
 /* A row's line gives up the branch first when it runs short, as SessionPlaceRow does; the project's name stays whole. */
 .island .al-main { container-type: inline-size; }
