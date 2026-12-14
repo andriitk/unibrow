@@ -191,7 +191,7 @@ html:not(.js) .hterm-setup { border-bottom: 0; }
 }
 .tl { flex: none; height: calc(var(--h) - 62px); height: round(down, calc(var(--h) - 62px), 1.6em); -webkit-mask-image: none; mask-image: none; }
 
-/* Opening and closing, as one sequence. One mascot: the wing's, which slides with the wing. The peek row and the card
+/* Opening and closing, as one sequence. One mascot: the wing's at rest, the row's own in an arrival's preview (shell.css). The peek row and the card
    never show together: whatever is leaving fades first, the shape grows, and the new content fades in once it fits. */
 .pk-b.pk-mono { font-family: var(--mono); }
 .peek { padding: 0 16px 12px; transition: opacity .12s; }
@@ -203,7 +203,7 @@ html:not(.js) .hterm-setup { border-bottom: 0; }
 .island.open { transition: clip-path .5s .1s var(--ease-out), top .5s var(--ease-spring); }
 /* The black shape lies on top of the menu bar, as the real one does. The titles stay where they are and the shape
    simply covers what is under it. The peek is one line of a command, so it is kept narrow. */
-.island { --pw: clamp(220px, 33cqw, 380px); }
+/* (its width: shell.css, with the status words) */
 /* On a narrow screen the open card reaches under the eyebrow in the menu bar: the count moves aside on the island
    tab too, as it already does on the notch tab. */
 @media (max-width: 640px) { [data-cutout="island"] .island.open .wings { padding-right: 56px; } }

@@ -352,10 +352,12 @@
     if (!reduce) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
   }
 
-  // PeekRow: the drawing, "project · what", one line of it. Then the list opens, as it does on hover.
+  // An arrival (open core after #83, IslandMode.band): the band beside the camera says the status words at once, the
+  // resting drawing and pill are gone, and the row under it (PeekRow) brings the one drawing: the row's own, then
+  // "project · what" and one line of it. Then the list opens, as it does on hover.
   function showPeek(p) {
     if (island.classList.contains('open')) return;
-    peekEl.innerHTML = `<div><div class="pk-t">${esc(p.title)}</div><div class="pk-b${p.code ? ' pk-mono' : ''}">${p.html ? p.body : esc(p.body)}</div></div>`;
+    peekEl.innerHTML = `<span class="rm">${mark(p.slot)}</span><div><div class="pk-t">${esc(p.title)}</div><div class="pk-b${p.code ? ' pk-mono' : ''}">${p.html ? p.body : esc(p.body)}</div></div>`;
     island.classList.add('peeking');
     later(() => setOpen(true), 1700);
   }
@@ -386,10 +388,11 @@
     tick();
     update();
     if (quiet) return;
-    showPeek(it.kind === 'alert' ? { slot: it.fail ? 'error' : 'ask', title: it.project, body: it.headline }
-      : it.kind === 'form' ? { slot: 'ask', title: `${it.project} · ${it.server}`, body: it.message }
+    const own = it.id && D.requests[it.id] ? D.artOf(it.id) : 'ask';   // the drawing its card has (RowMark)
+    showPeek(it.kind === 'alert' ? { slot: it.fail ? (it.notice ? D.noticeArt({ kind: 'failed', session: it.project }) : 'error') : 'ask', title: it.project, body: it.headline }
+      : it.kind === 'form' ? { slot: own, title: `${it.project} · ${it.server}`, body: it.message }
       : it.kind === 'question' ? { slot: 'question', title: `${it.project} · Claude Code asks`, body: it.question }
-      : { slot: 'ask', title: `${it.project} · ${it.title}`, body: it.headline, code: true, html: true });
+      : { slot: own, title: `${it.project} · ${it.title}`, body: it.headline, code: true, html: true });
     if (paused()) say(`New in the notch: ${it.kind === 'alert' ? it.headline : (it.title || it.server || 'Claude Code asks')} in ${it.project}`);
     if (queue.length === 1) scheduleAuto();
   }
@@ -410,6 +413,9 @@
     const items = STRIP.filter(([k]) => c[k] > 0).slice(0, 2);
     stripEl.innerHTML = items.map(([k, f]) => `<span class="st st-${k}">${k === 'work' ? SPIN : '<i class="st-dot"></i>'}${f(c[k])}</span>`).join('');
     stripEl.classList.toggle('two', items.length > 1);
+    // An arrival's preview is as wide as its words need (StatusStrip.minWidth): the camera is in the middle, so both
+    // sides get the room of the wider label.
+    island.style.setProperty('--lw', Math.max(0, ...[...stripEl.children].map(e => e.offsetWidth)) + 'px');
   }
 
   // Finished sessions of this host, as FinishedSection shows them. `fresh` is the one that has just finished.
@@ -430,7 +436,7 @@
         <button type="button" class="x" data-act="dismiss" aria-label="Dismiss">${ic('i-x')}</button></div></div></div>`; }).join(''));
     update();
     if (!fresh) return;
-    showPeek(fresh.kind === 'update' ? { slot: 'update', title: `${fresh.project} · Update`, body: fresh.line } : { slot: 'done', title: `${fresh.project} · Done`, body: fresh.text });
+    showPeek(fresh.kind === 'update' ? { slot: D.noticeArt(fresh), title: `${fresh.project} · Update`, body: fresh.line } : { slot: D.noticeArt(fresh), title: `${fresh.project} · Done`, body: fresh.text });
     say(`Finished: ${fresh.project}. ${fresh.text}`);
     scheduleAuto();
   }
