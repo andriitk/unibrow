@@ -447,6 +447,7 @@ a.p-set-link { cursor: pointer; }
 .p-lock-clock b { margin-top: 2px; font-size: 118px; font-weight: 650; letter-spacing: -.035em; }
 .p-lock-stack { position: absolute !important; left: 14px; right: 14px; bottom: 92px; display: grid; gap: 10px; }
 .phone-ui .p-lock-stack .p-alert { position: relative; inset: auto; }
+.p-lock-stack .p-slot .p-alert { width: 100%; animation: none; }   /* a stack of kinds: every banner as wide as the stack */
 .p-lock-stack .p-live.p-lockcard { position: relative !important; inset: auto; }
 .p-live-t { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .p-live-t b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

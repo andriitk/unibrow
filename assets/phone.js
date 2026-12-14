@@ -395,9 +395,11 @@
   }
   const alertCard = (title = 'Your agent needs you', body = 'Tap to review and answer.', when = 'now') => `<button type="button" class="p-alert" data-act="unlock" data-to="inbox"><img src="${ICON}" alt="" width="38" height="38"><span><b>${title}</b><small>${body}</small></span><time>${when}</time></button>`;
   // The banner of each kind the person can choose (iPhone app 1.0.1): the app's own fixed texts (NoticeAlerts.swift).
-  const KIND_ALERTS = [['replied', 'Your agent replied', 'Work goes on in the background.', '6m ago'], ['finished', 'Your agent finished', 'Tap to read the result.', '4m ago'],
-    ['failed', 'Your agent stopped on an error', 'Tap to see what happened.', '1m ago'], ['needs', 'Your agent needs you', 'Tap to review and answer.', 'now']];
-  const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${s.alertPair ? KIND_ALERTS.map(([k, t, b, w]) => `<div class="p-slot p-slot-${k}">${alertCard(t, b, w)}</div>`).join('') : pending().length ? alertCard() : ''}${s.alertOnly ? '' : liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
+  // Newest on top, as the Lock Screen lists them. One list for every drawn Lock Screen, so they cannot drift.
+  const KIND_ALERTS = [['needs', 'Your agent needs you', 'Tap to review and answer.', 'now'], ['failed', 'Your agent stopped on an error', 'Tap to see what happened.', '1m ago'],
+    ['finished', 'Your agent finished', 'Tap to read the result.', '4m ago'], ['replied', 'Your agent replied', 'Work goes on in the background.', '6m ago']];
+  const kindStack = only => KIND_ALERTS.filter(([k]) => !only || only.includes(k)).map(([k, t, b, w]) => `<div class="p-slot p-slot-${k}">${alertCard(t, b, w)}</div>`).join('');
+  const lock = s => `<div class="p-scr p-lock">${WALL}<div class="p-lock-clock" aria-hidden="true"><span>Mon 28 Dec</span><b>9:41</b></div><div class="p-lock-stack">${s.alertPair ? kindStack() : s.alertKinds ? kindStack(s.alertKinds) : pending().length ? alertCard() : ''}${s.alertOnly ? '' : liveCard(s, 'p-lockcard')}</div><button type="button" class="p-home" data-act="home" aria-label="Go to the Home Screen"></button></div>`;
   const island = s => {
     const key = pending()[0], r = key && D.requests[key];
     return `<div class="p-scr p-homescr">${WALL}<div class="p-icons" aria-hidden="true">${'<i></i>'.repeat(20)}</div><div class="p-dock" aria-hidden="true"><i></i><i></i><i></i><button type="button" class="p-appicon" data-act="unlock" tabindex="-1"><img src="${ICON}" alt="" width="60" height="60"></button></div>
@@ -433,7 +435,7 @@
     const s = fresh(); D.state.pending.push('bash', 'edit');
     if (shot === 'sessions') { s.tab = 'projects'; s.stack = ['sessions:payments-api']; }
     if (shot === 'chat') { s.tab = 'projects'; s.stack = ['chat:payments-api']; s.brief = true; }
-    if (shot === 'lock') { s.cover = 'lock'; s.alertOnly = true; }
+    if (shot === 'lock') { s.cover = 'lock'; s.alertOnly = true; s.alertKinds = ['needs', 'failed', 'finished', 'replied']; }   // the picture among the three iPhones on Home
     if (shot === 'alerts') { s.cover = 'lock'; s.alertPair = true; }
     const h = (shot === 'alerts' ? '<span class="p-island-hw"></span>' : shot === 'lock' ? '' : statusBar()) + `<div class="p-layer">${screen(s)}</div>`;
     D.state.pending.length = 0; return h;
