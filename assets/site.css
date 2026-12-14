@@ -1253,6 +1253,16 @@ main { overflow-x: clip; }
 .hero::before { height: 100%; min-height: 620px; }
 .pos { margin: 22px auto 0; max-width: 24em; font-size: clamp(20px, 2.3vw, 30px); font-weight: 650; line-height: 1.2; letter-spacing: -.018em; color: #ffc57e; text-wrap: balance; }
 .hero .lede { margin-top: 14px; }
+/* The first screen of 2026-12-14: a longer headline, a line of two sentences and a sentence of four. The headline
+   takes three even lines at the size the iPhone page already sets it in; each sentence of the line gets its own row
+   where it fits; what stands between host and phone is a paragraph of its own. */
+.hero > .wrap > h1 { max-width: 10em; font-size: clamp(40px, 5.9vw, 86px); line-height: 1.02; }
+.hero .pos { max-width: none; font-size: clamp(20px, 1.85vw, 26px); }
+@media (min-width: 760px) { .hero .pos span { display: block; } }
+.hero > .wrap > .lede { max-width: 41em; text-wrap: balance; }
+.hero .lede.between { margin-top: 8px; }
+.hero .lede b { font-weight: 600; color: var(--text); white-space: nowrap; }
+@media (max-width: 360px) { .hero > .wrap > h1 { font-size: 34px; } }
 .facts { display: block; max-width: 46em; text-wrap: balance; }
 .sec.tight { padding-top: clamp(48px, 6vw, 80px); }
 

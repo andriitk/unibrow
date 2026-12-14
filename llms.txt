@@ -1,6 +1,6 @@
 # Unibrow
 
-> Unibrow is a macOS app that shows Claude Code's permission requests, questions, plans and session states in the notch of a macOS host, so you answer without switching windows. With the iPhone app "Unibrow: Agent Remote" you read your sessions, send messages and approve requests from an iPhone. Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
+> Unibrow is an interface to the Claude Code setup you already run on your macOS hosts. The free macOS app shows Claude Code's permission requests, questions, plans and session states in the notch. The iPhone app "Unibrow: Agent Remote" shows every paired macOS host, its projects and their sessions as chats: read them, send messages, start or continue a session and approve requests with Face ID. Claude Code keeps running on the host with your own MCP servers, skills, hooks and agents. Unibrow is an independent app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
 
 ## Facts
 
@@ -18,7 +18,7 @@
 - No account, no analytics, no advertising, no crash reporting, and no server run by the maker.
 - Without an iPhone, requests stay on the host: Claude Code talks to Unibrow over a local Unix socket. The only network request of the macOS app is the update check against GitHub.
 - With an iPhone, the host and the phone exchange data through the user's own private iCloud database (CloudKit). The maker has no access to it.
-- The host opens no network port. No VPN or relay is involved.
+- Unibrow opens no network port on the host. No VPN or relay is involved.
 - Every command from the iPhone is signed with a key in the phone's Secure Enclave. Approving a request needs Face ID each time. Deny needs one tap.
 - The iPhone cannot delete sessions, cannot enable bypass permissions, cannot change Claude Code's settings and cannot browse files. A session started from the phone loads the same settings, rules, hooks and sandbox as one started in the terminal.
 - One iPhone per host; one iPhone can pair with several hosts.
@@ -29,7 +29,7 @@
 - [Home](https://getunibrow.app/): what it is, demos for each kind of host and for the iPhone, price
 - [iPhone app](https://getunibrow.app/iphone/): screens, limits, pairing, price
 - [CLI](https://getunibrow.app/cli/): every `unibrow` command, sample output, exit codes, a host without a display
-- [FAQ](https://getunibrow.app/faq/): 12 questions on privacy, iCloud, price, hosts, removal
+- [FAQ](https://getunibrow.app/faq/): 13 questions on privacy, iCloud, price, hosts, removal
 - [Privacy policy](https://getunibrow.app/privacy/)
 - [Terms of use](https://getunibrow.app/terms/)
 - [Support](https://getunibrow.app/support/)
