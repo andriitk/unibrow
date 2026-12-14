@@ -4,17 +4,6 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.1] - Unreleased
-
-### Changed
-
-- When something arrives and the notch opens for a moment, it says what waits
-  in words beside the camera ("1 needs you", "2 working"), as it does when you
-  hover it. The drawing is there once, next to the preview, not twice. At rest
-  the notch looks as before.
-- That short preview is a little wider when the words need the room, so the
-  camera never covers them.
-
 ## [1.0.0] - 2026-12-28
 
 Unibrow comes to the iPhone.
@@ -56,6 +45,11 @@ Unibrow comes to the iPhone.
   "needs you" (orange), "failed" (red), "working" (blue, with Claude Code's
   spinner) and "finished" (green), the most urgent first. Closed, it looks as
   before; open, the drawing and the pill make room for these words.
+- When something arrives and the notch opens for a moment, it says what waits
+  in the same words ("1 needs you", "2 working"), as it does when you hover
+  it. The drawing is there once, next to the preview, not twice. That short
+  preview is a little wider when the words need the room, so the camera never
+  covers them. At rest the notch looks as before.
 - Every card shows where its event comes from ("✳ Claude Code").
 - A command waiting for approval sits in its own inset field.
 - An update lists each working subagent on its own line, with its type, task,
