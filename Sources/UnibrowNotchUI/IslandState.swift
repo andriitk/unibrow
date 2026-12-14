@@ -30,6 +30,46 @@ public final class IslandState {
     }
 }
 
+/// How far the island is open.
+enum IslandMode: Equatable, CaseIterable {
+    /// Nothing to show.
+    case hidden
+    /// At rest beside the camera.
+    case compact
+    /// A short preview of what has just arrived.
+    case peek
+    /// The list, under the pointer.
+    case expanded
+
+    /// What the camera band shows beside the camera.
+    enum Band: Equatable {
+        case empty
+        /// The artwork's drawing and the indicator.
+        case ears
+        /// The status words (``StatusStrip``).
+        case status
+    }
+
+    /// The ears only at rest: an opened island, for a moment or under the
+    /// pointer, has a drawing in its rows and says in words what it holds.
+    var band: Band {
+        switch self {
+        case .hidden: .empty
+        case .compact: .ears
+        case .peek, .expanded: .status
+        }
+    }
+}
+
+extension NotchHost {
+    /// The pointer wins over a peek; an empty island is hidden whatever else is set.
+    func islandMode(isExpanded: Bool) -> IslandMode {
+        if !hasContent { return .hidden }
+        if isExpanded { return .expanded }
+        return peek == nil ? .compact : .peek
+    }
+}
+
 /// Asks the notch panel to accept keyboard input (for free-text answers).
 public struct BeginTypingAction: Sendable {
     let run: @MainActor () -> Void
