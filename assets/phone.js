@@ -277,7 +277,7 @@
     const KIND = { finished: ['', 'done', 'Claude Code finished'], failed: [' p-notice-bad', 'error', 'Session stopped'], update: [' p-notice-upd', 'update', 'Claude Code update'] };
     const one = x => `<article class="p-notice${KIND[x.kind][0]}">${art(D.noticeArt(x))}<div><small>${x.project} · ${esc(x.title)}<time>${x.ago}</time></small><b>${KIND[x.kind][2]}</b><span>${esc(x.kind === 'failed' ? x.headline : x.text)}</span></div><button type="button" class="p-x" data-act="dismiss" data-id="${x.id}" aria-label="Dismiss">${ic('x')}</button></article>`;
     const fin = list.length ? `<h4 class="p-sec p-plain">${other ? 'Recent' : 'Finished'}</h4>${list.map(one).join('')}` : '';
-    const empty = !n && !list.length ? `<div class="p-empty"><span class="p-empty-art">${art('done', 3)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
+    const empty = !n && !list.length ? `<div class="p-empty"><span class="p-empty-art">${art('done', 4)}</span><b>Nothing needs you</b><span>Approvals, questions, plans and finished sessions from all your hosts show up here.</span></div>` : '';
     return `<div class="p-scr" data-glow="${n ? 'needs' : 'amber'}">
       <div class="p-bar p-bar-none"></div>
       <div class="p-body"><h3 class="p-large">Inbox</h3>${summary ? `<p class="p-summary ${n ? 'c-needs' : ''}">${summary}</p>` : ''}${cards}${fin}${empty}</div>${tabBar(s)}</div>`;
