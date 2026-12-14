@@ -577,11 +577,16 @@ window.UnibrowDemo = (() => {
 // the steps, the controls, the iPhone page's screen tabs), and do not come back.
 if (typeof document !== 'undefined') {
   const used = e => {
-    if (!e.isTrusted || !e.target.closest || !e.target.closest('.duo, .story, .stage-ctl, .pdemo-phone, .moments')) return;
+    if (!e.isTrusted || !e.target.closest || !e.target.closest('.duo, .story, .stage-ctl, .pdemo-phone, .moments, #alerts')) return;
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     document.documentElement.classList.add('demo-used');
     ['pointerdown', 'keydown'].forEach(n => document.removeEventListener(n, used, true));
   };
   ['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, used, true));
+  // The alert kinds on the iPhone page: one kind stays on, as in the app (for none, there is Off above).
+  document.addEventListener('change', e => {
+    const b = e.target;
+    if (b && b.name === 'kind' && !b.checked && !document.querySelector('#alerts input[name="kind"]:checked')) b.checked = true;
+  });
 }
 if (typeof module !== 'undefined') module.exports = window.UnibrowDemo;

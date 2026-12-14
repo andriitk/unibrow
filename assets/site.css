@@ -1552,18 +1552,36 @@ html:not(.js) .mascot use { animation: none; }
 .al-tag::after { content: ""; flex: 1; border-top: 2px dotted var(--brand); opacity: .75; }
 .al-inbox { --at: 100; color: var(--text-2); }
 .al-phone.al-tag { --at: 242; }
-.al-term { --at: 316; }
 /* Silenced: the banner folds away towards the Live Activity, and its label goes with it. */
-#alerts:has([value="phone"]:checked) .p-slot-term, #alerts:has([value="off"]:checked) .p-slot { height: 0; margin-bottom: -10px; opacity: 0; transform: translateY(14px) scale(.94); }
-#alerts:has([value="phone"]:checked) .al-term, #alerts:has([value="off"]:checked) :is(.al-term, .al-phone.al-tag) { opacity: 0; transform: translateY(calc(50% + 10px)); }
+#alerts:has([value="off"]:checked) .p-slot, #alerts:has([value="needs"]:not(:checked)) .p-slot-needs, #alerts:has([value="failed"]:not(:checked)) .p-slot-failed,
+#alerts:has([value="replied"]:not(:checked)) .p-slot-replied, #alerts:has([value="finished"]:not(:checked)) .p-slot-finished { height: 0; margin-bottom: -10px; opacity: 0; transform: translateY(14px) scale(.94); }
+/* One label for the banners, at the lowest one: which sessions they come from. */
+.al-term { --at: 242; }
+#alerts:has([value="phone"]:checked) .al-term, #alerts:has([value="all"]:checked) .al-phone.al-tag, #alerts:has([value="off"]:checked) :is(.al-term, .al-phone.al-tag) { opacity: 0; transform: translateY(calc(50% + 10px)); }
+/* The kinds: four switches in the notch's four colours, one row (two on a phone), under the session choice. */
+.al-kinds { max-width: 30em; margin-top: 22px; padding-left: 22px; transition: opacity .25s; }
+.al-kinds-h { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-size: 13px; font-weight: 650; letter-spacing: .02em; color: var(--text-3); }
+.al-kinds-h .try { position: static; margin: 0; }
+.al-kinds-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.al-kind { --k: #ff9f0a; position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px 0 13px; border-radius: 999px; background: rgba(255,236,214,.04);
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; font-weight: 600; color: var(--text-3); cursor: pointer; transition: color .2s, box-shadow .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+.al-k-failed { --k: #ff5a52; } .al-k-replied { --k: #5c9eff; } .al-k-finished { --k: #4cd964; }
+.al-kind input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; -webkit-appearance: none; background: none; border-radius: inherit; cursor: pointer; }
+.al-kind input:focus-visible { outline-offset: 2px; }
+.al-kind i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--k); opacity: .7; transition: background .2s, opacity .2s; }
+.al-kind:hover { color: var(--text-2); }
+.al-kind:has(:checked) { color: var(--text); background: rgba(255,236,214,.08); box-shadow: inset 0 0 0 1px var(--line-hi); }
+.al-kind:has(:checked) i { background: var(--k); opacity: 1; }
+#alerts:has([value="off"]:checked) .al-kinds { opacity: .38; }
+@media (max-width: 640px) { .al-kinds { padding-left: 0; } }
 @media (max-width: 1160px) { .al-stage { --ps: .6; --lead: 150px; padding-right: 0; } .al-tag { font-size: 14px; } }
 /* One column: only the lower part of the phone, so that the choices and what they change are on screen together. */
 @media (max-width: 900px) {
   .al-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .al-stage { justify-self: center; }
   .al-stage .phone { box-shadow: 0 0 0 1.500px #3b3a3d, 0 0 0 3px #19191b, inset 0 0 0 1px #000; }
-  .al-crop { height: calc(650px * var(--ps)); display: flex; align-items: flex-end; margin: 0 -40px -30px; padding: 0 40px 30px; box-sizing: content-box; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
-  .al-stage .p-lock-clock { margin-top: 362px; }
+  .al-crop { height: calc(770px * var(--ps)); display: flex; align-items: flex-end; margin: 0 -40px -30px; padding: 0 40px 30px; box-sizing: content-box; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
+  .al-stage .p-lock-clock { margin-top: 232px; }   /* room for four banners under the clock */
   .al-stage .p-lock-clock b { font-size: 84px; }
 }
 @media (max-width: 560px) {
@@ -1573,7 +1591,7 @@ html:not(.js) .mascot use { animation: none; }
   .al-tag { font-size: 13px; gap: 5px; white-space: normal; } .al-tag::after { min-width: 12px; }
 }
 @media (max-width: 374px) { .al-stage { --ps: .5; --lead: 72px; } }
-@media (prefers-reduced-motion: reduce) { .al-stage :is(.p-slot, .al-tag), .al-opt, .al-opt * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .al-stage :is(.p-slot, .al-tag), .al-opt, .al-opt *, .al-kinds, .al-kind, .al-kind i { transition: none; } }
 
 /* The App Store QR code (launch stage only; lib.qr_tile). A desktop visitor scans it with the iPhone; on a phone or a
    touch screen it never shows: there the button itself opens the App Store. Always black on white for the camera. */
