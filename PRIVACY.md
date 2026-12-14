@@ -1,14 +1,15 @@
 # Privacy policy
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-15_
 
 Unibrow (the macOS app and the hooks it adds to Claude Code) is built to keep
 everything on your Mac.
 
 ## What it collects
 
-Nothing is collected by the author or any third party. There is no account,
-no analytics, no telemetry and no crash reporting.
+The app collects nothing, for the author or any third party. It has no account,
+no analytics, no telemetry and no crash reporting. The project’s website is
+separate and counts visits and clicks: see [This website](#this-website).
 
 ## What it processes, and where
 
@@ -93,6 +94,19 @@ fingerprint visitors; see
 [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/). The
 author sees totals only. A content blocker that stops the script changes
 nothing on the site.
+
+The site also counts, with GoatCounter, page views and a few clicks: the
+download, iPhone app and Copy buttons, links to this repository, whether a demo
+or the video was used, and which FAQ questions were opened. Each report holds
+the name of the page or button, the address of the site you came from, and the
+campaign name if the project’s own link carried one. As with any web request,
+GoatCounter also receives your IP address and browser type, and derives the
+country, browser and system from them. GoatCounter says it keeps the IP address
+in memory for up to 8 hours, to count repeated visits once, does not save it,
+and sets no cookies; see
+[GoatCounter’s privacy policy](https://www.goatcounter.com/help/privacy). Here
+too the author sees totals only, and the site works the same if the reports are
+blocked.
 
 ## Contact
 

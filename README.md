@@ -43,7 +43,7 @@ what, and answer right there. The terminal keeps working exactly as before.
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
-| **Private by design** | No account, no analytics. Requests travel over a local socket only your user can open. |
+| **Private by design** | No account, no analytics in the app. Requests travel over a local socket only your user can open. |
 | **Easy to keep current** | Signed and notarized, checks for a new version once a day and updates in one click. |
 
 ## Install
@@ -313,7 +313,7 @@ gets its own card.
 <details>
 <summary><b>Is my code sent anywhere?</b></summary>
 
-No. Unibrow has no analytics and no account.
+No. The app has no analytics and no account.
 Requests stay in a private local socket that only your user can open. The
 only thing the app asks the network for is a newer version of itself, from
 GitHub: once a day, and when you choose **Check for Updates…**. See the
