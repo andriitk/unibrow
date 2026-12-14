@@ -1257,12 +1257,8 @@ main { overflow-x: clip; }
    takes three even lines at the size the iPhone page already sets it in; each sentence of the line gets its own row
    where it fits; what stands between host and phone is a paragraph of its own. */
 .hero > .wrap > h1 { max-width: 10em; font-size: clamp(40px, 5.6vw, 80px); line-height: 1.02; }
-.hero:not(.ihero) { padding-top: 118px; }
-.hero .pos { max-width: none; font-size: clamp(20px, 1.85vw, 26px); }
-.hero .pos span { display: block; text-wrap: balance; }
-.hero > .wrap > .lede { max-width: 41em; text-wrap: balance; }
-.hero .lede.between { margin-top: 8px; }
-.hero .lede b { font-weight: 600; color: var(--text); white-space: nowrap; }
+.hero:not(.ihero) { padding-top: 108px; }
+.hero .pos { max-width: none; font-size: clamp(20px, 1.85vw, 26px); text-wrap: balance; }
 @media (max-width: 360px) { .hero > .wrap > h1 { font-size: 34px; } }
 /* On a phone the browser's bars take a part of the first screen: both buttons and the price line come first, the
    Homebrew command (of no use on a phone) after them. */

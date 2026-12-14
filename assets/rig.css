@@ -1,10 +1,12 @@
 /* The linked demo: a macOS host on the left, the iPhone on the right, one scenario on both.
    html[data-device] says which host is shown (set before the first paint). Every host has the same box,
    so nothing around it moves when the tab changes. */
-.duo-sec { padding: clamp(56px, 6.5vw, 96px) 0 0; text-align: center; }
+/* The demo starts on the first screen: the host tabs, then the stage. What it is called comes under it, with the steps. */
+.duo-sec { padding: clamp(30px, 3.2vw, 46px) 0 0; text-align: center; }
+.duo-sec h2 { margin-top: clamp(44px, 5vw, 72px); }
 .duo-sec h2 { font-size: clamp(30px, 4vw, 52px); }
 .duo-sec > .wrap > .sub { margin: 14px auto 0; }
-.devs { display: inline-flex; gap: 8px; max-width: 100%; margin: 30px auto 0; }
+.devs { display: inline-flex; gap: 8px; max-width: 100%; margin: 0 auto; }
 .devs button {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 18px 0 14px;
   border: 0; border-radius: 999px; background: rgba(255,236,214,.05); box-shadow: inset 0 0 0 1px var(--line-hi); cursor: pointer; white-space: nowrap;
@@ -19,13 +21,13 @@
 .devs button[aria-selected="true"] .cut { fill: var(--brand); }
 .devs button:focus-visible { outline-offset: 2px; border-radius: 999px; }
 html:not(.js) .devs { display: none; }
-.dev-texts { display: grid; margin-top: 14px; }
+.dev-texts { display: grid; margin-top: 12px; }
 .dev-text { grid-area: 1 / 1; margin: 0; color: var(--text-2); font-size: 16px; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
 .dev-text code { font: .9em var(--mono); color: var(--text); }
 html:not([data-device]) [data-device-text="macbook"], [data-device="macbook"] [data-device-text="macbook"], [data-device="island"] [data-device-text="island"],
 [data-device="imac"] [data-device-text="imac"], [data-device="headless"] [data-device-text="headless"] { opacity: 1; visibility: visible; transition-delay: .1s, 0s; }
 
-.duo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 3vw, 52px); margin-top: clamp(26px, 3vw, 40px); }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 3vw, 52px); margin-top: clamp(18px, 2vw, 28px); }
 .rig { position: relative; min-width: 0; }
 .rig .mac { width: 100%; margin: 0; }
 .rig-screen, .rig-headless { transition: opacity .4s ease, transform .6s var(--ease-out), visibility 0s; }
@@ -141,6 +143,13 @@ html:not(.js) .story button { cursor: default; }
 @media (max-width: 560px) {
   .story { grid-template-columns: 1fr; }
   .devs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  /* On a phone the stage comes straight under the host tabs, so it shows on the first screen; the tab's caption follows the stage. */
+  .duo-sec > .wrap { display: flex; flex-direction: column; }
+  .duo-sec > .wrap > * { order: 2; }
+  .duo-sec > .wrap > :is(.devs, .duo) { order: 0; }
+  .duo-sec > .wrap > .dev-texts { order: 1; margin-top: 18px; }
+  .dev-text { font-size: 15px; }
+  .duo { margin-top: 16px; }
   .devs button { padding: 0 8px; gap: 7px; font-size: 13px; white-space: normal; text-align: left; line-height: 1.15; justify-content: flex-start; padding-left: 12px; }
   .devs .cg { width: 26px; }
 }
