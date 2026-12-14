@@ -620,7 +620,11 @@ with the neutral data of that place, never art:
 `Slot(_ alert:)` and `Slot(_ notice:)` pick the slot of a row, so a host
 that draws elsewhere (a phone, a widget) can map the same data the same way.
 
-The right wing always shows `NotchHost.indicator`, by priority: `.failure`
+Both wings show only at rest. While an arrival peeks and while the list is
+open, the same status words stand beside the camera instead
+(`IslandMode.band`, `StatusStrip`).
+
+At rest the right wing shows `NotchHost.indicator`, by priority: `.failure`
 (red **!**, never hidden by a count), `.waiting(count:)` (orange, requests
 plus alerts), `.done` (green **✓**, at least one finished notice),
 `.update` (calm blue, only updates left); `nil` when the island is empty.

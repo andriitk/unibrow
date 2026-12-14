@@ -19,34 +19,33 @@ public struct NotchRootView: View {
         self.island = island
     }
 
-    private enum Mode: Equatable {
-        case hidden, compact, peek, expanded
-    }
-
     private enum Metrics {
         static let shoulder: CGFloat = 6
         static let peekWidth: CGFloat = 380
         static let expandedWidth: CGFloat = 500
     }
 
-    private var mode: Mode {
-        if !model.hasContent { return .hidden }
-        if island.isExpanded { return .expanded }
-        if model.peek != nil { return .peek }
-        return .compact
-    }
+    private var mode: IslandMode { model.islandMode(isExpanded: island.isExpanded) }
 
     @Environment(\.notchArtwork) private var artwork
 
     /// A wing's width, set by the artwork.
     private var wing: CGFloat { artwork.wingWidth }
 
+    /// On a Mac with a Dynamic Island the island is a pill under the top edge, rounded all round;
+    /// under a notch it hangs from the edge, with shoulders where it meets the menu bar.
+    private var floats: Bool { island.cutout == .island }
+    private var shoulder: CGFloat { floats ? 0 : Metrics.shoulder }
+
     private var width: CGFloat {
         let notch = island.notchSize.width
         switch mode {
         case .hidden: return notch
         case .compact: return notch + 2 * wing
-        case .peek: return max(notch + 2 * wing, Metrics.peekWidth)
+        case .peek:
+            // Wider only when a status label would not fit beside the camera.
+            let strip = StatusStrip.minWidth(model.statusStrip, gap: notch)
+            return max(notch + 2 * wing, Metrics.peekWidth, strip + 2 * shoulder)
         case .expanded: return max(notch + 2 * wing, Metrics.expandedWidth)
         }
     }
@@ -60,14 +59,11 @@ public struct NotchRootView: View {
             .animation(.spring(response: 0.32, dampingFraction: 0.85), value: model.queue.count)
             .animation(.spring(response: 0.32, dampingFraction: 0.85), value: model.finished.count)
             .animation(.spring(response: 0.32, dampingFraction: 0.85), value: model.alerts.count)
+            // A peek may need another width when its labels change without any count above changing.
+            .animation(.spring(response: 0.32, dampingFraction: 0.85), value: mode == .peek ? width : 0)
     }
 
-
     private func island(_ content: some View) -> some View {
-        // On a Mac with a Dynamic Island the island is a pill under the top edge, rounded all round;
-        // under a notch it hangs from the edge, with shoulders where it meets the menu bar.
-        let floats = island.cutout == .island
-        let shoulder = floats ? 0 : Metrics.shoulder
         let radius: CGFloat =
             mode == .expanded ? 22 : (mode == .peek ? 18 : (floats ? island.bandHeight / 2 : island.notchSize.height / 2.4))
         let shape = floats
@@ -126,26 +122,45 @@ public struct NotchRootView: View {
         }
     }
 
-    /// The strips left and right of the camera housing. Closed: the
+    /// The strips left and right of the camera housing. At rest: the
     /// artwork's drawing on the left, the indicator on the right (the ears).
-    /// Open: the ears fade out and the status strip says in words what the
-    /// list holds; they come back when it closes. The ears leave only once
-    /// the island has started to grow and the words come in after them, so
-    /// nothing changes under the pointer before the wider shape is there.
+    /// Open, and while an arrival peeks: the status strip says in words what
+    /// the list holds. `IslandMode.band` says which; they fade into each other.
+    /// When the list opens, the ears leave only once the island has started to
+    /// grow, so nothing changes under the pointer before the wider shape is
+    /// there. A peek has no pointer, and its row brings a drawing of its own,
+    /// so the ears leave at once. The words come in after the ears either way.
+    ///
+    /// Hidden, the band holds nothing: the first arrival puts in the ears
+    /// already invisible, so they cannot flash before the words.
     private var wings: some View {
+        let words = mode.band == .status
         let expanded = mode == .expanded
-        return ears
-            .opacity(expanded ? 0 : 1)
-            .animation(expanded ? .easeOut(duration: 0.16).delay(0.1) : .easeOut(duration: 0.2).delay(0.12), value: expanded)
-            .overlay {
-                StatusStrip(items: model.statusStrip, gap: island.notchSize.width, isActive: expanded)
-                    // The labels change in place, never with the list's springs: a label removed in an
-                    // animated update (two kinds became one) stayed behind as a faint ghost in the band.
-                    .transaction { $0.animation = nil }
-                    .opacity(expanded ? 1 : 0)
-                    .animation(expanded ? .easeOut(duration: 0.2).delay(0.2) : .easeOut(duration: 0.1), value: expanded)
-                    .accessibilityHidden(!expanded)
+        return ZStack {
+            if mode.band != .empty {
+                ears
+                    // Only the fade has its own curve; in a peek the ears move with the island's edge.
+                    .animation(words ? .easeOut(duration: 0.16).delay(expanded ? 0.1 : 0) : .easeOut(duration: 0.2).delay(0.12)) {
+                        $0.opacity(words ? 0 : 1)
+                    }
+                    // Opening and closing the list, their place keeps to the fade.
+                    .animation(expanded ? .easeOut(duration: 0.16).delay(0.1) : .easeOut(duration: 0.2).delay(0.12), value: expanded)
+                    .accessibilityHidden(words)
             }
+        }
+        .frame(maxWidth: .infinity)
+        .overlay {
+            StatusStrip(items: model.statusStrip, gap: island.notchSize.width, isActive: words)
+                // The labels change in place, never with the list's springs: a label removed in an
+                // animated update (two kinds became one) stayed behind as a faint ghost in the band.
+                .transaction(value: model.statusStrip) { $0.animation = nil }
+                // They come in where they stay. From a peek to the list they are already there, and
+                // move out with the island's edge.
+                .transaction(value: words) { $0.animation = nil }
+                .opacity(words ? 1 : 0)
+                .animation(words ? .easeOut(duration: 0.2).delay(0.2) : .easeOut(duration: 0.1), value: words)
+                .accessibilityHidden(!words)
+        }
     }
 
     private var ears: some View {
