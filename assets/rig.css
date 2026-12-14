@@ -120,13 +120,12 @@ button.t-choice:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .menubar { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: rgba(255,255,255,.96); font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .mb-on { fill: #30d158; }
 .mi-on { flex: none; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: #30d158; }
-/* The menu's grid (owner, 2026-12-14): one column for the marks (ticks, the iPhone, the note), centred on one axis,
-   and one column for every word: group labels, lines, commands, the sound capsules. Nothing starts between the two.
-   (The app's own menu is the system's: its group labels start at the menu's edge, before the marks.) */
+/* The menu's grid, as the app's own menu has it (owner's reference, 2026-12-14): ONE column for everything that is
+   read: group labels, every row's words, the iPhone glyph before its name, the note before the sound capsules. The
+   gutter left of it holds only the ticks. Rules start at that column and run to the right inset. */
 .mi-h { padding-left: 24px; }
-.mi .ph { left: 8.5px; }
-.mi-s { position: relative; }
-.mi-s .note { position: absolute; left: 8px; top: 8.5px; margin: 0; }
+.mi .ph { position: static; flex: none; margin: 0 1px 0 0; }
+.mi-sep { margin-left: 24px; }
 /* An island is a pill of its own, clear of the top edge; a notch hangs from the edge. */
 
 /* The story: six captions, each plays its step. */
