@@ -7,7 +7,9 @@ public struct PendingRequest: Sendable, Identifiable, Hashable {
     public let cwd: String
     public let toolName: String
     public let toolInput: JSONValue
-    public let suggestions: [JSONValue]
+    /// Claude Code's "don't ask again" proposals (`permission_suggestions`); the card reads them through
+    /// ``AlwaysAllow``. Empty when an answer could not carry them back.
+    public var suggestions: [JSONValue]
     public let receivedAt: Date
     /// Git branch of `cwd` when the request arrived; helps tell apart several
     /// sessions in the same project.

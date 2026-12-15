@@ -9,6 +9,10 @@ struct RequestCard: View {
     let onSendToTerminal: () -> Void
 
     @State private var isShowingDetail = false
+    /// The request whose "Always" was clicked: its choices are open under the buttons. An ID for the same reason
+    /// as `reviewedRequestID`: an open panel carried over would put a grant for another request under the pointer.
+    @State private var choosingAlwaysID: PendingRequest.ID?
+    @Environment(\.alwaysChoicesShown) private var alwaysChoicesShown
     /// The request whose detail the user opened. Allow waits for it whenever
     /// the headline alone does not show the whole input. An ID, not a flag,
     /// so a review never carries over if SwiftUI reuses this view for
@@ -16,10 +20,12 @@ struct RequestCard: View {
     @State private var reviewedRequestID: PendingRequest.ID?
 
     private var request: PendingRequest { context.request }
+    private var showsAlwaysChoices: Bool { choosingAlwaysID == request.id || alwaysChoicesShown }
 
     var body: some View {
         let summary = ToolSummary(toolName: request.toolName, input: request.toolInput, cwd: request.cwd)
         let review = summary.review
+        let always = AlwaysAllow(request: request, home: NSHomeDirectory())
         VStack(alignment: .leading, spacing: 8) {
             CardHeader(context: context, symbol: summary.symbol, title: summary.title)
 
@@ -65,7 +71,13 @@ struct RequestCard: View {
                 TooLongNote(hostAppName: context.hostAppName, onSendToTerminal: onSendToTerminal)
             }
 
-            actions(summary: summary)
+            actions(summary: summary, always: always)
+
+            // Under the buttons, so that Allow and Deny stay where they were.
+            if showsAlwaysChoices, !always.choices.isEmpty {
+                AlwaysAllowPanel(choices: always.choices) { onDecide(.grant($0)) }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
         .cardBackground()
         .contextMenu {
@@ -93,7 +105,7 @@ struct RequestCard: View {
         review.isMultiLine ? "Show full \(noun) (\(review.lineCount) lines)" : "Show full \(noun)"
     }
 
-    private func actions(summary: ToolSummary) -> some View {
+    private func actions(summary: ToolSummary, always: AlwaysAllow) -> some View {
         let review = summary.review
         let mustReview = review.requiresExpanding && reviewedRequestID != request.id
         let noun = review.extraKeys.isEmpty ? Self.noun(for: request.toolName) : "input"
@@ -125,10 +137,18 @@ struct RequestCard: View {
                 .buttonStyle(.pill(.destructive))
                 .hoverLabel(request.isPlanApproval ? "Reject the plan and keep planning" : "Refuse this tool call")
 
-            if !request.suggestions.isEmpty {
-                Button("Always") { onDecide(.allowAlways) }
-                    .buttonStyle(.pill(.secondary))
-                    .hoverLabel(allowHelp ?? "Allow and don't ask again for this kind of call")
+            if request.isPlanApproval {
+                if !request.suggestions.isEmpty {
+                    Button("Always") { onDecide(.allowAlways) }
+                        .buttonStyle(.pill(.secondary))
+                        .hoverLabel("Allow and don't ask again for this kind of call")
+                }
+            } else if !always.choices.isEmpty {
+                AlwaysButton(isOpen: showsAlwaysChoices) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        choosingAlwaysID = choosingAlwaysID == request.id ? nil : request.id
+                    }
+                }
             }
 
             Button(request.isPlanApproval ? "Approve" : "Allow") { onDecide(.allow) }
