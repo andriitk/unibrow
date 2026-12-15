@@ -295,6 +295,7 @@ struct AlwaysAllowTests {
             "eval  *",
             // The program behind a variable, a quote or a folder.
             #"FOO="a b" python *"#, #"A=1 B='x y' bash -c *"#, "/usr/bin/*", "./*", "python3.*", "$X *", "$X/y*", "a$X *",
+            "FOO=*", "FOO=* npm test", "FOO=a*", "A+=1 bash *", "/usr*", "/opt/homebrew*", "./scripts*",
             // Not one command that can be read.
             "curl x * && y", "curl x; *", "curl 'x *", "curl $(x) *", "curl `x` *", "(curl *)", "curl x *\ny",
             // An option where the subcommand belongs: what follows can be any of them.

@@ -108,10 +108,14 @@ enum CommandRulePolicy {
         guard let star = words.firstIndex(where: { $0.raw.contains("*") }),
             words[..<star].allSatisfy(\.isLiteral)
         else { return true }
+        // What is left to start with a variable (`FOO=* …`, `A+=1 …`) leaves the program after it open.
+        if words.first?.raw.contains("=") == true { return true }
         var fixed = words[..<star].map(\.text)
         // `py*`: the part of the word that is fixed. With a variable in it, nothing is.
         var partial = words[star].text.prefix { $0 != "*" }
         guard !partial.contains("$"), !words[star].raw.contains("$") else { return true }
+        // `/usr*`: a path that is open at its end reaches any program below it.
+        if fixed.isEmpty, partial.contains("/") { return true }
         if let program = fixed.first { fixed[0] = programName(program) } else { partial = programName(String(partial))[...] }
 
         return refusedWords.contains { command in
