@@ -4,31 +4,6 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-
-- **Projects** in the menu: the projects of your Claude Code sessions, last
-  used first, with GitHub's mark for repositories. Click one and choose one of
-  your terminals, which starts Claude Code there, one of your editors, or any
-  other app.
-- **Show in the Notch** in the menu: choose which notices show, by colour:
-  needs input, failed, updates, finished. One kind always stays on, and
-  requests always show.
-- **Any curl command**: for `curl` and network lookups, **Always** can allow
-  every call of the program, not only the exact line.
-
-### Changed
-
-- **Always** shows what it allows before you allow it: in words and as the
-  rule, for this session or this project. Before, it could turn on "accept all
-  edits" without saying so.
-- **Show in the Notch** replaces **Show Finished Sessions**; if that was off,
-  updates and finished stay off. The choice is about this screen only: the
-  iPhone gets every notice and has its own choice of alerts.
-- On a MacBook with a Dynamic Island the menu and the first question say
-  Island, not Notch.
-
 ## [1.0.0] - 2026-12-28
 
 Unibrow comes to the iPhone.
@@ -51,9 +26,26 @@ Unibrow comes to the iPhone.
   `rebuild-index`, and `status` shows the iPhone link.
 - A dialog can show a picture under its message (drawn pixel for pixel when
   asked, for a code to scan) and a link that opens in the default browser.
+- **Projects** in the menu: the projects you worked on with Claude Code, last
+  used first, with GitHub's mark for repositories. Click one and choose one of
+  your terminals, which starts Claude Code there, one of your editors, or any
+  other app.
+- **Show in the Notch** in the menu: choose which notices show, by colour:
+  needs input, failed, updates, finished. One kind always stays on, and
+  requests always show.
+- **Any curl command**: for `curl` and network lookups, **Always** can allow
+  every call of the program, not only the exact line.
 
 ### Changed
 
+- **Always** shows what it allows before you allow it: in words and as the
+  rule, for this session or this project. Before, it could turn on "accept all
+  edits" without saying so.
+- **Show in the Notch** replaces **Show Finished Sessions**; if that was off,
+  updates and finished stay off. The choice is about this screen only: the
+  iPhone gets every notice and has its own choice of alerts.
+- On a MacBook with a Dynamic Island the menu and the first question say
+  Island, not Notch.
 - The README says the drawings in the released app are the Geezers,
   Unibrow's own.
 - A build from source, which has no iPhone link, no longer shows

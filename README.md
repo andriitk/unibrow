@@ -41,6 +41,9 @@ what, and answer right there. The terminal keeps working exactly as before.
 | **Every kind of prompt** | Permission requests, questions with options, plans, MCP forms and sign-in links. |
 | **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. One click jumps to that window. |
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
+| **Always, spelled out** | **Always** shows what it would allow, in words and as the rule, for this session or this project, before you allow it. |
+| **Your projects, one click away** | **Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
+| **Only the notices you want** | Choose by colour what shows in the notch: needs input, failed, updates, finished. Requests always show. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
 | **Private by design** | No account, no analytics in the app. Requests travel over a local socket only your user can open. |
@@ -244,14 +247,17 @@ Click the eyebrow in the menu bar:
 
 The menu also has:
 
-- **Projects**: the projects of your Claude Code sessions, the last used
-  first; scroll for the older ones. GitHub's mark stands for a repository
-  kept there, a folder for anything else. Click one and choose where to open it, from the
-  terminals and editors macOS finds on your host. A terminal (Terminal, iTerm,
-  Ghostty…) starts `claude` there, as if you had typed it yourself; an editor
-  (Cursor, VS Code, PyCharm…) opens the project, and you start `claude` in its
-  terminal. **Other App…** adds any other app to the choice. The list comes from the
-  sessions alone: Unibrow does not search your folders.
+- **Projects**: the projects you worked on with Claude Code, the last used
+  first; scroll for the older ones. GitHub's mark stands for a repository, a
+  folder for anything else. Click one and choose where to open it:
+  - a terminal you have (Terminal, iTerm, Ghostty…) opens there with `claude`
+    running, as if you had typed it yourself;
+  - an editor you have (Cursor, VS Code, PyCharm…) opens the project, and you
+    start `claude` in its terminal;
+  - **Other App…** adds any other app to the choice.
+
+  The list is made on your host from your Claude Code sessions. Nothing is
+  sent anywhere.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its prompts, tool calls and
   sessions. Counted on this Mac from Claude Code's own history

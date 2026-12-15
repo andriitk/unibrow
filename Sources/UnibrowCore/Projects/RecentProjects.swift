@@ -1,5 +1,5 @@
 import Darwin
-public import Foundation
+import Foundation
 
 /// The projects of the user's Claude Code sessions, the one used last first.
 ///
