@@ -418,7 +418,7 @@ card moves to **Finished**). Both kinds share everything else: the hover
 Open and dismiss, **Clear** (one button for both sections), expiry after 30
 minutes, removal on `UserPromptSubmit`, a new request, `StopFailure` or
 `SessionEnd`, the peek (not while the session's app is in front) and no
-sound. **Show Finished Sessions** turns both off.
+sound.
 
 ## Alerts
 
@@ -429,9 +429,28 @@ escaped `error_details` and API error text behind **Details**) and
 the old. It goes away when the user opens or dismisses it, when the session
 moves on (`UserPromptSubmit`, `Stop`, `SessionEnd`, a new request; tool
 activity also clears an "agent needs input" alert), or after 30 minutes.
-Pause hides alerts like everything else. **Show Finished Sessions** does not
-apply to them: a failed turn or a waiting agent is not a "done" FYI, it needs
-the user. They play the request sound when sounds are on.
+Pause hides alerts like everything else. They play the request sound when
+sounds are on.
+
+## Which notices show
+
+**Show in the Notch** in the menu turns each kind of notice on or off: needs
+input, failed, updates, finished (`NoticeFilter`). It is a view, not a gate:
+`NotchInbox` keeps and retires every notice as before, and the notch, its
+peeks and its sound see only the kinds that are on. So:
+
+- an update that does not show still becomes a finished notice that does, and
+  the other way round: the update leaves the notch when its work ends;
+- a kind turned on again shows what is still current;
+- a `NotchMirror` hears the same whatever is on: the choice is about this
+  notch alone. **Clear** dismisses only what shows.
+
+The filter cannot be empty: the last kind that is on stays on, and a stored
+list that hides everything is read as "all on". Requests are not notices;
+nothing in the filter can hide one. The setting before it, "Show Finished
+Sessions", is read while there is no newer choice (off means no updates and no
+finished notices) and still written, so an older version put back follows the
+choice as far as it can.
 
 ## Safety guarantees
 

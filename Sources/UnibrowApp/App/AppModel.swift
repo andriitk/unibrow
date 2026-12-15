@@ -45,11 +45,12 @@ final class AppModel: NotchHost {
     var isConnectedToClaude: Bool { hooksConnected || pluginStatus == .installed }
 
     /// Sessions that finished their turn: an FYI, nothing waits for the user.
-    var finished: FinishedSessions { inbox.finished }
+    /// Only the kinds the notch shows (``notices``), like ``alerts``.
+    var finished: FinishedSessions { inbox.shownFinished }
 
     /// Sessions that need the user without a request to answer: the turn
     /// failed on an API error, or a background agent waits for input.
-    var alerts: SessionAlerts { inbox.alerts }
+    var alerts: SessionAlerts { inbox.shownAlerts }
 
     /// Subagents running per session. Shown as a count next to the session;
     /// never a reason to peek, sound or expand.
@@ -142,15 +143,16 @@ final class AppModel: NotchHost {
         soundPlayer.play(sound)
     }
 
-    /// Show a quiet "done" notice when a session finishes its turn, and an
-    /// "update" when it ends a turn while background work goes on. Alerts (a
-    /// failed turn, an agent waiting for input) are not "done" notices and
-    /// show either way: they need the user.
-    var showsFinishedSessions: Bool {
-        didSet {
-            defaults.set(showsFinishedSessions, forKey: Keys.showsFinishedSessions)
-            if !showsFinishedSessions { clearFinished() }
-        }
+    /// Which kinds of notices the notch shows. Requests are no notices and always show.
+    var notices: NoticeFilter { inbox.filter }
+
+    /// Turns a kind of notice on or off; the last one that is on stays on (``NoticeFilter``). Its notices leave the
+    /// notch at once, a peek included.
+    func toggleNotices(_ kind: NoticeKind) {
+        guard let next = inbox.filter.toggling(kind) else { return }
+        inbox.filter = next
+        next.save(to: defaults)
+        dropStaleNoticePeek()
     }
 
     private let server: ApprovalServer
@@ -171,7 +173,6 @@ final class AppModel: NotchHost {
         static let playsSound = "playsSound"
         static let sound = "notchSound"
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
-        static let showsFinishedSessions = "showsFinishedSessions"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
         /// The one-time note that Claude Code was not found was shown.
@@ -195,16 +196,14 @@ final class AppModel: NotchHost {
         inbox = NotchInbox(server: server)
         defaults.register(defaults: [
             Keys.playsSound: true,
-            Keys.showsFinishedSessions: true,
             Keys.checksForUpdatesAutomatically: true,
         ])
         isPaused = defaults.bool(forKey: Keys.paused)
         defaults.removeObject(forKey: Keys.removedDenyStopsTurn)
         playsSound = defaults.bool(forKey: Keys.playsSound)
         sound = defaults.string(forKey: Keys.sound).flatMap(NotchSound.init(rawValue:)) ?? .system
-        showsFinishedSessions = defaults.bool(forKey: Keys.showsFinishedSessions)
+        inbox.filter = NoticeFilter(defaults: defaults)
         inbox.acceptsRequests = { [weak self] in self?.isPaused == false }
-        inbox.showsFinishedSetting = { [weak self] in self?.showsFinishedSessions ?? true }
         inbox.onRequestClosed = { [weak self] in self?.clearPeek(ifShowing: $0) }
         inbox.onNoticeDismissedElsewhere = { [weak self] in self?.dropStaleNoticePeek() }
         // A request the mirror shows arrives like a hook's: same sound, same peek.
@@ -734,7 +733,7 @@ final class AppModel: NotchHost {
     }
 
     private func recordFinished(_ payload: HookPayload, message: HookMessage, hookPID: pid_t?) {
-        guard !isPaused, showsFinishedSessions,
+        guard !isPaused,
             var notice = FinishedSession(stopPayload: payload, subagents: subagents)
         else { return }
         notice.branch = message.branch
@@ -745,7 +744,7 @@ final class AppModel: NotchHost {
             notice.hostPID = app?.processIdentifier
             // Paused while the host app was being looked up.
             guard !isPaused else { return }
-            inbox.record(notice)
+            guard inbox.record(notice) else { return }
             // No peek if you are already looking at that session's app: you
             // can see it is done. No sound either way; this is just an FYI.
             if app?.isActive != true {
@@ -765,7 +764,8 @@ final class AppModel: NotchHost {
             alert.hostPID = app?.processIdentifier
             // Paused, or the session moved on, while the host app was looked up.
             guard !isPaused, !queue.requests.contains(where: { $0.sessionID == alert.sessionID }) else { return }
-            inbox.record(alert)
+            // A kind the notch does not show makes no sound either.
+            guard inbox.record(alert) else { return }
             if playsSound { soundPlayer.play(sound) }
             showPeek(.alert(alert))
         }
