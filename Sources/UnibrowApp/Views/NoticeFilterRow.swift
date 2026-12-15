@@ -1,4 +1,5 @@
 import SwiftUI
+import UnibrowCore
 import UnibrowNotchUI
 
 /// Which notices the notch shows: a title, and a capsule per kind in the notch's own colour and words. A click turns
@@ -6,6 +7,8 @@ import UnibrowNotchUI
 /// it says so where the note about requests is, so the menu keeps its size.
 struct NoticeFilterRow: View {
     let filter: NoticeFilter
+    /// What the screen Unibrow lives on has at its top: names the place in the title.
+    let cutout: ScreenCutout
     let onToggle: (NoticeKind) -> Void
 
     /// The last kind was clicked: ``lastKindHint`` shows for a moment.
@@ -14,7 +17,7 @@ struct NoticeFilterRow: View {
     @State private var refusals = 0
     @State private var hovered: NoticeKind?
 
-    static let title = "Show in the Notch"
+    static func title(_ cutout: ScreenCutout) -> String { "Show in the \(cutout.placeName)" }
     /// What the choice does not cover, said where it is made.
     static let note = "Requests always show"
     static let lastKindHint = "One kind stays on"
@@ -27,8 +30,12 @@ struct NoticeFilterRow: View {
     }()
 
     /// `showsLastKindHint` starts it as after a click on the last kind (for a drawing).
-    init(filter: NoticeFilter, showsLastKindHint: Bool = false, hovered: NoticeKind? = nil, onToggle: @escaping (NoticeKind) -> Void) {
+    init(
+        filter: NoticeFilter, cutout: ScreenCutout, showsLastKindHint: Bool = false, hovered: NoticeKind? = nil,
+        onToggle: @escaping (NoticeKind) -> Void
+    ) {
         self.filter = filter
+        self.cutout = cutout
         self.onToggle = onToggle
         _showsLastKindHint = State(initialValue: showsLastKindHint)
         _hovered = State(initialValue: hovered)
@@ -37,7 +44,7 @@ struct NoticeFilterRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(Self.title)
+                Text(Self.title(cutout))
                     .font(.system(size: NSFont.menuFont(ofSize: 0).pointSize))
                 Spacer(minLength: 0)
                 Text(showsLastKindHint ? Self.lastKindHint : Self.note)
@@ -56,7 +63,7 @@ struct NoticeFilterRow: View {
         .padding(.trailing, 14)
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Self.title)
+        .accessibilityLabel(Self.title(cutout))
         .task(id: refusals) {
             guard showsLastKindHint else { return }
             try? await Task.sleep(for: Self.hintTime)

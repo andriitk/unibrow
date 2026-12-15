@@ -11,8 +11,10 @@ import UnibrowCore
 struct NoticeFilterRowTests {
     private func size(_ view: some View) -> CGSize { NSHostingView(rootView: view).fittingSize }
 
-    private func row(_ filter: NoticeFilter, hint: Bool = false, hovered: NoticeKind? = nil) -> NoticeFilterRow {
-        NoticeFilterRow(filter: filter, showsLastKindHint: hint, hovered: hovered, onToggle: { _ in })
+    private func row(
+        _ filter: NoticeFilter, cutout: ScreenCutout = .notch, hint: Bool = false, hovered: NoticeKind? = nil
+    ) -> NoticeFilterRow {
+        NoticeFilterRow(filter: filter, cutout: cutout, showsLastKindHint: hint, hovered: hovered, onToggle: { _ in })
     }
 
     @Test("The row has one size whatever is on, and the menu is no wider for it")
@@ -20,6 +22,7 @@ struct NoticeFilterRowTests {
         let all = size(row(.all))
         for filter in NoticeFilterTests.every {
             #expect(size(row(filter)) == all, "\(filter.kinds)")
+            #expect(size(row(filter, cutout: .island)) == all, "\(filter.kinds) on an island")
             #expect(size(row(filter, hint: true)) == all, "\(filter.kinds) with the hint")
         }
         let grid = ActivityGrid(
@@ -64,6 +67,7 @@ struct NoticeFilterRowTests {
             ("5-one-left-clicked", row(one, hint: true, hovered: .turnFailed)),
             ("6-hover-on", row(some, hovered: .finished)),
             ("7-hover-off", row(some, hovered: .update)),
+            ("8-island", row(.all, cutout: .island)),
         ]
         for (name, row) in rows {
             for dark in [false, true] {

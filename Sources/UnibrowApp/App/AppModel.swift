@@ -389,7 +389,7 @@ final class AppModel: NotchHost {
         case .connect:
             defaults.set(true, forKey: Keys.offeredConnect)
             let file = (Self.claudeSettings.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
-            let choice = await dialogs.present(AppDialogs.connectOffer(settingsFile: file), id: AppDialogs.ID.setup)
+            let choice = await dialogs.present(AppDialogs.connectOffer(settingsFile: file, cutout: NotchGeometry.preferredCutout()), id: AppDialogs.ID.setup)
             if choice == .primary { connectClaude() }
         case .claudeNotFound:
             defaults.set(true, forKey: Keys.toldClaudeNotFound)

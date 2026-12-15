@@ -233,7 +233,7 @@ Click the eyebrow in the menu bar:
 |---|---|---|
 | Pause (ask in Terminal) | off | Unibrow steps aside: every prompt and MCP request goes to the terminal (including ones already waiting in the notch) and nothing shows in the notch, alerts and finished notices included. The eyebrow closes its eyes. |
 | Play Sound | on | A short sound when Claude needs you. Pick it in the row under the setting: Tink (the system's), Pop, Chime, Drop, HUD or Power Up; a click plays it. Updates and finished notices are always silent. |
-| Show in the Notch | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
+| Show in the Notch (“Show in the Island” on a MacBook with a Dynamic Island) | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
 | Launch at Login | off | Start Unibrow with your Mac. |
 | Exact Window Focus | off | Jump to the session’s *own* window, not just its app. See below. |
 

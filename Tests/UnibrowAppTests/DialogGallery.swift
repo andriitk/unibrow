@@ -64,7 +64,7 @@ enum DialogGallery {
 
     static var all: [(name: String, dialog: UnibrowDialog)] {
         var list: [(String, UnibrowDialog?)] = [
-            ("01-connect-offer", AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json")),
+            ("01-connect-offer", AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json", cutout: .notch)),
             ("02-claude-not-found", AppDialogs.claudeNotFound),
             ("03-update-available", AppDialogs.update(.available(update))),
             ("04-update-downloading", AppDialogs.update(.installing(update, .downloading))),

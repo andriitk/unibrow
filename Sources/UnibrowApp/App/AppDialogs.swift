@@ -15,10 +15,11 @@ enum AppDialogs {
 
     // MARK: Claude Code
 
-    /// The first-run offer. `settingsFile`: the file Connect changes, as the user would write it.
-    static func connectOffer(settingsFile: String) -> UnibrowDialog {
+    /// The first-run offer. `settingsFile`: the file Connect changes, as the user would write it;
+    /// `cutout`: what the screen Unibrow lives on has at its top.
+    static func connectOffer(settingsFile: String, cutout: ScreenCutout) -> UnibrowDialog {
         UnibrowDialog(
-            title: "Show Claude Code's prompts in the notch?",
+            title: "Show Claude Code's prompts in the \(cutout.placeName.lowercased())?",
             message: "Connect adds a few lines to Claude Code's settings file and saves a copy of the file first. "
                 + "You can disconnect any time from Unibrow's menu.",
             detail: settingsFile,

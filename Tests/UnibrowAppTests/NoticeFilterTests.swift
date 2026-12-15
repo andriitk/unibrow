@@ -126,9 +126,21 @@ struct NoticeFilterTests {
         let filter = try #require(NoticeFilter.all.toggling(.update))
         state.notices = filter
         let items = StatusMenu.items(for: state)
-        #expect(items.filter { if case .notices = $0 { true } else { false } } == [.notices(filter)])
+        #expect(items.filter { if case .notices = $0 { true } else { false } } == [.notices(filter, .notch)])
         // Off and on give two menus, or an open one would not follow a click.
         #expect(items != StatusMenu.items(for: MenuStates.plain))
+    }
+
+    @Test("The menu calls the place what it is on this screen", arguments: [
+        (ScreenCutout.island, "Island"), (.notch, "Notch"), (.none, "Notch"),
+    ])
+    func place(cutout: ScreenCutout, name: String) {
+        var state = MenuStates.plain
+        state.cutout = cutout
+        let items = StatusMenu.items(for: state)
+        #expect(items.first == .header(name))
+        #expect(items.contains(.notices(.all, cutout)))
+        #expect(NoticeFilterRow.title(cutout) == "Show in the \(name)")
     }
 
     @Test("The menu names the kinds in the notch's order and colours")

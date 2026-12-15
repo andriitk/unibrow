@@ -20,7 +20,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         /// The sound choice under Play Sound (``SoundPickerRow``).
         case sounds(NotchSound)
         /// The kinds of notices the notch shows (``NoticeFilterRow``).
-        case notices(NoticeFilter)
+        case notices(NoticeFilter, ScreenCutout)
         /// The activity grid (``ActivityGridView``).
         case activity
         /// "Update to <version>" with an orange dot: a newer release is known.
@@ -50,7 +50,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let soundView = NSHostingView(rootView: SoundPickerRow(selected: .system, onPick: { _ in }))
     /// The notices row: one long-lived hosting view, like the sound row.
     private let noticesItem = NSMenuItem()
-    private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, onToggle: { _ in }))
+    private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, cutout: .none, onToggle: { _ in }))
     /// The grid: one long-lived hosting view that redraws when the totals or the day change.
     private let activityItem = NSMenuItem()
     private let activityView = NSHostingView(rootView: ActivityGridView(grid: nil))
@@ -203,6 +203,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var playsSound: Bool
         var sound: NotchSound
         var notices: NoticeFilter
+        /// What the screen Unibrow lives on has at its top: the menu calls the place by its name.
+        var cutout: ScreenCutout = .notch
         var windowFocusEnabled: Bool
         var launchAtLogin: Bool
         var version: String?
@@ -237,7 +239,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             items += [.header(section.title)] + section.entries.map(Item.entry) + [.separator]
         }
         items += [
-            .header("Notch"),
+            .header(state.cutout.placeName),
             .text(notchStatus(state)),
         ]
         items += state.problems.map { .text("⚠︎ \($0)") }
@@ -258,7 +260,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         ]
         if state.playsSound { items.append(.sounds(state.sound)) }
         items += [
-            .notices(state.notices),
+            .notices(state.notices, state.cutout),
             // The permission lives in System Settings, so both directions open it; the checkmark follows the system.
             .toggle(
                 .windowFocus, title: "Exact Window Focus", isOn: state.windowFocusEnabled,
@@ -327,8 +329,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             soundView.rootView = SoundPickerRow(selected: selected) { [weak self] in self?.model.pick($0) }
             soundView.frame = NSRect(origin: .zero, size: soundView.fittingSize)
             return soundItem
-        case .notices(let filter):
-            noticesView.rootView = NoticeFilterRow(filter: filter) { [weak self] in self?.model.toggleNotices($0) }
+        case .notices(let filter, let cutout):
+            noticesView.rootView = NoticeFilterRow(filter: filter, cutout: cutout) { [weak self] in self?.model.toggleNotices($0) }
             noticesView.frame = NSRect(origin: .zero, size: noticesView.fittingSize)
             return noticesItem
         case .activity:
@@ -492,7 +494,7 @@ extension StatusMenu.MenuState {
         self.init(
             isPaused: model.isPaused, pending: model.queue.count, problems: problems, claude: claude,
             playsSound: model.playsSound, sound: model.sound,
-            notices: model.notices, windowFocusEnabled: model.windowFocusEnabled,
+            notices: model.notices, cutout: NotchGeometry.preferredCutout(), windowFocusEnabled: model.windowFocusEnabled,
             launchAtLogin: launchAtLogin, version: version,
             update: model.isUpdating ? .updating : (model.isCheckingForUpdates ? .checking : .idle),
             availableVersion: model.availableUpdate?.version,
