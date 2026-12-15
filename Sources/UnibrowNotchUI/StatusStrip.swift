@@ -77,8 +77,8 @@ extension NotchHost {
 
 extension NotchStatus {
     /// The kind's colour: the orange of a request, the red of a failed card,
-    /// the blue of an update, the green of a finished session.
-    var tint: Color {
+    /// the blue of an update, the green of a finished session. Also the menu's, for the same kinds.
+    public var tint: Color {
         switch self {
         case .needsYou: .orange
         case .failed: NotchStatus.failureRed

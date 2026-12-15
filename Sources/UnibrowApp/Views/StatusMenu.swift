@@ -19,6 +19,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case button(Action, title: String, help: String? = nil, isEnabled: Bool = true, key: String = "")
         /// The sound choice under Play Sound (``SoundPickerRow``).
         case sounds(NotchSound)
+        /// The kinds of notices the notch shows (``NoticeFilterRow``).
+        case notices(NoticeFilter)
         /// The activity grid (``ActivityGridView``).
         case activity
         /// "Update to <version>" with an orange dot: a newer release is known.
@@ -30,7 +32,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     /// What a clicked item does.
     enum Action: Hashable {
-        case pause, playSound, showFinished, windowFocus, launchAtLogin
+        case pause, playSound, windowFocus, launchAtLogin
         case connectClaude, disconnectClaude
         case section(String)
         case uninstall, checkForUpdates, installUpdate, about, quit
@@ -46,6 +48,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// The sound row: one long-lived hosting view, given the current choice at each rebuild.
     private let soundItem = NSMenuItem()
     private let soundView = NSHostingView(rootView: SoundPickerRow(selected: .system, onPick: { _ in }))
+    /// The notices row: one long-lived hosting view, like the sound row.
+    private let noticesItem = NSMenuItem()
+    private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, onToggle: { _ in }))
     /// The grid: one long-lived hosting view that redraws when the totals or the day change.
     private let activityItem = NSMenuItem()
     private let activityView = NSHostingView(rootView: ActivityGridView(grid: nil))
@@ -67,6 +72,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         statusItem.menu = menu
         soundItem.view = soundView
+        noticesItem.view = noticesView
         activityItem.view = activityView
         updateButton()
         observeActivity()
@@ -196,7 +202,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var claude: Claude
         var playsSound: Bool
         var sound: NotchSound
-        var showsFinishedSessions: Bool
+        var notices: NoticeFilter
         var windowFocusEnabled: Bool
         var launchAtLogin: Bool
         var version: String?
@@ -252,9 +258,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         ]
         if state.playsSound { items.append(.sounds(state.sound)) }
         items += [
-            .toggle(
-                .showFinished, title: "Show Finished Sessions", isOn: state.showsFinishedSessions,
-                help: "A quiet notice when Claude ends a turn: green when the session is done, blue (Update) while background agents or tasks still run. Nothing to approve."),
+            .notices(state.notices),
             // The permission lives in System Settings, so both directions open it; the checkmark follows the system.
             .toggle(
                 .windowFocus, title: "Exact Window Focus", isOn: state.windowFocusEnabled,
@@ -323,6 +327,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             soundView.rootView = SoundPickerRow(selected: selected) { [weak self] in self?.model.pick($0) }
             soundView.frame = NSRect(origin: .zero, size: soundView.fittingSize)
             return soundItem
+        case .notices(let filter):
+            noticesView.rootView = NoticeFilterRow(filter: filter) { [weak self] in self?.model.toggleNotices($0) }
+            noticesView.frame = NSRect(origin: .zero, size: noticesView.fittingSize)
+            return noticesItem
         case .activity:
             return activityItem
         case .update(let version, let isEnabled):
@@ -381,7 +389,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         switch action {
         case .pause: model.isPaused.toggle()
         case .playSound: model.playsSound.toggle()
-        case .showFinished: model.showsFinishedSessions.toggle()
         case .windowFocus: model.toggleWindowFocus()
         case .launchAtLogin:
             LoginItem.setEnabled(!LoginItem.isEnabled)
@@ -485,7 +492,7 @@ extension StatusMenu.MenuState {
         self.init(
             isPaused: model.isPaused, pending: model.queue.count, problems: problems, claude: claude,
             playsSound: model.playsSound, sound: model.sound,
-            showsFinishedSessions: model.showsFinishedSessions, windowFocusEnabled: model.windowFocusEnabled,
+            notices: model.notices, windowFocusEnabled: model.windowFocusEnabled,
             launchAtLogin: launchAtLogin, version: version,
             update: model.isUpdating ? .updating : (model.isCheckingForUpdates ? .checking : .idle),
             availableVersion: model.availableUpdate?.version,
