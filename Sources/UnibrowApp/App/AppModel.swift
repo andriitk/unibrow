@@ -100,6 +100,9 @@ final class AppModel: NotchHost {
         }
     }
 
+    /// The menu's Projects list.
+    @ObservationIgnored let projects: ProjectList
+
     @ObservationIgnored private var isUninstalled = false
 
     /// **Uninstall Unibrow…**: stops serving requests, then removes the hooks, the app's folder and settings, the
@@ -192,6 +195,10 @@ final class AppModel: NotchHost {
         self.defaults = defaults
         self.dialogs = dialogs
         appExtension = `extension`
+        projects = ProjectList(
+            home: Self.home, settingsFile: Self.claudeSettings,
+            scripts: Paths.supportDirectory().appending(path: "terminal", directoryHint: .isDirectory),
+            defaults: defaults, dialogs: dialogs)
         inbox = NotchInbox(server: server)
         defaults.register(defaults: [
             Keys.playsSound: true,
@@ -223,6 +230,7 @@ final class AppModel: NotchHost {
         hookStatus = HookLinker.link()
         hooksConnected = ClaudeHooks.isConnected(file: Self.claudeSettings)
         refreshActivity()
+        projects.refresh()
         checkClaude(atLaunch: true)
         // One dialog after the other; neither holds up the notch, which starts below.
         Task {
@@ -712,6 +720,9 @@ final class AppModel: NotchHost {
     // MARK: - Server events
 
     private func handle(_ event: ApprovalServer.Event) {
+        if case .message(_, let message, _) = event {
+            projects.note(transcript: HookPayload(raw: message.payload).transcriptPath)
+        }
         guard let arrival = inbox.receive(event, accepting: !isPaused) else { return }
         notePluginWorks()
         let message = arrival.message

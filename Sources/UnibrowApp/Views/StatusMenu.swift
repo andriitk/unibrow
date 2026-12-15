@@ -25,6 +25,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case update(version: String, isEnabled: Bool)
         /// An entry of the first section (``MenuSection``).
         case entry(MenuEntry)
+        /// The Projects submenu (``ProjectsMenu``), which fills itself when it opens.
+        case projects
         case separator
     }
 
@@ -54,6 +56,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var gridSnapshot: ActivitySnapshot?
     /// Half a year: it fits the menu's width at 9 pt squares.
     static let weeks = 26
+    private let projectsMenu: ProjectsMenu
+    /// Set when the menu is about to open and left alone while it is open, so no line appears under the pointer.
+    private var hasProjects = false
     /// The glyph winks for a moment when the menu opens; this ends it.
     private var winkTask: Task<Void, Never>?
     private var isWinking = false
@@ -61,6 +66,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     init(model: AppModel) {
         self.model = model
+        projectsMenu = ProjectsMenu(list: model.projects)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         menu.delegate = self
@@ -117,6 +123,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     // MARK: Menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if !isOpen { hasProjects = !model.projects.projects.isEmpty }
         rebuildIfChanged()
     }
 
@@ -128,6 +135,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         model.refreshActivity()
         // A Mac that got Claude Code since the last look: the menu offers Connect as soon as the check ends.
         model.checkClaude()
+        // Read again by the time the Projects submenu opens; this menu itself does not change.
+        model.projects.refresh()
         renderGrid()
         watchWhileOpen(opening)
     }
@@ -185,7 +194,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     // MARK: Items
 
     private func items() -> [Item] {
-        Self.items(for: MenuState(model: model, launchAtLogin: LoginItem.isEnabled, version: Self.appVersion))
+        var state = MenuState(model: model, launchAtLogin: LoginItem.isEnabled, version: Self.appVersion)
+        state.hasProjects = hasProjects
+        return Self.items(for: state)
     }
 
     /// Everything the menu shows, read once.
@@ -207,6 +218,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var section: MenuSection? = nil
         /// The extension's line under the version.
         var buildNote: String? = nil
+        /// Claude Code was used in at least one folder the Projects submenu can offer.
+        var hasProjects = false
 
         /// How the app is connected to Claude Code, as far as the menu cares.
         enum Claude: Equatable {
@@ -246,6 +259,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             items.append(.text("⚠︎ Claude Code was not found on this Mac"))
             items.append(.text("Unibrow needs Claude Code to work"))
         }
+        if state.hasProjects { items.append(.projects) }
         items += [
             .toggle(.pause, title: "Pause (ask in Terminal)", isOn: state.isPaused),
             .toggle(.playSound, title: "Play Sound", isOn: state.playsSound),
@@ -333,6 +347,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             return entry
         case .entry(let entry):
             return makeEntry(entry)
+        case .projects:
+            return projectsMenu.item
         case .separator:
             return .separator()
         }

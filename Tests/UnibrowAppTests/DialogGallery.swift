@@ -88,6 +88,10 @@ enum DialogGallery {
             ("19-could-not-disconnect", AppDialogs.couldNotDisconnect(
                 ClaudeHooks.Problem.cannotWrite("Permission denied").text)),
         ]
+        list += [
+            ("27-project-gone", AppDialogs.projectGone(path: "~/work/clients/shop")),
+            ("28-no-terminal", AppDialogs.couldNotOpenTerminal("No app is set to open .command files.")),
+        ]
         let failures: [(String, AppUpdater.Failure)] = [
             ("download", .download), ("unpack", .unpack), ("wrong-app", .wrongApp), ("signature", .signature),
             ("not-notarized", .notNotarized), ("replace", .replace("The disk is full.")),
