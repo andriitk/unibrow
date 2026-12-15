@@ -13,6 +13,14 @@ struct RequestListView: View {
     private var overflows: Bool { contentHeight > Self.maxHeight }
 
     var body: some View {
+        ScrollViewReader { scroll in
+            list
+                // The choices under a card's "Always" may open below the edge of a long list.
+                .environment(\.revealInList, RevealInList(scroll: scroll))
+        }
+    }
+
+    private var list: some View {
         ScrollView(.vertical) {
             // A plain VStack: the list is capped at 100 cards, and lazy stacks
             // mis-measure cards whose text wraps onto several lines.

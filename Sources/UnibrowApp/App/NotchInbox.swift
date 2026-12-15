@@ -346,6 +346,9 @@ extension NotchInbox: NotchMirrorEndpoint {
         guard acceptsRequests(), queue.count < Self.maxPendingRequests,
             !queue.requests.contains(where: { $0.id == request.id })
         else { return }
+        // The mirror hears only approve or deny, so the card must not offer "don't ask again".
+        var request = request
+        request.suggestions = []
         queue.append(request)
         shownByMirror.insert(request.id)
         onShownRequest?(request)
@@ -414,6 +417,7 @@ extension Decision {
         switch choice {
         case .allow: .allow
         case .allowAlways: .allowAlways(updatedPermissions: request.suggestions)
+        case .grant(let grant): .allowAlways(updatedPermissions: grant.updates)
         case .deny: .deny(request)
         }
     }

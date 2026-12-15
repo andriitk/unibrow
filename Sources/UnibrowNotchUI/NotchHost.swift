@@ -66,5 +66,10 @@ public enum NotchPeek: Equatable, Sendable {
 
 /// The answers on a permission card.
 public enum PermissionChoice: Equatable, Sendable {
-    case allow, allowAlways, deny
+    case allow
+    /// Allow, with everything Claude Code proposed (a plan's "Always").
+    case allowAlways
+    /// Allow, and don't ask again for what the card described (``AlwaysAllow``).
+    case grant(PermissionGrant)
+    case deny
 }
