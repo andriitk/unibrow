@@ -75,17 +75,32 @@ struct ProjectApp: Equatable, Identifiable, Sendable {
         }
     }
 
+    /// The panel asked last. One for another project takes its place, so the answer is always for the last click.
+    @MainActor private static weak var openPicker: NSOpenPanel?
+
     /// Lets the user pick any app.
     @MainActor
     static func pick() async -> ProjectApp? {
+        openPicker?.cancel(nil)
+        let panel = picker()
+        openPicker = panel
+        async let answer = panel.begin()
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+        guard await answer == .OK else { return nil }
+        return panel.url.flatMap(ProjectApp.init(url:))
+    }
+
+    @MainActor
+    static func picker() -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.message = "Choose an app to open projects in. It stays in the list."
         panel.prompt = "Choose"
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(filePath: "/Applications", directoryHint: .isDirectory)
-        NSApp.activate()
-        guard await panel.begin() == .OK else { return nil }
-        return panel.url.flatMap(ProjectApp.init(url:))
+        // Like the app's dialogs: a menu-bar app is not the active one, and its windows open behind the others.
+        panel.level = .floating
+        return panel
     }
 
     /// Opens a script or a folder in the app; returns why it could not. No app is scripted, so macOS asks for no

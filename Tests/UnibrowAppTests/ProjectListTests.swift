@@ -170,6 +170,11 @@ struct ProjectListTests {
         #expect(world.list().apps() == [nova, Self.terminal, Self.editor])
     }
 
+    @Test("The panel for another app opens above other apps' windows: the menu-bar app is not the active one")
+    func pickerIsInFront() {
+        #expect(ProjectApp.picker().level == .floating)
+    }
+
     /// `role: types` as an app's `Info.plist` has them.
     private func info(_ id: String, category: String = "utilities", _ roles: [(String, [String])]) -> [String: Any] {
         [
