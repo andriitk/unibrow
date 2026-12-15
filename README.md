@@ -132,10 +132,10 @@ URL or use an MCP tool. You see the exact command or a diff of the edit.
 - **Always**: run it and don’t ask again. It opens the choices first: what
   would be allowed, in words and as the rule Claude Code keeps (`curl *`), and
   for how long: *This session*, or *This project*, the same as *“Yes, and don’t
-  ask again”* in the terminal. For commands it knows to be routine,
-  such as `curl`, Unibrow also offers any call of that command, never for
-  shells, interpreters, `sudo` or `rm`. Wide rules are orange. To take a saved
-  rule back, use `/permissions` in Claude Code.
+  ask again”* in the terminal. For `curl` and network
+  lookups, where Claude Code would remember only the exact line, Unibrow also
+  offers any call of the command and says what that lets it do. Wide rules are
+  orange. To take a saved rule back, use `/permissions` in Claude Code.
 - **Deny**: refuse. Claude stops the turn and waits for your next message,
   as after a refusal in the terminal. (On a plan, **Keep Planning** asks for
   changes instead.)

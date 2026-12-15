@@ -10,19 +10,25 @@ import UnibrowCore
 struct AlwaysAllowCardTests {
     @MainActor
     private final class Scene {
-        let host = RecordingHost()
+        let host: RecordingHost
         let window: NSWindow
         private let view: NSView
 
-        init(_ requests: [PendingRequest]) {
-            // SwiftUI builds its accessibility tree only once an assistive app has announced itself to the process.
-            let announce = NSSelectorFromString("accessibilitySetValue:forAttribute:")
-            (NSApplication.shared as NSObject).perform(announce, with: true as NSNumber, with: "AXEnhancedUserInterface")
+        convenience init(_ requests: [PendingRequest]) {
+            let host = RecordingHost()
             for request in requests { host.queue.append(request) }
             let island = IslandState(notchSize: CGSize(width: 185, height: 32))
             island.isExpanded = true
+            self.init(host, NSHostingView(rootView: NotchRootView(model: host, island: island).frame(width: 620, height: 620)))
+        }
+
+        init(_ host: RecordingHost, _ view: NSView) {
+            self.host = host
+            self.view = view
+            // SwiftUI builds its accessibility tree only once an assistive app has announced itself to the process.
+            let announce = NSSelectorFromString("accessibilitySetValue:forAttribute:")
+            (NSApplication.shared as NSObject).perform(announce, with: true as NSNumber, with: "AXEnhancedUserInterface")
             let canvas = CGRect(x: -4000, y: -4000, width: 620, height: 620)
-            view = NSHostingView(rootView: NotchRootView(model: host, island: island).frame(width: 620, height: 620))
             window = NSWindow(contentRect: canvas, styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.contentView = view
@@ -64,6 +70,9 @@ struct AlwaysAllowCardTests {
         }
     }
 
+    private static let wideProject =
+        "This project: Any curl command, to any address, It can also send files from this host and save over them, curl *"
+
     @Test("Always only opens the choices; the second press grants exactly what its label says")
     func twoPresses() async throws {
         let scene = Scene([SuggestionFixtures.curl])
@@ -76,7 +85,7 @@ struct AlwaysAllowCardTests {
         #expect(scene.host.calls.isEmpty)
         #expect(scene.labels.filter { $0.hasPrefix("This ") }.count == 4)
 
-        try scene.press("This project: Any curl command, to any address, curl *")
+        try scene.press(Self.wideProject)
         let request = SuggestionFixtures.curl
         let wide = try #require(AlwaysAllow(request: request, home: "/Users/me").choices.last?.grant(for: .project))
         #expect(wide.updates == [SuggestionFixtures.rules([("Bash", "curl *")])])
@@ -109,7 +118,27 @@ struct AlwaysAllowCardTests {
         try await scene.settle()
         // The island's list is 460 points high, under a 32 point band.
         let bottom = scene.window.frame.maxY - 32 - 460
-        #expect(try scene.frame("This project: Any curl command, to any address, curl *").minY > bottom)
+        #expect(try scene.frame(Self.wideProject).minY > bottom)
+    }
+
+    @Test("Choices open for one request close when the same view shows another")
+    func viewReuse() async throws {
+        let host = RecordingHost()
+        func card(_ request: PendingRequest) -> RequestCard {
+            let actions = CardActions(host: host, request: request)
+            return RequestCard(
+                context: RequestContext(request: request, bringToFront: {}), onDecide: actions.decide, onSendToTerminal: {})
+        }
+        let view = NSHostingView(rootView: card(SuggestionFixtures.curl))
+        let scene = Scene(host, view)
+        defer { scene.window.close() }
+        try await scene.settle()
+        try scene.press("Always allow")
+        try await scene.settle()
+        #expect(scene.labels.contains(Self.wideProject))
+        view.rootView = card(SuggestionFixtures.npmRun)
+        try await scene.settle()
+        #expect(scene.labels.contains("Always allow") && !scene.labels.contains { $0.hasPrefix("This ") })
     }
 
     @Test("A plan keeps its one-press Always; a request without proposals has none")

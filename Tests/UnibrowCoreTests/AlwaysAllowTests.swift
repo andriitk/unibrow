@@ -7,6 +7,7 @@ import Testing
 @Suite("Always allow")
 struct AlwaysAllowTests {
     private static let home = "/Users/me"
+    private static let curlDetail = "It can also send files from this host and save over them"
 
     private static func rules(_ rules: [(String, String?)], to destination: String = "localSettings") -> JSONValue {
         .object([
@@ -56,12 +57,9 @@ struct AlwaysAllowTests {
             (#"curl -s -d '{"a": "b && c; d | e"}' "https://example.com/?q=$Q""#, "curl *", "Any curl command, to any address"),
             ("curl -d 'one\ntwo' https://example.com", "curl *", "Any curl command, to any address"),
             ("curl https://example.com 2>/dev/null", "curl *", "Any curl command, to any address"),
-            ("jq .name package.json", "jq *", "Any jq command, on any file"),
-            ("git commit -m x", "git commit *", "Any git commit command"),
-            ("npm test", "npm test *", "Any npm test command"),
-            ("gh pr view 12 --json title", "gh pr view *", "Any gh pr view command, in any repository"),
-            ("kubectl get pods -A", "kubectl get *", "Any kubectl get command, on any cluster"),
-            ("aws ec2 describe-instances --region eu-west-1", "aws ec2 describe-instances *", "Any aws ec2 describe-instances command, in any account"),
+            ("dig +short example.com", "dig *", "Any dig command, to any address"),
+            ("ping -c 1 example.com", "ping *", "Any ping command, to any address"),
+            ("whois example.com", "whois *", "Any whois command, to any address"),
         ])
     func wider(command: String, rule: String, title: String) throws {
         let offer = Self.bash(command)
@@ -76,9 +74,27 @@ struct AlwaysAllowTests {
         #expect(offer.choices[1].grant(for: .project)?.updates == [Self.rules([("Bash", rule)])])
     }
 
+    /// Adding a program is a decision about every option it has: read the comment on `offered` first.
+    @Test("The programs Unibrow widens by itself, and what the card says they can do")
+    func offeredList() {
+        #expect(
+            CommandRulePolicy.offered == [
+                "curl": .init("to any address", detail: Self.curlDetail),
+                "dig": .init("to any address", detail: "It can also send a file from this host, as lookups"),
+                "host": .init("to any address"), "nslookup": .init("to any address"), "ping": .init("to any address"),
+                "whois": .init("to any address"),
+            ])
+        let wide = Self.bash("curl https://example.com").choices.last?.permissions.first
+        #expect(wide?.detail == Self.curlDetail)
+    }
+
     @Test(
         "Anything else is offered only as the exact command",
         arguments: [
+            // Looks harmless, but an option of it writes a file, starts a program or shows secrets.
+            "git log", "git diff", "git show", "git commit -m x", "kubectl get pods", "aws s3 ls", "npm view x", "npm test",
+            "npm run build", "pip list", "brew info x", "jq . x", "rg x", "tsc", "swift test", "cargo fmt", "ruff check",
+            "gh pr view 1",
             // Run whatever they are given.
             "sh -c 'curl x'", "bash x.sh", "zsh -c ls", "python3 -c 'print(1)'", "python3.12 x.py", "node -e 1",
             "ruby x.rb", "perl -e 1", "osascript -e 'beep'", "sudo curl x", "env curl x", "xargs curl", "ssh host curl x",
@@ -110,7 +126,7 @@ struct AlwaysAllowTests {
         let long = "curl " + String(repeating: "a", count: 1_900)
         #expect(Self.bash(long).choices.map(\.isBroad) == [false, true])
         let tooLong = "curl " + String(repeating: "a", count: 2_000)
-        #expect(Self.words(Self.bash(tooLong)) == [["Any curl command, to any address", "curl *"]])
+        #expect(Self.words(Self.bash(tooLong)) == [["Any curl command, to any address", Self.curlDetail, "curl *"]])
         #expect(Self.bash("curl " + String(repeating: "a", count: 25_000)).choices.isEmpty)
     }
 
@@ -139,7 +155,7 @@ struct AlwaysAllowTests {
                     "This exact command", "curl -s https://example.com -o x.html", "Read every file in /private/tmp",
                     "Read(//private/tmp/**)",
                 ],
-                ["Any curl command, to any address", "curl *", "Read every file in /private/tmp", "Read(//private/tmp/**)"],
+                ["Any curl command, to any address", Self.curlDetail, "curl *", "Read every file in /private/tmp", "Read(//private/tmp/**)"],
             ])
         #expect(offer.choices.first?.grant(for: .project)?.updates == [suggestion])
         #expect(
@@ -172,6 +188,9 @@ struct AlwaysAllowTests {
         ("mcp__github__create_issue", nil, "Any call of github · create_issue", "mcp__github__create_issue", false),
         ("mcp__github__*", nil, "Tools of the MCP server github", "mcp__github__*", true),
         ("Skill", "commit", "Any use of Skill that fits this rule", "Skill(commit)", false),
+        ("Skill", "commit *", "Any use of Skill that fits this rule", "Skill(commit *)", true),
+        ("Monitor", "tail -f x.log", "This exact command", "Monitor(tail -f x.log)", false),
+        ("PowerShell", "Get-Date", "This exact command", "PowerShell(Get-Date)", false),
     ]
 
     @Test("Every rule is said in words, next to the rule itself")
@@ -212,7 +231,7 @@ struct AlwaysAllowTests {
             [Self.rules([("Bash", "curl a")])],
             input: ["command": .string("curl a"), "dangerouslyDisableSandbox": .bool(true)])
         let detail = "Also outside the sandbox, where this one runs"
-        #expect(offer.choices.map { $0.permissions.map(\.detail) } == [[detail], [detail]])
+        #expect(offer.choices.map { $0.permissions.map(\.detail) } == [[detail], ["\(Self.curlDetail). \(detail)"]])
     }
 
     // MARK: - For how long
@@ -274,6 +293,13 @@ struct AlwaysAllowTests {
             #"r\m *"#, "xargs *", "env *", "npx *", "ssh *", "docker *", "docker run *", "docker exec web *", "git *",
             "g*", "gh *", "npm *", "kubectl *", "aws *", "git reset *", "git clean *", "gh api *", "find *", "chmod *",
             "eval  *",
+            // The program behind a variable, a quote or a folder.
+            #"FOO="a b" python *"#, #"A=1 B='x y' bash -c *"#, "/usr/bin/*", "./*", "python3.*", "$X *", "$X/y*", "a$X *",
+            // Not one command that can be read.
+            "curl x * && y", "curl x; *", "curl 'x *", "curl $(x) *", "curl `x` *", "(curl *)", "curl x *\ny",
+            // An option where the subcommand belongs: what follows can be any of them.
+            "git -C /x *", "git -*", "docker --context x *", "docker --context x ps *", "docker compose -f x *",
+            "npm --prefix x *", "kubectl --kubeconfig x *", "aws --profile x *", "aws s3 *", "gh repo *",
         ])
     func refused(rule: String?) {
         #expect(Self.offer([Self.rules([("Bash", rule)])]).choices.isEmpty)
@@ -283,7 +309,8 @@ struct AlwaysAllowTests {
         "Rules the terminal offers for ordinary work are not refused",
         arguments: [
             "git push *", "gh pr *", "swift test *", "cargo test *", "docker ps *", "make build *", "pytest *",
-            "./gradlew build *", "ls *.txt",
+            "./gradlew build *", "ls *.txt", "git log --oneline *", "docker compose ps *", "NODE_ENV=test npm run *",
+            "swift test --filter 'Foo*'", "npm run:*",
         ])
     func notRefused(rule: String) {
         #expect(Self.offer([Self.rules([("Bash", rule)])]).choices.count == 1)
@@ -291,9 +318,15 @@ struct AlwaysAllowTests {
 
     @Test("The list of offered programs holds none the other list refuses")
     func listsAgree() {
-        for command in CommandRulePolicy.offered.flatMap(\.commands) {
-            let words = command.map { $0.replacingOccurrences(of: "*", with: "x") }
-            #expect(!CommandRulePolicy.refuses(wildcardAfter: words.joined(separator: " ") + " "), "\(command)")
+        for program in CommandRulePolicy.offered.keys { #expect(!CommandRulePolicy.refuses(program + " *"), "\(program)") }
+    }
+
+    @Test("Only Bash patterns are understood: a wildcard for another command tool is not offered")
+    func otherCommandTools() {
+        for tool in ["PowerShell", "Monitor"] {
+            for rule in [nil, "*", "Get-ChildItem *", "tail:*", "ls *.txt"] {
+                #expect(Self.offer([Self.rules([(tool, rule)])], tool: tool).choices.isEmpty, "\(tool) \(rule ?? "")")
+            }
         }
     }
 }

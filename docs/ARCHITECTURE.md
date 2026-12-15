@@ -268,14 +268,17 @@ session** or **This project**, does. Everything is decided in the core:
   saved `WebFetch(domain:…)` rule also adds the domain to what Claude Code's
   sandbox may reach.
 - For a command Claude Code often proposes only the exact line, which asks again
-  with the next argument. `CommandRulePolicy.offered` lists the programs (or
-  program and subcommand) that may also get `program *`. It is a list of what is
-  known to be fine; its comment says what is missing and why. The wider rule
-  replaces the one exact Bash rule among the proposals and is offered only if
-  that is one plain command with nothing `RiskyCommand` recognises in the line.
+  with the next argument. `CommandRulePolicy.offered` lists the few programs that
+  may also get `program *`: `curl` and network lookups. A program is added only
+  if Claude Code does not propose a wide rule for it itself and no option of it
+  runs code, or writes or sends something the card does not say; the comment there
+  says what is missing and why, and a test pins the list. The wider rule replaces
+  the one exact Bash rule among the proposals, and only if that is one plain
+  command with nothing `RiskyCommand` recognises in the line.
 - `CommandRulePolicy.refused` is the opposite list, for wildcard rules that are
-  proposed: one that would run or delete anything (`python3 *`, `git *`) is not
-  offered.
+  proposed: one that could run or delete anything is not offered (`python3 *`,
+  `git *`, `git -C /x *`), nor is one `ShellWords` cannot read as one command.
+  `PowerShell` and `Monitor` rules are offered only without a wildcard.
 - A plan's **Always** still returns the proposals as they are. A request shown by
   a `NotchMirror` has none, because its answer is only approve or deny.
 

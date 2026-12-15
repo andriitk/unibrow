@@ -9,8 +9,9 @@ struct RequestCard: View {
     let onSendToTerminal: () -> Void
 
     @State private var isShowingDetail = false
-    /// "Always" was clicked: its choices are open under the buttons.
-    @State private var isChoosingAlways = false
+    /// The request whose "Always" was clicked: its choices are open under the buttons. An ID for the same reason
+    /// as `reviewedRequestID`: an open panel carried over would put a grant for another request under the pointer.
+    @State private var choosingAlwaysID: PendingRequest.ID?
     @Environment(\.alwaysChoicesShown) private var alwaysChoicesShown
     /// The request whose detail the user opened. Allow waits for it whenever
     /// the headline alone does not show the whole input. An ID, not a flag,
@@ -19,7 +20,7 @@ struct RequestCard: View {
     @State private var reviewedRequestID: PendingRequest.ID?
 
     private var request: PendingRequest { context.request }
-    private var showsAlwaysChoices: Bool { isChoosingAlways || alwaysChoicesShown }
+    private var showsAlwaysChoices: Bool { choosingAlwaysID == request.id || alwaysChoicesShown }
 
     var body: some View {
         let summary = ToolSummary(toolName: request.toolName, input: request.toolInput, cwd: request.cwd)
@@ -144,7 +145,9 @@ struct RequestCard: View {
                 }
             } else if !always.choices.isEmpty {
                 AlwaysButton(isOpen: showsAlwaysChoices) {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { isChoosingAlways.toggle() }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        choosingAlwaysID = choosingAlwaysID == request.id ? nil : request.id
+                    }
                 }
             }
 

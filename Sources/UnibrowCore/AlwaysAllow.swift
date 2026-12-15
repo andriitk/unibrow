@@ -90,9 +90,9 @@ public struct AlwaysAllow: Sendable, Equatable {
         }
         let commands = rules.filter { $0.toolName == "Bash" }
         guard commands.count == 1, let exact = commands[0].content, !exact.contains("*"),
-            let words = CommandRulePolicy.widerCommand(for: exact)
+            let program = CommandRulePolicy.widerProgram(for: exact)
         else { return nil }
-        let wider = Rule(toolName: "Bash", content: words.joined(separator: " ") + " *")
+        let wider = Rule(toolName: "Bash", content: program + " *")
         return updates.map { update in
             guard case .rules(let added) = update.change else { return update }
             return Update(
@@ -199,14 +199,22 @@ extension AlwaysAllow.Rule {
         self.toolName = toolName
         // An allow rule for an MCP tool takes no brackets: Claude Code would match nothing with it.
         if toolName.hasPrefix("mcp__"), content != nil { return nil }
-        if ["Bash", "PowerShell", "Monitor"].contains(toolName) {
+        if Self.commandTools.contains(toolName) {
             // Every command there is.
             guard let content, !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            if let star = content.firstIndex(of: "*") {
-                let prefix = content.hasSuffix(":*") ? String(content.dropLast(2)) + " " : String(content[..<star])
-                guard !CommandRulePolicy.refuses(wildcardAfter: prefix) else { return nil }
+            if content.contains("*") {
+                // The policy reads Bash only.
+                guard toolName == "Bash", !CommandRulePolicy.refuses(Self.spaced(content)) else { return nil }
             }
         }
+    }
+
+    /// Tools whose rules are commands.
+    static let commandTools: Set<String> = ["Bash", "PowerShell", "Monitor"]
+
+    /// `npm run:*` is another spelling of `npm run *`.
+    static func spaced(_ content: String) -> String {
+        content.hasSuffix(":*") ? content.dropLast(2) + " *" : content
     }
 
     var json: JSONValue {
@@ -263,10 +271,13 @@ extension AlwaysAllow.Permission {
         let written = Self.escaped(rule.content.map { "\(rule.toolName)(\($0))" } ?? rule.toolName)
         switch (rule.toolName, rule.content) {
         case ("Bash", let content?):
-            let (title, isBroad) = Self.command(content)
+            let (title, detail) = Self.command(content)
+            let details = [detail, unsandboxed ? "Also outside the sandbox, where this one runs" : nil].compactMap(\.self)
             self.init(
-                title: title, detail: unsandboxed ? "Also outside the sandbox, where this one runs" : nil,
-                rule: Self.escaped(content), isBroad: isBroad)
+                title: title, detail: details.isEmpty ? nil : details.joined(separator: ". "),
+                rule: Self.escaped(content), isBroad: content.contains("*"))
+        case ("PowerShell", _?), ("Monitor", _?):
+            self.init(title: "This exact command", detail: nil, rule: written, isBroad: false)
         case ("Read", let path?):
             let (title, isBroad) = Self.files("Read", path, home: home)
             self.init(title: title, detail: nil, rule: written, isBroad: isBroad)
@@ -298,26 +309,30 @@ extension AlwaysAllow.Permission {
             } else {
                 self.init(title: "Any use of \(tool)", detail: nil, rule: written, isBroad: true)
             }
-        case (_, _?):
-            self.init(title: "Any use of \(tool) that fits this rule", detail: nil, rule: written, isBroad: false)
+        case (_, let content?):
+            self.init(
+                title: "Any use of \(tool) that fits this rule", detail: nil, rule: written,
+                isBroad: content.contains("*"))
         }
     }
 
-    /// `curl *` → "Any curl command, to any address".
-    private static func command(_ content: String) -> (title: String, isBroad: Bool) {
-        guard content.contains("*") else { return ("This exact command", false) }
-        let content = content.hasSuffix(":*") ? content.dropLast(2) + " *" : content
+    /// `curl *` → "Any curl command, to any address", and what else that lets happen.
+    private static func command(_ content: String) -> (title: String, detail: String?) {
+        guard content.contains("*") else { return ("This exact command", nil) }
+        let content = AlwaysAllow.Rule.spaced(content)
         let words = content.dropLast(2).split(separator: " ", omittingEmptySubsequences: false).map(String.init)
         let isPlain = words.allSatisfy { word in
             !word.isEmpty
-                && word.unicodeScalars.allSatisfy { $0.isASCII && ($0.properties.isAlphabetic || "0123456789-._/+:@".unicodeScalars.contains($0)) }
+                && word.unicodeScalars.allSatisfy {
+                    $0.isASCII && ($0.properties.isAlphabetic || "0123456789-._/+:@".unicodeScalars.contains($0))
+                }
         }
         // Past three words "any … command" no longer reads; the pattern itself says it better.
         guard content.hasSuffix(" *"), isPlain, words.count <= 3 else {
-            return ("Any command that fits this pattern", true)
+            return ("Any command that fits this pattern", nil)
         }
-        let reach = CommandRulePolicy.reach(of: words).map { ", \($0)" } ?? ""
-        return ("Any \(words.joined(separator: " ")) command\(reach)", true)
+        let reach = CommandRulePolicy.reach(of: words)
+        return ("Any \(words.joined(separator: " ")) command" + (reach.map { ", \($0.words)" } ?? ""), reach?.detail)
     }
 
     /// `Read(//private/tmp/**)` → "Read every file in /private/tmp". The four forms a path takes are in Claude
