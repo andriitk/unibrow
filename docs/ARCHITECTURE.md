@@ -116,8 +116,8 @@ hook ◀──DecisionMessage── app      PermissionRequest, Elicitation
 later survive (including `agent_id` and `agent_type`, set when a hook fires
 inside a subagent), plus `branch`, `projectRoot` and `ancestorPIDs` gathered
 by the relay, and for a risky Bash `PermissionRequest` an optional `impact`
-(`{"lines": ["…"]}`, at most three lines, see [Impact notes](#impact-notes)). `DecisionMessage` is one of `allow`, `allowAlways` (forwards Claude Code's
-own `permission_suggestions` as `updatedPermissions`), `allowWithInput` (question
+(`{"lines": ["…"]}`, at most three lines, see [Impact notes](#impact-notes)). `DecisionMessage` is one of `allow`, `allowAlways` (with the
+`updatedPermissions` the user chose, see [Always](#always)), `allowWithInput` (question
 answers), `deny` (with `interrupt`: a card's **Deny** always sets it, so
 Claude stops the turn as after a refusal in the terminal, while rejecting a plan
 never does; `Decision.deny(_:)`), `elicitation` (`action` accept, decline
@@ -248,6 +248,41 @@ short note before it sends the request. Everything is in the core:
 The note is information only. It is not part of `ToolSummary.Review`, never
 enables or disables Allow, and is not computed for any other event or tool.
 The card shows it under an "Impact" label.
+
+## Always
+
+**Always** opens choices and grants nothing itself; a second click, on **This
+session** or **This project**, does. Everything is decided in the core:
+
+- `AlwaysAllow` reads `permission_suggestions` into the kinds it can describe:
+  `addRules` that allow, `addDirectories`, `setMode` `acceptEdits`. If any entry
+  is something else (another type, behaviour, mode or destination, a rule for
+  every Bash command), nothing is offered. The answer is rebuilt from what was
+  read, so an unknown field is never passed on. Only `AlwaysAllow` can make a
+  `PermissionGrant`, so what is sent is always what a card described.
+- Each `Permission` has words and the rule itself, with invisible characters
+  escaped. A choice whose rules together pass 2,000 characters is not offered.
+- Scopes: `session`, and `localSettings` ("this project") when every entry was
+  proposed for a settings file. Never longer than proposed, never `userSettings`.
+  Claude Code writes the file, at the repository root; the app writes none. A
+  saved `WebFetch(domain:…)` rule also adds the domain to what Claude Code's
+  sandbox may reach.
+- For a command Claude Code often proposes only the exact line, which asks again
+  with the next argument. `CommandRulePolicy.offered` lists the programs (or
+  program and subcommand) that may also get `program *`. It is a list of what is
+  known to be fine; its comment says what is missing and why. The wider rule
+  replaces the one exact Bash rule among the proposals and is offered only if
+  that is one plain command with nothing `RiskyCommand` recognises in the line.
+- `CommandRulePolicy.refused` is the opposite list, for wildcard rules that are
+  proposed: one that would run or delete anything (`python3 *`, `git *`) is not
+  offered.
+- A plan's **Always** still returns the proposals as they are. A request shown by
+  a `NotchMirror` has none, because its answer is only approve or deny.
+
+Checked with Claude Code 2.1.347: `curl *` for the session and for the project
+(then in a new session), and `acceptEdits`, each sent by this code. `curl … >
+file` is proposed as a folder only, with no rule for `curl`, so there is no wider
+choice for it.
 
 ## Running subagents
 
@@ -550,7 +585,7 @@ and the hook log):
    prompt or deny/decline after the timeout.
 6. Tools still return their results with the async `PostToolUse` hooks on,
    including large outputs.
-7. Allow, Always, Deny, question answers and elicitation Submit/Decline/
+7. Allow, Always (both scopes), Deny, question answers and elicitation Submit/Decline/
    Cancel/Open from the notch still reach Claude Code.
 
 If 1 or 2 still end in a refusal, the stdin drain was not the cause: check
