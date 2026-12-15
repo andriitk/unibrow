@@ -23,7 +23,10 @@ struct ProjectListTests {
         }
 
         init() throws {
-            home = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appending(path: suite)
+            // The real path: guarded folders are compared after following links, and /var is one.
+            let root = try #require(realpath(FileManager.default.temporaryDirectory.path(percentEncoded: false), nil))
+            defer { free(root) }
+            home = URL(filePath: String(cString: root)).appending(path: suite)
             scripts = home.appending(path: "support/terminal")
             defaults = try #require(MemoryDefaults(suiteName: suite))
             for name in ["shop/.git", "notes", ".claude"] {
@@ -78,21 +81,72 @@ struct ProjectListTests {
         #expect(items[index + 1] == .toggle(.pause, title: "Pause (ask in Terminal)", isOn: false))
     }
 
-    @Test("A fresh start fills the submenu: a branch for a repository, a folder for the rest")
+    @Test("A fresh start fills the submenu: GitHub's mark for a repository, a folder for the rest")
     func submenu() async throws {
         let world = try World()
         defer { world.clean() }
         let menu = ProjectsMenu(list: await loaded(world))
         let submenu = try #require(menu.item.submenu)
         menu.menuNeedsUpdate(submenu)
-        #expect(submenu.items.map(\.title) == ["shop", "notes"])
-        #expect(submenu.items.map { $0.image?.accessibilityDescription } == ["Git repository", "Folder"])
-        #expect(submenu.items.allSatisfy { $0.isEnabled && $0.action != nil && $0.toolTip?.hasPrefix("~/") == true })
-        let rows = ProjectsMenu.rows(
-            for: [.init(path: "/Users/me/shop", kind: .repository), .init(path: "/Users/me/notes", kind: .folder)],
-            home: "/Users/me")
-        #expect(rows.map(\.symbol) == ["arrow.triangle.branch", "folder"])
-        #expect(rows.map(\.help) == ["~/shop", "~/notes"])
+        let view = try #require(submenu.items.first?.view as? ProjectRowsView)
+        #expect(submenu.items.count == 1)
+        #expect(view.rootView.rows.map(\.title) == ["shop", "notes"])
+        #expect(view.rootView.rows.map(\.mark) == [.gitHub, .folder])
+        #expect(view.rootView.rows.map(\.help) == ["~/shop", "~/notes"])
+        #expect(GitHubMark.image.isTemplate && GitHubMark.image.representations.count == 1)
+    }
+
+    private func rows(_ count: Int) -> [ProjectsMenu.Row] {
+        ProjectsMenu.rows(
+            for: (0..<count).map { .init(path: "/Users/me/app\($0)", kind: .repository) }, home: "/Users/me")
+    }
+
+    @Test("A short list is as tall as its rows; a long one stops in the middle of a row and scrolls")
+    func height() {
+        #expect(ProjectRowsView(rows: rows(3)) { _ in }.frame.height == 72)
+        #expect(ProjectRowsView(rows: rows(10)) { _ in }.frame.height == 240)
+        #expect(ProjectRowsView(rows: rows(48)) { _ in }.frame.height == 252)
+    }
+
+    @Test("The arrow keys walk the list and stop at its ends; Return opens the row they are on")
+    func keys() throws {
+        var opened: [String] = []
+        let view = ProjectRowsView(rows: rows(3)) { opened.append($0.path) }
+        func press(_ key: NSEvent.SpecialKey) throws {
+            let text = String(key.unicodeScalar)
+            view.keyDown(
+                with: try #require(
+                    NSEvent.keyEvent(
+                        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                        characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: 0)))
+        }
+        try press(.carriageReturn)
+        #expect(opened.isEmpty, "nothing is chosen yet")
+        for _ in 0..<5 { try press(.downArrow) }
+        #expect(view.selection.index == 2)
+        try press(.upArrow)
+        try press(.carriageReturn)
+        #expect(opened == ["/Users/me/app1"])
+    }
+
+    @Test("After one click in Documents the list looks there by itself, also after a restart")
+    func openedPlace() async throws {
+        let world = try World()
+        defer { world.clean() }
+        for name in ["Documents/site/.git", "Documents/api/.git"] {
+            try FileManager.default.createDirectory(at: world.home.appending(path: name), withIntermediateDirectories: true)
+        }
+        try world.write(
+            ["Documents/site": 3000, "Documents/api": 2000, "Documents/missing": 1000], to: ".claude.json")
+        let list = await loaded(world)
+        #expect(list.projects.map(\.kind) == [.folder, .folder, .folder], "not looked at yet")
+        await list.open(try #require(list.projects.first))
+        for list in [list, world.list()] {
+            list.refresh()
+            await list.settled()
+            #expect(list.projects.map(\.path) == ["Documents/site", "Documents/api"].map(world.path))
+            #expect(list.projects.map(\.kind) == [.repository, .repository])
+        }
     }
 
     @Test("A click hands one private script to the terminal app")
@@ -123,6 +177,7 @@ struct ProjectListTests {
         list.refresh()
         await list.settled()
         #expect(list.projects.count == 1)
+        #expect(await loaded(world).projects.count == 1, "a restart does not bring it back")
         try world.write(["shop": Int(Date().timeIntervalSince1970 * 1000) + 60_000, "notes": 1000], to: ".claude.json")
         list.refresh()
         await list.settled()
@@ -167,5 +222,6 @@ private final class MemoryDefaults: UserDefaults {
     private var values: [String: Any] = [:]
 
     override func set(_ value: Any?, forKey key: String) { values[key] = value }
+    override func dictionary(forKey key: String) -> [String: Any]? { values[key] as? [String: Any] }
     override func stringArray(forKey key: String) -> [String]? { values[key] as? [String] }
 }

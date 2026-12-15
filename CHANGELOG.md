@@ -8,9 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- **Projects** in the menu: the folders you used Claude Code in, last used
-  first, with a mark for git repositories. Click one to open your terminal
-  there with Claude Code running.
+- **Projects** in the menu: every folder Claude Code knows, last used first,
+  with GitHub's mark for repositories. Scroll for the older ones; click one to
+  open your terminal there with Claude Code running.
 - **Show in the Notch** in the menu: choose which notices show, by colour:
   needs input, failed, updates, finished. One kind always stays on, and
   requests always show.

@@ -1,17 +1,23 @@
 import AppKit
+import SwiftUI
 import UnibrowCore
 
-/// The Projects submenu: one line per folder Claude Code was used in, the newest first. A click opens a terminal
-/// with Claude Code there. It is filled when it opens and stays as it is until it closes.
+/// The Projects submenu: one line per folder Claude Code was used in, the newest first (``ProjectRows``). A click
+/// opens a terminal with Claude Code there. It is filled when it opens and stays as it is until it closes.
 @MainActor
 final class ProjectsMenu: NSObject, NSMenuDelegate {
     /// One line, as plain data.
     struct Row: Equatable {
+        enum Mark: Equatable {
+            case gitHub, folder
+
+            /// What the mark says, for VoiceOver.
+            var label: String { self == .gitHub ? "repository" : "folder" }
+        }
+
         var project: ClaudeProject
         var title: String
-        var symbol: String
-        /// What the symbol says, for VoiceOver.
-        var symbolLabel: String
+        var mark: Mark
         var help: String
     }
 
@@ -31,48 +37,69 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        for row in Self.rows(for: list.projects, home: list.home) { menu.addItem(makeItem(row)) }
-        // Every folder vanished since the main menu opened.
-        if menu.items.isEmpty {
-            let empty = NSMenuItem(title: "No recent projects", action: nil, keyEquivalent: "")
-            empty.isEnabled = false
-            menu.addItem(empty)
+        let rows = Self.rows(for: list.projects, home: list.home)
+        let entry = NSMenuItem(title: "No recent projects", action: nil, keyEquivalent: "")
+        if rows.isEmpty {
+            // Every folder vanished since the main menu opened.
+            entry.isEnabled = false
+        } else {
+            entry.view = ProjectRowsView(rows: rows) { [weak self] in self?.open($0) }
         }
+        menu.addItem(entry)
     }
 
     static func rows(for projects: [ClaudeProject], home: String) -> [Row] {
         zip(projects, ClaudeProject.titles(for: projects.map(\.path), home: home)).map { project, title in
-            let isRepository = project.kind == .repository
-            return Row(
-                project: project, title: title,
-                symbol: isRepository ? "arrow.triangle.branch" : "folder",
-                symbolLabel: isRepository ? "Git repository" : "Folder",
+            Row(
+                project: project, title: title, mark: project.kind == .repository ? .gitHub : .folder,
                 help: ClaudeProject.displayPath(project.path, home: home))
         }
     }
 
-    private func makeItem(_ row: Row) -> NSMenuItem {
-        let item = NSMenuItem(title: row.title, action: #selector(open(_:)), keyEquivalent: "")
-        item.target = self
-        item.representedObject = ProjectBox(row.project)
-        item.toolTip = row.help
-        item.image = NSImage(systemSymbolName: row.symbol, accessibilityDescription: row.symbolLabel)
-        // macOS 27 hides menu images unless asked; here the image tells a repository from a folder
-        // (see `StatusMenu.statusItem`).
-        #if compiler(>=6.4)
-            if #available(macOS 27, *) { item.preferredImageVisibility = .visible }
-        #endif
-        return item
-    }
-
-    @objc private func open(_ sender: NSMenuItem) {
-        guard let project = (sender.representedObject as? ProjectBox)?.project else { return }
+    /// A menu does not close by itself on a click in a view.
+    private func open(_ project: ClaudeProject) {
+        (menu.supermenu ?? menu).cancelTracking()
         Task { await list.open(project) }
     }
 }
 
-/// A project in a menu item's `representedObject` (an Objective-C object).
-private final class ProjectBox: NSObject {
-    let project: ClaudeProject
-    init(_ project: ClaudeProject) { self.project = project }
+/// The rows in the menu, with the keys a menu has: up, down, Return and Space.
+final class ProjectRowsView: NSHostingView<ProjectRows> {
+    private let rows: [ProjectsMenu.Row]
+    let selection = ProjectSelection()
+    private let onOpen: (ClaudeProject) -> Void
+
+    init(rows: [ProjectsMenu.Row], onOpen: @escaping (ClaudeProject) -> Void) {
+        self.rows = rows
+        self.onOpen = onOpen
+        super.init(rootView: ProjectRows(rows: rows, selection: selection, onOpen: onOpen))
+        frame = NSRect(origin: .zero, size: ProjectRows.size(for: rows))
+    }
+
+    @available(*, unavailable)
+    required init(rootView: ProjectRows) { fatalError("init(rows:onOpen:)") }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(rows:onOpen:)") }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        window?.makeFirstResponder(self)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.specialKey {
+        case .downArrow: selection.move(1, count: rows.count)
+        case .upArrow: selection.move(-1, count: rows.count)
+        case .carriageReturn, .enter: openSelected()
+        default:
+            if event.charactersIgnoringModifiers == " " { openSelected() } else { super.keyDown(with: event) }
+        }
+    }
+
+    private func openSelected() {
+        if let index = selection.index { onOpen(rows[index].project) }
+    }
 }

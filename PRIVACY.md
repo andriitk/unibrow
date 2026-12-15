@@ -47,8 +47,9 @@ separate and counts visits and clicks: see [This website](#this-website).
 - **The folders you used Claude Code in**, for **Projects** in the menu. The
   app reads their paths and when they were last used from Claude Code’s own
   list (`~/.claude.json`) and the dates of its session files, and whether a
-  session was in a git branch. Nothing else in those files is kept, and the
-  list itself lives only in the app’s memory.
+  session was in a git branch. In the folders themselves it looks only for
+  `.git` and, in its `config`, whether the remote is on GitHub. Nothing else in
+  those files is kept, and the list itself lives only in the app’s memory.
 
 ## Retention
 
@@ -66,7 +67,9 @@ of the line itself. Delete the file to start the count again.
 
 The app stores only its own settings (macOS user defaults). If you use Claude
 Code with other configuration folders (`CLAUDE_CONFIG_DIR`), their paths are
-among them, so **Projects** knows them after a restart.
+among them, so **Projects** knows them after a restart. So are the paths of
+projects a click found deleted, and which of Documents, Desktop and similar
+folders macOS let the app read.
 
 ## Files it changes
 

@@ -618,8 +618,11 @@ just below its timeout, as the elicitation relay has.
 
 ## Projects in the menu
 
-The **Projects** submenu lists up to 12 folders Claude Code was used in, the
-last used first, and opens a terminal with `claude` in the one clicked.
+The **Projects** submenu lists every folder Claude Code knows, the last used
+first, and opens a terminal with `claude` in the one clicked. A submenu grows
+to the whole screen (AppKit does not ask `confinementRect` for one), so the
+rows are one view that shows ten and a half and scrolls (`ProjectRows`); it
+handles the arrow keys, Return and Space itself.
 
 **The list** (`RecentProjects`) comes from what Claude Code keeps: the keys of
 `projects` in `.claude.json`, dated by the newest transcript in
@@ -636,11 +639,17 @@ hook events, since an app started from the Finder has no `CLAUDE_CONFIG_DIR`.
 component at a time, links included, and stops before Desktop, Documents,
 Downloads, `~/Library`, the media folders and every volume but the startup
 disk. Elsewhere it asks `lstat` whether the folder and a `.git` exist. In a
-guarded place nothing is looked at: a folder is listed if it has a
-transcript, and its `gitBranch` tells a repository from a folder. So a
-repository with a detached HEAD looks like a folder there, and a deleted
-folder stays until it is clicked or its transcripts expire. Only a click looks
-at that one folder, never at a server's volume.
+guarded place nothing is looked at: a folder is listed on Claude Code's word,
+and its transcript's `gitBranch` tells a repository from a folder. So without
+a transcript a repository looks like a folder there, and a deleted folder
+stays until it is clicked. A click looks at that one folder (never at a
+server's volume), and macOS may ask the user. If it lets the app read, the
+name of the guarded folder (`Documents`) is remembered and the list looks
+there like anywhere else from then on; `~/Library` never opens this way.
+
+**The mark.** A repository gets GitHub's mark unless `.git/config` names
+remotes and none of them is on GitHub. In a worktree, or where the app may not
+look, the host is not known and the mark stands for "a repository".
 
 **The terminal** (`TerminalScript`). A click writes a `.command` file (mode
 0700, random name, in a 0700 folder of the app's own) and opens it with the

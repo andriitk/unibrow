@@ -3,8 +3,9 @@ public import Foundation
 /// A folder Claude Code was used in, as the menu's Projects list shows it.
 public struct ClaudeProject: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
-        /// A git repository or a folder inside one.
+        /// A git repository or a folder inside one, kept on GitHub as far as can be told.
         case repository
+        /// Anything else, a repository known to be kept on another service included.
         case folder
     }
 

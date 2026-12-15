@@ -20,7 +20,10 @@ final class ProjectList {
     static let configsKey = "claudeConfigFolders"
 
     private let reader: RecentProjects
-    private let places: ProjectPlaces
+    private var places: ProjectPlaces
+    /// Guarded folders (Documents, Desktop…) macOS let the app read after a click; the list looks there from then on.
+    private var opened: Set<String>
+    static let openedKey = "openedProjectPlaces"
     private let scripts: URL
     private let shell: String
     private let defaults: UserDefaults
@@ -29,7 +32,8 @@ final class ProjectList {
     private let openScript: @MainActor (URL) async -> String?
     private var refreshing: Task<Void, Never>?
     /// Folders a click found gone, and when: left out until a newer session shows up in them.
-    private var gone: [String: Date] = [:]
+    private var gone: [String: Date]
+    static let goneKey = "goneProjects"
     private let logger = Logger(subsystem: "dev.andriitk.unibrow", category: "projects")
 
     /// `home`, `settingsFile` and `scripts` have no defaults: a test that forgets one must not reach the user's files.
@@ -40,7 +44,9 @@ final class ProjectList {
     ) {
         let path = home.path(percentEncoded: false)
         self.home = path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
-        self.places = places ?? ProjectPlaces(home: self.home)
+        opened = Set(defaults.stringArray(forKey: Self.openedKey) ?? [])
+        gone = defaults.dictionary(forKey: Self.goneKey) as? [String: Date] ?? [:]
+        self.places = (places ?? ProjectPlaces(home: self.home)).opening(opened)
         self.scripts = scripts
         self.shell = shell
         self.defaults = defaults
@@ -59,10 +65,10 @@ final class ProjectList {
         refreshing = Task(priority: .userInitiated) { [reader, configs, scripts] in
             let loaded = await reader.load(configs: configs)
             await Task.detached(priority: .utility) { TerminalScript.sweep(scripts) }.value
-            projects = loaded.filter { project in
-                guard let found = gone[project.path] else { return true }
-                return (project.lastUsed ?? .distantPast) > found
-            }
+            // What Claude Code forgot, or is used again, needs no note.
+            let used = Dictionary(uniqueKeysWithValues: loaded.map { ($0.path, $0.lastUsed ?? .distantPast) })
+            setGone(gone.filter { path, found in used[path].map { $0 <= found } ?? false })
+            projects = loaded.filter { gone[$0.path] == nil }
             refreshing = nil
         }
     }
@@ -88,17 +94,24 @@ final class ProjectList {
     /// Opens a terminal with Claude Code in the project's folder.
     func open(_ project: ClaudeProject) async {
         let path = project.path
-        let prepared = await Task.detached(priority: .userInitiated) { [places, scripts, shell] () -> Prepared in
-            if places.isGone(path) { return .gone }
+        let (prepared, place) = await Task.detached(priority: .userInitiated) {
+            [places, scripts, shell] () -> (Prepared, String?) in
+            if places.isGone(path) { return (.gone, nil) }
+            let place = places.openedPlace(path)
             do {
-                return .ready(try TerminalScript.write(folder: path, shell: shell, in: scripts))
+                return (.ready(try TerminalScript.write(folder: path, shell: shell, in: scripts)), place)
             } catch {
-                return .failed(error.localizedDescription)
+                return (.failed(error.localizedDescription), place)
             }
         }.value
+        if let place, opened.insert(place).inserted {
+            defaults.set(opened.sorted(), forKey: Self.openedKey)
+            places = places.opening(opened)
+            await reader.open(opened)
+        }
         switch prepared {
         case .gone:
-            gone[path] = Date()
+            setGone(gone.merging([path: Date()]) { $1 })
             projects.removeAll { $0.path == path }
             dialogs.show(
                 AppDialogs.projectGone(path: ClaudeProject.displayPath(path, home: home)),
@@ -110,6 +123,12 @@ final class ProjectList {
             try? FileManager.default.removeItem(at: script)
             report(problem)
         }
+    }
+
+    private func setGone(_ paths: [String: Date]) {
+        guard paths != gone else { return }
+        gone = paths
+        defaults.set(paths, forKey: Self.goneKey)
     }
 
     private enum Prepared: Sendable {

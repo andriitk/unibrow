@@ -244,9 +244,12 @@ Click the eyebrow in the menu bar:
 
 The menu also has:
 
-- **Projects**: the folders you used Claude Code in, the last used first. A
-  branch marks a git repository, a folder anything else. Click one to open
-  your terminal there with `claude` running, as if you had typed it yourself.
+- **Projects**: every folder Claude Code knows, the last used first; scroll for
+  the older ones. GitHub's mark stands for a repository, a folder for anything
+  else. Click one to open your terminal there with `claude` running, as if you
+  had typed it yourself. The first click on a project in Documents may make
+  macOS ask for access; after that the list knows which folders there still
+  exist.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its prompts, tool calls and
   sessions. Counted on this Mac from Claude Code's own history
@@ -491,4 +494,6 @@ and add to it (the `UnibrowApp` library). Contributions are welcome: see
 [MIT](LICENSE) © 2026 Andrii Tkachuk
 
 <sub>Unibrow is an independent app. It is not affiliated with, endorsed by or
-sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</sub>
+sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
+The GitHub mark in the Projects list is from [Octicons](https://github.com/primer/octicons)
+(MIT, © GitHub Inc.); it is a trademark of GitHub, Inc.</sub>

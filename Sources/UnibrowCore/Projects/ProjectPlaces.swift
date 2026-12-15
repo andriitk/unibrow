@@ -33,16 +33,26 @@ public struct ProjectPlaces: Sendable {
 
     private let home: String
     private let temporary: [String]
+    /// Guarded folders of the home folder that macOS let this app read, after a click (``openedPlace(_:)``).
+    private let opened: Set<String>
     private let mounts: @Sendable () -> [Mount]
 
-    /// - Parameter home: the user's home folder.
+    /// - Parameters:
+    ///   - home: the user's home folder.
+    ///   - opened: the guarded folders that may be looked at like any other, by name (`Documents`).
     public init(
-        home: String, temporary: [String] = ProjectPlaces.standardTemporary,
+        home: String, temporary: [String] = ProjectPlaces.standardTemporary, opened: Set<String> = [],
         mounts: @escaping @Sendable () -> [Mount] = { ProjectPlaces.mountedVolumes() }
     ) {
         self.home = home.count > 1 && home.hasSuffix("/") ? String(home.dropLast()) : home
         self.temporary = temporary
+        self.opened = opened
         self.mounts = mounts
+    }
+
+    /// The same places, with these guarded folders open.
+    public func opening(_ opened: Set<String>) -> ProjectPlaces {
+        ProjectPlaces(home: home, temporary: temporary, opened: opened, mounts: mounts)
     }
 
     /// Whether `path` can be a project in the list at all, by its name alone. Left out: the home folder and `/` (a
@@ -98,6 +108,18 @@ public struct ProjectPlaces: Sendable {
         }
     }
 
+    /// The guarded folder `path` is in, if macOS lets this app read there. Asks macOS, which may ask the user, so only
+    /// after a click on that project: from then on the list knows which folders there exist and which are
+    /// repositories. `Library` is never opened: a cloud folder can make a look wait for a download.
+    public func openedPlace(_ path: String) -> String? {
+        guard look(at: path) == .notLooked,
+              let name = Self.guardedNames.first(where: { $0 != "Library" && Self.isInside(path, home + "/" + $0) }),
+              let folder = opendir(path)
+        else { return nil }
+        closedir(folder)
+        return name
+    }
+
     /// `.git` here or in a folder above, a file (worktree, submodule) as good as a folder. The search stops below
     /// the home folder: a home kept in git for its dotfiles does not make every folder in it a repository.
     private func isInRepository(_ folder: [String]) -> Bool {
@@ -106,10 +128,26 @@ public struct ProjectPlaces: Sendable {
             let current = "/" + folder.joined(separator: "/")
             if Self.same(current, home) { return false }
             var status = stat()
-            if lstat(current + "/.git", &status) == 0 { return true }
+            if lstat(current + "/.git", &status) == 0 { return !Self.isKeptElsewhere(current + "/.git/config") }
             folder.removeLast()
         }
         return false
+    }
+
+    /// Whether the repository's remotes are all on another service than GitHub: the list marks a repository with
+    /// GitHub's sign. No remote, or a file that cannot be read (a worktree has none here), says nothing against it.
+    private static func isKeptElsewhere(_ config: String) -> Bool {
+        var status = stat()
+        // `SF_DATALESS`: the file is in the cloud only, and reading it would wait for the download.
+        guard lstat(config, &status) == 0, status.st_mode & S_IFMT == S_IFREG, status.st_size <= 256 * 1024,
+              status.st_flags & UInt32(SF_DATALESS) == 0, let text = try? String(contentsOfFile: config, encoding: .utf8)
+        else { return false }
+        let remotes = text.split(whereSeparator: \.isNewline).compactMap { line -> Substring? in
+            let parts = line.split(separator: "=", maxSplits: 1)
+            return parts.count == 2 && parts[0].trimmingCharacters(in: .whitespaces) == "url" ? parts[1] : nil
+        }
+        // Also `git@github.com-work:…` (an SSH alias) and a company's own `github.example.com`.
+        return !remotes.isEmpty && !remotes.contains { $0.lowercased().contains("github") }
     }
 
     /// Names in the home folder behind a macOS permission. `Library` holds iCloud Drive, cloud storage and other
@@ -125,7 +163,8 @@ public struct ProjectPlaces: Sendable {
         if let mount = mounts.first(where: { Self.isInside(path, $0.path) || Self.isInside(data + path, $0.path) }) {
             return mount.isLocal ? .notLooked : .notLookedOnServer
         }
-        return Self.guardedNames.contains { Self.isInside(path, home + "/" + $0) } ? .notLooked : nil
+        return Self.guardedNames.contains { !opened.contains($0) && Self.isInside(path, home + "/" + $0) }
+            ? .notLooked : nil
     }
 
     private static func same(_ a: String, _ b: String) -> Bool { a.lowercased() == b.lowercased() }

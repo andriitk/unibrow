@@ -11,8 +11,8 @@ public import Foundation
 /// Runs off the main thread and only when asked. The list file can be large and is rewritten often: it is parsed
 /// again only when its date or size changed, and while it cannot be read whole the last good list stays.
 public actor RecentProjects {
-    /// How many projects the list holds: a menu to glance at, not an archive.
-    public static let limit = 12
+    /// More than anyone scrolls through; keeps a list file gone wild from filling the menu.
+    public static let limit = 500
     /// A larger list file is not read.
     static let maxListBytes = 32 * 1024 * 1024
     /// How much of a transcript is searched for its branch; Claude Code writes it in the first lines.
@@ -26,13 +26,16 @@ public actor RecentProjects {
     }
 
     private let home: String
-    private let places: ProjectPlaces
+    private var places: ProjectPlaces
     private var read: [String: ListFile] = [:]
 
     public init(home: String, places: ProjectPlaces) {
         self.home = home
         self.places = places
     }
+
+    /// Guarded folders the app may look at from now on.
+    public func open(_ guarded: Set<String>) { places = places.opening(guarded) }
 
     /// The projects of every config folder in `configs`.
     public func load(configs: [ClaudeConfigFolder]) -> [ClaudeProject] {
@@ -70,13 +73,12 @@ public actor RecentProjects {
             case .gone:
                 continue
             case .notLooked, .notLookedOnServer:
-                // Whether it still exists is not known. A transcript is recent evidence (Claude Code deletes old
-                // ones after a month); without one the folder is left out rather than offered on a guess.
-                guard let transcript = candidate.transcript else { continue }
+                // Whether it still exists is not known. It is listed all the same: Claude Code deletes transcripts
+                // after a month, so without one it may well be a project to come back to. A click finds out.
+                let isRepository = candidate.transcript.map(Self.recordsBranch) ?? false
                 result.append(
                     .init(
-                        path: candidate.path, kind: Self.recordsBranch(transcript) ? .repository : .folder,
-                        lastUsed: candidate.lastUsed))
+                        path: candidate.path, kind: isRepository ? .repository : .folder, lastUsed: candidate.lastUsed))
             }
         }
         return result

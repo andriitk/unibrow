@@ -120,12 +120,12 @@ struct RecentProjectsTests {
         #expect(projects.first?.lastUsed == Date(timeIntervalSince1970: 1_800_000_000))
     }
 
-    @Test("Folders that are gone leave the list and do not use up its places")
-    func goneAndCapped() async throws {
+    @Test("Every project is listed; folders that are gone are not")
+    func goneAndComplete() async throws {
         let world = try ProjectWorld()
         defer { world.clean() }
         var listed: [String: [String: Any]] = [:]
-        for index in 0..<20 {
+        for index in 0..<60 {
             let path = try world.folder("app\(index)")
             listed[path] = [:]
             try world.session(path, age: Double(1000 + index))
@@ -137,10 +137,10 @@ struct RecentProjectsTests {
         listed[world.home + "/file"] = ["lastStartTime": 4_000_000_000_000]
         try world.list(listed)
         let projects = await world.reader().load(configs: [world.config])
-        #expect(names(projects) == (0..<RecentProjects.limit).map { "app\($0)" })
+        #expect(names(projects) == (0..<60).map { "app\($0)" })
     }
 
-    @Test("Guarded places are never looked at: the transcript alone says what is known")
+    @Test("Guarded places are never looked at: a project there is listed on Claude Code's word")
     func guarded() async throws {
         let world = try ProjectWorld()
         defer { world.clean() }
@@ -151,15 +151,15 @@ struct RecentProjectsTests {
         try FileManager.default.createSymbolicLink(
             atPath: world.home + "/work", withDestinationPath: world.home + "/documents")
         let linked = world.home + "/work/website"
-        try world.list([shop: [:], notes: [:], stale: ["lastStartTime": 1_800_000_000_000], volume: [:], linked: [:]])
+        try world.list([shop: [:], notes: [:], stale: ["lastStartTime": 1_700_000_000_000], volume: [:], linked: [:]])
         try world.session(shop, age: 1, branch: "main")
         try world.session(notes, age: 2)
         try world.session(volume, age: 3, branch: "main")
         try world.session(linked, age: 4, branch: "main")
         let projects = await world.reader(mounts: [.init(path: world.home + "/disk", isLocal: false)])
             .load(configs: [world.config])
-        #expect(names(projects) == ["shop", "notes", "photos", "website"])
-        #expect(projects.map(\.kind) == [.repository, .folder, .repository, .repository])
+        #expect(names(projects) == ["shop", "notes", "photos", "website", "stale"])
+        #expect(projects.map(\.kind) == [.repository, .folder, .repository, .repository, .folder])
     }
 
     @Test("A second config folder adds its projects; a history both share is counted once")
@@ -241,6 +241,37 @@ struct ProjectPlacesTests {
         #expect(places.look(at: world.home + "/notes") == .found(.folder))
         #expect(places.look(at: world.home + "/nothing") == .gone)
         #expect(places.look(at: world.home + "/worktree/.git") == .gone, "a file is no project")
+    }
+
+    @Test(
+        "A repository whose remotes are all on another service does not get GitHub's mark",
+        arguments: [
+            ("", true), ("[remote \"origin\"]\n\turl = git@github.com:me/shop.git\n", true),
+            ("[remote \"origin\"]\n\turl = git@github.com-work:me/shop.git\n", true),
+            ("[remote \"a\"]\n\turl = https://gitlab.com/me/shop.git\n", false),
+            ("[remote \"a\"]\n\turl = https://gitlab.com/x.git\n[remote \"b\"]\n\turl = https://github.com/x.git\n", true),
+        ])
+    func otherServices(config: String, isMarked: Bool) throws {
+        let world = try ProjectWorld()
+        defer { world.clean() }
+        let shop = try world.folder("shop", git: true)
+        try world.write(config, to: "shop/.git/config")
+        #expect(world.places().look(at: shop) == .found(isMarked ? .repository : .folder))
+    }
+
+    @Test("Only a click opens a guarded folder, and only the one it is in; Library and servers never")
+    func openedPlaces() throws {
+        let world = try ProjectWorld()
+        defer { world.clean() }
+        for name in ["Documents/shop", "Desktop/notes", "Library/x", "code"] { try world.folder(name) }
+        let places = world.places(mounts: [.init(path: "/Volumes/Server", isLocal: false)])
+        #expect(places.openedPlace(world.home + "/Documents/shop") == "Documents")
+        for path in ["/Library/x", "/code", "/Documents/missing"] { #expect(places.openedPlace(world.home + path) == nil) }
+        #expect(places.openedPlace("/Volumes/Server/shop") == nil)
+        let opened = places.opening(["Documents"])
+        #expect(opened.look(at: world.home + "/Documents/shop") == .found(.folder))
+        #expect(opened.look(at: world.home + "/Documents/missing") == .gone)
+        #expect(opened.look(at: world.home + "/Desktop/notes") == .notLooked)
     }
 
     @Test("Guarded places answer without a look, whatever the case of the letters; links that loop end")
