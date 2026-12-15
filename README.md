@@ -239,6 +239,9 @@ Click the eyebrow in the menu bar:
 
 The menu also has:
 
+- **Projects**: the folders you used Claude Code in, the last used first. A
+  branch marks a git repository, a folder anything else. Click one to open
+  your terminal there with `claude` running, as if you had typed it yourself.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its prompts, tool calls and
   sessions. Counted on this Mac from Claude Code's own history

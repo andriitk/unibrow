@@ -559,6 +559,43 @@ fallback no longer covers a crashed or timed-out relay: say so in the docs (a
 missing answer refuses), and consider giving the permission relay a deadline
 just below its timeout, as the elicitation relay has.
 
+## Projects in the menu
+
+The **Projects** submenu lists up to 12 folders Claude Code was used in, the
+last used first, and opens a terminal with `claude` in the one clicked.
+
+**The list** (`RecentProjects`) comes from what Claude Code keeps: the keys of
+`projects` in `.claude.json`, dated by the newest transcript in
+`<config>/projects/<encoded path>/` or the recorded `lastStartTime`. The home
+folder, temporary folders and anything under a `.claude` folder are left out.
+It needs no hook, so it is complete at the first open. It is read off the main
+thread at launch and when the menu opens; the submenu takes the newest list
+when it opens and never changes while open. A list file that cannot be parsed
+(caught half-written) keeps the last good one. The config folders are the
+app's own (`ClaudeHooks.settingsFile`) and those in the `transcript_path` of
+hook events, since an app started from the Finder has no `CLAUDE_CONFIG_DIR`.
+
+**No permission prompt, no waiting.** `ProjectPlaces` follows a path one
+component at a time, links included, and stops before Desktop, Documents,
+Downloads, `~/Library`, the media folders and every volume but the startup
+disk. Elsewhere it asks `lstat` whether the folder and a `.git` exist. In a
+guarded place nothing is looked at: a folder is listed if it has a
+transcript, and its `gitBranch` tells a repository from a folder. So a
+repository with a detached HEAD looks like a folder there, and a deleted
+folder stays until it is clicked or its transcripts expire. Only a click looks
+at that one folder, never at a server's volume.
+
+**The terminal** (`TerminalScript`). A click writes a `.command` file (mode
+0700, random name, in a 0700 folder of the app's own) and opens it with the
+system's default app for it, so nothing is scripted and no Automation
+permission is needed. The script deletes itself first; one that never ran is
+swept later. A folder name is untrusted: it is one single-quoted word in the
+script, escaped by Unicode scalar, and after that only a variable and a
+positional argument. The user's login shell runs twice: as an interactive
+login shell for `cd` and `claude` (so PATH, functions and aliases are the
+user's), then as the shell that stays. `TerminalScriptTests` runs the scripts
+in a pseudo-terminal with hostile names.
+
 ## Finding the session's window
 
 The relay sends its own process ancestry (hook → shell → `claude` → … → app),
