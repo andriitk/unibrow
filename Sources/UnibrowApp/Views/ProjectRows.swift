@@ -39,6 +39,7 @@ struct ProjectRows: View {
                         switch line {
                         case .project(let index): project(index, line)
                         case .app(let index): app(choice.apps[index], line)
+                        case .otherApp: otherApp(line)
                         }
                     }
                 }
@@ -51,8 +52,8 @@ struct ProjectRows: View {
             // The unfolded apps come into view; the project stays on screen with them.
             .onChange(of: choice.unfolded) {
                 guard let project = choice.unfolded else { return }
-                withAnimation(.easeOut(duration: 0.15)) { scroll.scrollTo(ProjectChoice.Line.app(choice.apps.count - 1)) }
-                if CGFloat(choice.apps.count + 1) > Self.visibleRows { scroll.scrollTo(ProjectChoice.Line.project(project), anchor: .top) }
+                withAnimation(.easeOut(duration: 0.15)) { scroll.scrollTo(ProjectChoice.Line.otherApp) }
+                if CGFloat(choice.apps.count + 2) > Self.visibleRows { scroll.scrollTo(ProjectChoice.Line.project(project), anchor: .top) }
             }
         }
         .frame(width: size.width, height: size.height)
@@ -82,17 +83,15 @@ struct ProjectRows: View {
             }
             .frame(width: 18)
         } trailing: {
-            if choice.apps.count > 1 {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .semibold))
-                    .rotationEffect(.degrees(isUnfolded ? 90 : 0))
-                    .opacity(isUnfolded || choice.selected == line ? 0.8 : 0.35)
-            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 9, weight: .semibold))
+                .rotationEffect(.degrees(isUnfolded ? 90 : 0))
+                .opacity(isUnfolded || choice.selected == line ? 0.8 : 0.35)
         }
         .help(row.help)
         .accessibilityLabel("\(row.title), \(row.mark.label)")
-        .accessibilityHint(choice.apps.count > 1 ? "Shows the apps to open it in" : choice.apps.first?.help ?? "")
-        .accessibilityValue(choice.apps.count > 1 ? (isUnfolded ? "Expanded" : "Collapsed") : "")
+        .accessibilityHint("Shows the apps to open it in")
+        .accessibilityValue(isUnfolded ? "Expanded" : "Collapsed")
     }
 
     private func app(_ app: ProjectApp, _ line: ProjectChoice.Line) -> some View {
@@ -107,6 +106,15 @@ struct ProjectRows: View {
         .help(app.help)
         .accessibilityLabel("Open in \(app.name)")
         .accessibilityHint(app.help)
+    }
+
+    private func otherApp(_ line: ProjectChoice.Line) -> some View {
+        button(line, title: "Other App…", indent: 26) {
+            Image(systemName: "ellipsis.circle").font(.system(size: 13)).frame(width: 18)
+        } trailing: {
+            EmptyView()
+        }
+        .help("Choose any app. It stays in the list.")
     }
 
     private func button(
@@ -168,6 +176,8 @@ final class ProjectChoice {
         case project(Int)
         /// An app under the unfolded project.
         case app(Int)
+        /// Under the apps: pick one that is not listed.
+        case otherApp
     }
 
     let rows: [ProjectsMenu.Row]
@@ -178,9 +188,10 @@ final class ProjectChoice {
     /// Counts the moves by key: only those scroll the list.
     private(set) var keyMoves = 0
     @ObservationIgnored var onResize: () -> Void = {}
-    private let onOpen: (ClaudeProject, ProjectApp) -> Void
+    /// Without an app: the user wants another one.
+    private let onOpen: (ClaudeProject, ProjectApp?) -> Void
 
-    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp) -> Void) {
+    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp?) -> Void) {
         self.rows = rows
         self.apps = apps
         self.onOpen = onOpen
@@ -189,7 +200,7 @@ final class ProjectChoice {
     /// Top to bottom.
     var lines: [Line] {
         rows.indices.flatMap { index in
-            [.project(index)] + (index == unfolded ? apps.indices.map(Line.app) : [])
+            [.project(index)] + (index == unfolded ? apps.indices.map(Line.app) + [.otherApp] : [])
         }
     }
 
@@ -208,11 +219,12 @@ final class ProjectChoice {
     func activate(_ line: Line) {
         switch line {
         case .project(let index):
-            if apps.count == 1 { return onOpen(rows[index].project, apps[0]) }
             unfolded = unfolded == index ? nil : index
             onResize()
         case .app(let index):
             if let unfolded { onOpen(rows[unfolded].project, apps[index]) }
+        case .otherApp:
+            if let unfolded { onOpen(rows[unfolded].project, nil) }
         }
     }
 }

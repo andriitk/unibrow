@@ -16,6 +16,8 @@ struct ProjectListTests {
         var surfaces: [RecordingSurface] = []
         var opened: [(item: URL, app: String)] = []
         var apps = [ProjectListTests.terminal, ProjectListTests.editor]
+        /// What the user picks in the panel.
+        var picked: ProjectApp?
         var openProblem: String?
         lazy var dialogs = UnibrowDialogs { [unowned self] choose in
             let surface = RecordingSurface(choose: choose)
@@ -55,7 +57,11 @@ struct ProjectListTests {
                 home: home, settingsFile: home.appending(path: ".claude/settings.json"), scripts: scripts,
                 defaults: defaults, dialogs: dialogs,
                 places: ProjectPlaces(home: home.path(percentEncoded: false), temporary: [], mounts: { [] }),
-                shell: "/bin/zsh", installedApps: { [unowned self] in apps },
+                shell: "/bin/zsh", 
+                installedApps: { [unowned self] ids in
+                    apps + [picked].compactMap(\.self).filter { ids.contains($0.id) }
+                },
+                pickApp: { [unowned self] in picked },
                 openItem: { [unowned self] in
                     opened.append(($0, $1.id))
                     return openProblem
@@ -119,7 +125,7 @@ struct ProjectListTests {
     ) -> ProjectRowsView {
         let rows = ProjectsMenu.rows(
             for: (0..<count).map { .init(path: "/Users/me/app\($0)", kind: .repository) }, home: "/Users/me")
-        return ProjectRowsView(rows: rows, apps: apps) { onOpen("\($0.path) \($1.name)") }
+        return ProjectRowsView(rows: rows, apps: apps) { onOpen("\($0.path) \($1?.name ?? "other")") }
     }
 
     @Test("A short list is as tall as its lines, also with the apps unfolded; a long one stops mid-row and scrolls")
@@ -127,7 +133,7 @@ struct ProjectListTests {
         let short = view(3)
         #expect(short.frame.height == 72)
         short.choice.activate(.project(1))
-        #expect(short.frame.height == 120)
+        #expect(short.frame.height == 144)
         short.choice.activate(.project(1))
         #expect(short.frame.height == 72)
         let long = view(48)
@@ -142,17 +148,56 @@ struct ProjectListTests {
         let choice = view(3) { opened.append($0) }.choice
         choice.activate(.project(0))
         choice.activate(.project(1))
-        #expect(choice.lines == [.project(0), .project(1), .app(0), .app(1), .project(2)])
+        #expect(choice.lines == [.project(0), .project(1), .app(0), .app(1), .otherApp, .project(2)])
         #expect(opened.isEmpty)
         choice.activate(.app(1))
-        #expect(opened == ["/Users/me/app1 Editor"])
+        choice.activate(.otherApp)
+        #expect(opened == ["/Users/me/app1 Editor", "/Users/me/app1 other"])
     }
 
-    @Test("With one app there is nothing to choose: a click opens the project")
-    func oneApp() {
-        var opened: [String] = []
-        view(3, apps: [Self.terminal]) { opened.append($0) }.choice.activate(.project(2))
-        #expect(opened == ["/Users/me/app2 Terminal"])
+    @Test("Another app is asked for once and stays in the list; a cancelled choice opens nothing")
+    func otherApp() async throws {
+        let world = try World()
+        defer { world.clean() }
+        let list = await loaded(world)
+        let shop = try #require(list.projects.first)
+        await list.openInOtherApp(shop)
+        #expect(world.opened.isEmpty)
+        let nova = ProjectApp(id: "example.nova", name: "Nova", url: URL(filePath: "/Applications/Nova.app"), kind: .editor)
+        world.picked = nova
+        await list.openInOtherApp(shop)
+        #expect(world.opened.map(\.app) == ["example.nova"])
+        #expect(world.list().apps() == [nova, Self.terminal, Self.editor])
+    }
+
+    /// `role: types` as an app's `Info.plist` has them.
+    private func info(_ id: String, category: String = "utilities", _ roles: [(String, [String])]) -> [String: Any] {
+        [
+            "CFBundleIdentifier": id, "LSApplicationCategoryType": "public.app-category." + category,
+            "CFBundleDocumentTypes": roles.map { ["CFBundleTypeRole": $0.0, "LSItemContentTypes": $0.1] },
+        ]
+    }
+
+    @Test("An app's own description says what it is, so a terminal or an editor nobody listed is found")
+    func kinds() {
+        let shell = ("Shell", ["public.unix-executable"]), folders = ("Editor", ["public.folder"])
+        #expect(ProjectApp.kind(info: info("a.terminal", [("Editor", ["public.directory"]), shell])) == .terminal)
+        #expect(ProjectApp.kind(info: info("a.terminal", category: "developer-tools", [folders, shell])) == .terminal)
+        #expect(ProjectApp.kind(info: info("an.editor", category: "developer-tools", [folders])) == .editor)
+        #expect(ProjectApp.kind(info: info("com.jetbrains.pycharm", category: "developer-tools", [])) == .editor)
+        // Finder, Notes, a viewer of folders, a text editor.
+        #expect(ProjectApp.kind(info: info("com.apple.finder", category: "productivity", [folders])) == nil)
+        #expect(ProjectApp.kind(info: info("a.viewer", category: "developer-tools", [("Viewer", ["public.folder"])])) == nil)
+        #expect(ProjectApp.kind(info: info("a.text", category: "developer-tools", [("Editor", ["public.unix-executable"])])) == nil)
+        #expect(ProjectApp.kind(info: [:]) == nil)
+    }
+
+    @Test("Terminal is on every macOS, and it is found without being listed")
+    func terminalIsFound() {
+        let apps = ProjectApp.installed(picked: [])
+        #expect(apps.first { $0.id == "com.apple.Terminal" }?.kind == .terminal)
+        #expect(Set(apps.map(\.id)).count == apps.count)
+        #expect(!apps.contains { $0.id == "com.apple.finder" })
     }
 
     @Test("The arrow keys walk projects and apps and stop at the ends; Return unfolds, then opens")

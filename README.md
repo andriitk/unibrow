@@ -247,9 +247,10 @@ The menu also has:
 - **Projects**: the projects of your Claude Code sessions, the last used
   first; scroll for the older ones. GitHub's mark stands for a repository, a
   folder for anything else. Click one and choose where to open it, from the
-  apps you have: a terminal (Terminal, iTerm, Ghostty…) starts `claude` there,
-  as if you had typed it yourself; an editor (Cursor, VS Code, PyCharm…) opens
-  the project, and you start `claude` in its terminal. The list comes from the
+  terminals and editors macOS finds on your host. A terminal (Terminal, iTerm,
+  Ghostty…) starts `claude` there, as if you had typed it yourself; an editor
+  (Cursor, VS Code, PyCharm…) opens the project, and you start `claude` in its
+  terminal. **Other App…** adds any other app to the choice. The list comes from the
   sessions alone: Unibrow does not search your folders.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its prompts, tool calls and

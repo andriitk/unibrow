@@ -25,10 +25,13 @@ final class ProjectList {
     private let shell: String
     private let defaults: UserDefaults
     private let dialogs: UnibrowDialogs
-    private let installedApps: @MainActor () -> [ProjectApp]
+    /// The apps on this host, with those the user picked (bundle IDs).
+    private let installedApps: @MainActor ([String]) -> [ProjectApp]
+    private let pickApp: @MainActor () async -> ProjectApp?
     /// Opens a script or a folder in an app; returns why it could not.
     private let openItem: @MainActor (URL, ProjectApp) async -> String?
     static let lastAppKey = "projectApp"
+    static let pickedAppsKey = "pickedProjectApps"
     private var refreshing: Task<Void, Never>?
     /// Folders a click found gone, and when: left out until a newer session shows up in them.
     private var gone: [String: Date]
@@ -39,7 +42,8 @@ final class ProjectList {
     init(
         home: URL, settingsFile: URL, scripts: URL, defaults: UserDefaults, dialogs: UnibrowDialogs,
         places: ProjectPlaces? = nil, shell: String = TerminalScript.loginShell(),
-        installedApps: @escaping @MainActor () -> [ProjectApp] = ProjectApp.installed,
+        installedApps: @escaping @MainActor ([String]) -> [ProjectApp] = ProjectApp.installed(picked:),
+        pickApp: @escaping @MainActor () async -> ProjectApp? = ProjectApp.pick,
         openItem: @escaping @MainActor (URL, ProjectApp) async -> String? = ProjectApp.open(_:in:)
     ) {
         let path = home.path(percentEncoded: false)
@@ -51,6 +55,7 @@ final class ProjectList {
         self.defaults = defaults
         self.dialogs = dialogs
         self.installedApps = installedApps
+        self.pickApp = pickApp
         self.openItem = openItem
         reader = RecentProjects(places: self.places)
         configs = [ClaudeConfigFolder(settingsFile: settingsFile)]
@@ -94,8 +99,17 @@ final class ProjectList {
     /// The apps a project can be opened in, the one chosen last first.
     func apps() -> [ProjectApp] {
         let last = defaults.string(forKey: Self.lastAppKey)
-        let apps = installedApps()
+        let apps = installedApps(defaults.stringArray(forKey: Self.pickedAppsKey) ?? [])
         return apps.filter { $0.id == last } + apps.filter { $0.id != last }
+    }
+
+    /// Asks for an app that is not in the list, keeps it there and opens the project in it.
+    func openInOtherApp(_ project: ClaudeProject) async {
+        guard let app = await pickApp() else { return }
+        if !apps().contains(where: { $0.id == app.id }) {
+            defaults.set((defaults.stringArray(forKey: Self.pickedAppsKey) ?? []) + [app.id], forKey: Self.pickedAppsKey)
+        }
+        await open(project, in: app)
     }
 
     /// Opens the project in `app`: a terminal starts Claude Code in its folder, an editor shows the folder.

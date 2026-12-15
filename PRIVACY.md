@@ -69,7 +69,8 @@ of the line itself. Delete the file to start the count again.
 The app stores only its own settings (macOS user defaults). If you use Claude
 Code with other configuration folders (`CLAUDE_CONFIG_DIR`), their paths are
 among them, so **Projects** knows them after a restart. So are the paths of
-projects you clicked that were deleted, and the app you last opened one in.
+projects you clicked that were deleted, the app you last opened one in and those
+you added with **Other App…**.
 
 ## Files it changes
 

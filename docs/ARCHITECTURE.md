@@ -620,7 +620,7 @@ just below its timeout, as the elicitation relay has.
 
 The **Projects** submenu lists the projects of the user's Claude Code sessions,
 the last used first. A click unfolds the apps it can be opened in under it
-(`ProjectChoice`); with one app it opens at once. A submenu grows to the whole
+(`ProjectChoice`). A submenu grows to the whole
 screen (AppKit does not ask `confinementRect` for one), so the rows are one
 view that shows ten and a half and scrolls (`ProjectRows`); it handles the
 arrow keys, Return and Space itself.
@@ -646,9 +646,15 @@ word, and the recorded `gitBranch` tells a repository from a folder. So a
 detached HEAD looks like a folder there, and a deleted project stays until it
 is clicked. Only a click looks at that one folder, never at a server's volume.
 
-**The apps** (`ProjectApp`) are a fixed list, narrowed to those installed; a
-terminal must also say it opens `.command` files. An editor only gets the
-folder: none documents a way to start Claude Code in a given one
+**The apps** (`ProjectApp`) are not a list of ours: macOS names the apps that
+open executables and folders, and each app's `Info.plist` says what it is. A
+terminal has the role `Shell` for `public.unix-executable` (Terminal, iTerm,
+Ghostty, kitty, WezTerm, Hyper and Rio do). An editor is in the category
+developer tools with the role `Editor` for folders; only JetBrains' apps do not
+say so and are known by ID. "Other App…" takes any app: a terminal by the same
+rule gets the script, everything else the folder. Alacritty describes nothing
+and opens no files, so it cannot be used. An editor only gets the folder: none
+documents a way to start Claude Code in a given one
 (`vscode://anthropic.claude-code/open` takes no folder and goes to the focused
 window). The app chosen last comes first.
 

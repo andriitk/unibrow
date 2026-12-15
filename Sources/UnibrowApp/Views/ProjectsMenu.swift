@@ -3,7 +3,7 @@ import SwiftUI
 import UnibrowCore
 
 /// The Projects submenu: one line per project of the user's sessions, the newest first (``ProjectRows``). A click shows
-/// the apps it can be opened in; with only one, it opens at once. It is filled when it opens and stays as it is until it closes.
+/// the apps it can be opened in. It is filled when it opens and stays as it is until it closes.
 @MainActor
 final class ProjectsMenu: NSObject, NSMenuDelegate {
     /// One line, as plain data.
@@ -57,9 +57,11 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
     }
 
     /// A menu does not close by itself on a click in a view.
-    private func open(_ project: ClaudeProject, in app: ProjectApp) {
+    private func open(_ project: ClaudeProject, in app: ProjectApp?) {
         (menu.supermenu ?? menu).cancelTracking()
-        Task { await list.open(project, in: app) }
+        Task {
+            if let app { await list.open(project, in: app) } else { await list.openInOtherApp(project) }
+        }
     }
 }
 
@@ -68,7 +70,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
 final class ProjectRowsView: NSHostingView<ProjectRows> {
     let choice: ProjectChoice
 
-    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp) -> Void) {
+    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp?) -> Void) {
         choice = ProjectChoice(rows: rows, apps: apps, onOpen: onOpen)
         super.init(rootView: ProjectRows(choice: choice))
         frame = NSRect(origin: .zero, size: ProjectRows.size(for: choice))
