@@ -26,6 +26,15 @@ public enum ScreenCutout: Sendable, Equatable {
         return width / height < islandMaxAspect ? .island : .notch
     }
 
+    /// What the app's own words call the place it shows things in: "Island" on a MacBook with a Dynamic Island,
+    /// "Notch" on one with a notch and on every other screen, where the app draws a notch itself.
+    public var placeName: String {
+        switch self {
+        case .island: "Island"
+        case .notch, .none: "Notch"
+        }
+    }
+
     /// The island floats this far under the top edge; its pill fills the rest
     /// of the band (5 pt and 35 pt of 40, as measured on Mac17,13).
     public static let islandTopGap: Double = 5

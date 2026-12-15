@@ -44,6 +44,13 @@ separate and counts visits and clicks: see [This website](#this-website).
   the **Activity** grid in the menu. The app reads these files on this Mac
   and takes three numbers per day from them: prompts you typed, tool calls,
   sessions. No text of a prompt, a reply or a command is kept or shown.
+- **The projects of your sessions**, for **Projects** in the menu. The app
+  takes the folder, the date and whether there was a git branch from Claude
+  Code’s session files. It does not search your folders. Of a project outside
+  Documents, Desktop and similar places it checks whether the folder is still
+  there, whether it has a `.git` and, in its `config`, whether the remote is on
+  GitHub; a project in those places only when you open it. Nothing else is
+  kept, and the list lives only in the app’s memory.
 
 ## Retention
 
@@ -59,7 +66,11 @@ only. To tell a line it already counted from a new one, the file also holds
 a number derived from each counted line’s id for the last 60 days, nothing
 of the line itself. Delete the file to start the count again.
 
-The app stores only its own settings (macOS user defaults).
+The app stores only its own settings (macOS user defaults). If you use Claude
+Code with other configuration folders (`CLAUDE_CONFIG_DIR`), their paths are
+among them, so **Projects** knows them after a restart. So are the paths of
+projects you clicked that were deleted, the app you last opened one in and those
+you added with **Other App…**.
 
 ## Files it changes
 

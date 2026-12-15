@@ -101,6 +101,29 @@ struct NotchRequestsTests {
                 == .deny(message: "The user wants to keep planning. Ask what to change in the plan.", interrupt: false))
     }
 
+    @Test("A choice under Always is sent as it was described, through the socket to the hook's output")
+    func grant() throws {
+        let rule = { (content: String, destination: String) in
+            JSONValue.object([
+                "type": .string("addRules"), "behavior": .string("allow"), "destination": .string(destination),
+                "rules": .array([.object(["toolName": .string("Bash"), "ruleContent": .string(content)])]),
+            ])
+        }
+        let message = HookMessage(
+            event: .permissionRequest,
+            payload: .object([
+                "session_id": .string("s1"), "tool_name": .string("Bash"),
+                "tool_input": .object(["command": .string("curl https://example.com")]),
+                "permission_suggestions": .array([rule("curl https://example.com", "localSettings")]),
+            ]))
+        let request = try #require(message.pendingRequest(id: UUID()))
+        let grant = try #require(AlwaysAllow(request: request, home: "/h").choices.last?.grant(for: .session))
+        let framed = try WireProtocol.frame(DecisionMessage(decision: .notch(.grant(grant), for: request)))
+        let received = try WireProtocol.unframe(DecisionMessage.self, from: framed.dropLast())
+        let decision = HookOutput.output(for: .permissionRequest, received.decision)?["hookSpecificOutput"]?["decision"]
+        #expect(decision == .object(["behavior": .string("allow"), "updatedPermissions": .array([rule("curl *", "session")])]))
+    }
+
     @Test("Subagent counts follow SubagentStart / SubagentStop per session, as AppModel feeds them")
     func subagentCounts() {
         func message(_ event: HookEvent, agent: String, type: String = "Explore", session: String = "s1") -> HookMessage

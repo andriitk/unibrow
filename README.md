@@ -41,6 +41,9 @@ what, and answer right there. The terminal keeps working exactly as before.
 | **Every kind of prompt** | Permission requests, questions with options, plans, MCP forms and sign-in links. |
 | **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. One click jumps to that window. |
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
+| **Always, spelled out** | **Always** shows what it would allow, in words and as the rule, for this session or this project, before you allow it. |
+| **Your projects, one click away** | **Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
+| **Only the notices you want** | Choose by colour what shows in the notch: needs input, failed, updates, finished. Requests always show. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
 | **Private by design** | No account, no analytics in the app. Requests travel over a local socket only your user can open. |
@@ -129,8 +132,13 @@ away and it closes.
 URL or use an MCP tool. You see the exact command or a diff of the edit.
 
 - **Allow**: run it once.
-- **Always**: run it and don’t ask again for this kind of action, the same as
-  *“Yes, and don’t ask again”* in the terminal.
+- **Always**: run it and don’t ask again. It opens the choices first: what
+  would be allowed, in words and as the rule Claude Code keeps (`curl *`), and
+  for how long: *This session*, or *This project*, the same as *“Yes, and don’t
+  ask again”* in the terminal. For `curl` and network
+  lookups, where Claude Code would remember only the exact line, Unibrow also
+  offers any call of the command and says what that lets it do. Wide rules are
+  orange. To take a saved rule back, use `/permissions` in Claude Code.
 - **Deny**: refuse. Claude stops the turn and waits for your next message,
   as after a refusal in the terminal. (On a plan, **Keep Planning** asks for
   changes instead.)
@@ -233,12 +241,24 @@ Click the eyebrow in the menu bar:
 |---|---|---|
 | Pause (ask in Terminal) | off | Unibrow steps aside: every prompt and MCP request goes to the terminal (including ones already waiting in the notch) and nothing shows in the notch, alerts and finished notices included. The eyebrow closes its eyes. |
 | Play Sound | on | A short sound when Claude needs you. Pick it in the row under the setting: Tink (the system's), Pop, Chime, Drop, HUD or Power Up; a click plays it. Updates and finished notices are always silent. |
-| Show Finished Sessions | on | The blue “update” and green “done” rows. Alerts (a stopped turn, an agent waiting for input) show either way. |
+| Show in the Notch (“Show in the Island” on a MacBook with a Dynamic Island) | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
 | Launch at Login | off | Start Unibrow with your Mac. |
 | Exact Window Focus | off | Jump to the session’s *own* window, not just its app. See below. |
 
 The menu also has:
 
+- **Projects**: the projects you worked on with Claude Code, the last used
+  first; scroll for the older ones. GitHub's mark stands for a repository, a
+  folder for anything else. Point at one to see its whole path. Click it and
+  choose where to open it:
+  - a terminal you have (Terminal, iTerm, Ghostty…) opens there with `claude`
+    running, as if you had typed it yourself;
+  - an editor you have (Cursor, VS Code, PyCharm…) opens the project, and you
+    start `claude` in its terminal;
+  - **Other App…** adds any other app to the choice.
+
+  The list is made on your host from your Claude Code sessions. Nothing is
+  sent anywhere.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its prompts, tool calls and
   sessions. Counted on this Mac from Claude Code's own history
@@ -483,4 +503,6 @@ and add to it (the `UnibrowApp` library). Contributions are welcome: see
 [MIT](LICENSE) © 2026 Andrii Tkachuk
 
 <sub>Unibrow is an independent app. It is not affiliated with, endorsed by or
-sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</sub>
+sponsored by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
+The GitHub mark in the Projects list is from [Octicons](https://github.com/primer/octicons)
+(MIT, © GitHub Inc.); it is a trademark of GitHub, Inc.</sub>

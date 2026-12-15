@@ -42,6 +42,11 @@ struct NotchGeometry: Equatable {
         NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.screens.first
     }
 
+    /// The cut-out of that screen, for the words that name the place (``ScreenCutout/placeName``).
+    static func preferredCutout() -> ScreenCutout {
+        preferredScreen().map { NotchGeometry(screen: $0).cutout } ?? .none
+    }
+
     /// One line for `Unibrow screen`: what the app sees, to check a Mac it was never tried on.
     var summary: String {
         let kind = switch cutout {

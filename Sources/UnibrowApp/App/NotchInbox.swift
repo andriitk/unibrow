@@ -29,7 +29,7 @@ final class NotchInbox {
         let payload: HookPayload
         /// The hook process (used to find the app the session runs in).
         let hookPID: pid_t?
-        /// The "finished" notice this message retired.
+        /// The "finished" or "update" notice this message took off the notch.
         fileprivate(set) var retiredFinished: FinishedSession?
         /// The alert this message retired.
         fileprivate(set) var retiredAlert: SessionAlert?
@@ -56,6 +56,21 @@ final class NotchInbox {
     /// agent waits for input.
     private(set) var alerts = SessionAlerts()
 
+    /// Which of these notices the notch shows. The lists above hold every kind whatever this says, and the mirror is
+    /// told about every kind: it has a choice of its own. So an update nobody sees still becomes the finished notice
+    /// somebody does, and a kind turned on again shows what is still current.
+    var filter = NoticeFilter.all
+
+    /// The "finished" and "update" notices the notch shows.
+    var shownFinished: FinishedSessions {
+        FinishedSessions(items: finished.items.filter { filter.contains(NoticeKind($0)) })
+    }
+
+    /// The alerts the notch shows.
+    var shownAlerts: SessionAlerts {
+        SessionAlerts(items: alerts.items.filter { filter.contains(NoticeKind($0)) })
+    }
+
     /// Subagents working per session. Kept here, and brought up to date before anything else a message does, so a
     /// request that arrives already carries its subagent's task for the card and for the mirror.
     private(set) var subagents = RunningSubagents()
@@ -71,8 +86,9 @@ final class NotchInbox {
     /// Called when the mirror showed a request (the model plays the same sound and peek as for a hook's request).
     @ObservationIgnored var onShownRequest: ((PendingRequest) -> Void)?
 
-    /// `false` while the notch is paused; `showsFinished` is the menu setting. Set by the model.
+    /// `false` while the notch is paused. Set by the model.
     @ObservationIgnored var acceptsRequests: () -> Bool = { true }
+    /// ``NotchMirrorEndpoint/showsFinished``. The app leaves it at `true`: ``filter`` is about the notch alone.
     @ObservationIgnored var showsFinishedSetting: () -> Bool = { true }
 
     @ObservationIgnored private let server: ApprovalServer
@@ -148,23 +164,26 @@ final class NotchInbox {
         mirror?.retired(sessionID: alert.sessionID, kinds: [NoticeKind(alert)])
     }
 
-    /// Removes every "finished" and "update" notice.
+    /// Dismisses every "finished" and "update" notice the notch shows. One it does not show was not seen here, so it
+    /// stays, in the mirror too.
     func clearFinished() {
-        for notice in finished.items {
-            mirror?.retired(sessionID: notice.sessionID, kinds: [NoticeKind(notice)])
-        }
-        finished.removeAll()
+        for notice in shownFinished.items { dismiss(notice) }
     }
 
-    /// Adds a "finished" or "update" notice; replaces the session's earlier one.
-    func record(_ notice: FinishedSession) {
+    /// Adds a "finished" or "update" notice; replaces the session's earlier one. Returns whether the notch shows it.
+    @discardableResult
+    func record(_ notice: FinishedSession) -> Bool {
         finished.record(notice)
         mirror?.recorded(notice)
+        return filter.contains(NoticeKind(notice))
     }
 
-    func record(_ alert: SessionAlert) {
+    /// Adds an alert; replaces the session's earlier one. Returns whether the notch shows it.
+    @discardableResult
+    func record(_ alert: SessionAlert) -> Bool {
         alerts.record(alert)
         mirror?.recorded(alert)
+        return filter.contains(NoticeKind(alert))
     }
 
     // MARK: - Server events
@@ -188,6 +207,8 @@ final class NotchInbox {
                !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }),
                let notice = finished.agentEnded(sessionID: sessionID, agentID: payload.agentID), !notice.isUpdate {
                 mirror?.recorded(notice)
+                // The update is over and the notch shows no finished ones: nothing takes its place there.
+                if !filter.contains(.finished) { arrival.retiredFinished = notice }
             }
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.
@@ -346,6 +367,9 @@ extension NotchInbox: NotchMirrorEndpoint {
         guard acceptsRequests(), queue.count < Self.maxPendingRequests,
             !queue.requests.contains(where: { $0.id == request.id })
         else { return }
+        // The mirror hears only approve or deny, so the card must not offer "don't ask again".
+        var request = request
+        request.suggestions = []
         queue.append(request)
         shownByMirror.insert(request.id)
         onShownRequest?(request)
@@ -414,6 +438,7 @@ extension Decision {
         switch choice {
         case .allow: .allow
         case .allowAlways: .allowAlways(updatedPermissions: request.suggestions)
+        case .grant(let grant): .allowAlways(updatedPermissions: grant.updates)
         case .deny: .deny(request)
         }
     }

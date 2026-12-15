@@ -55,10 +55,19 @@ struct AppDialogsTests {
     }
 
     @Test func theConnectOfferNamesTheFileItChanges() {
-        let dialog = AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json")
+        let dialog = AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json", cutout: .notch)
         #expect(dialog.detail == "~/.claude/settings.json")
         #expect(dialog.primary?.title == "Connect")
         #expect(dialog.secondary == "Not Now")
+    }
+
+    @Test func theConnectOfferNamesThePlaceOnThisScreen() {
+        func title(_ cutout: ScreenCutout) -> String {
+            AppDialogs.connectOffer(settingsFile: "", cutout: cutout).title
+        }
+        #expect(title(.island) == "Show Claude Code's prompts in the island?")
+        #expect(title(.notch) == "Show Claude Code's prompts in the notch?")
+        #expect(title(.none) == title(.notch))
     }
 
     @Test func otherCopiesAreNamedWithTheirVersion() {

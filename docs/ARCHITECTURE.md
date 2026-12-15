@@ -116,8 +116,8 @@ hook ◀──DecisionMessage── app      PermissionRequest, Elicitation
 later survive (including `agent_id` and `agent_type`, set when a hook fires
 inside a subagent), plus `branch`, `projectRoot` and `ancestorPIDs` gathered
 by the relay, and for a risky Bash `PermissionRequest` an optional `impact`
-(`{"lines": ["…"]}`, at most three lines, see [Impact notes](#impact-notes)). `DecisionMessage` is one of `allow`, `allowAlways` (forwards Claude Code's
-own `permission_suggestions` as `updatedPermissions`), `allowWithInput` (question
+(`{"lines": ["…"]}`, at most three lines, see [Impact notes](#impact-notes)). `DecisionMessage` is one of `allow`, `allowAlways` (with the
+`updatedPermissions` the user chose, see [Always](#always)), `allowWithInput` (question
 answers), `deny` (with `interrupt`: a card's **Deny** always sets it, so
 Claude stops the turn as after a refusal in the terminal, while rejecting a plan
 never does; `Decision.deny(_:)`), `elicitation` (`action` accept, decline
@@ -248,6 +248,44 @@ short note before it sends the request. Everything is in the core:
 The note is information only. It is not part of `ToolSummary.Review`, never
 enables or disables Allow, and is not computed for any other event or tool.
 The card shows it under an "Impact" label.
+
+## Always
+
+**Always** opens choices and grants nothing itself; a second click, on **This
+session** or **This project**, does. Everything is decided in the core:
+
+- `AlwaysAllow` reads `permission_suggestions` into the kinds it can describe:
+  `addRules` that allow, `addDirectories`, `setMode` `acceptEdits`. If any entry
+  is something else (another type, behaviour, mode or destination, a rule for
+  every Bash command), nothing is offered. The answer is rebuilt from what was
+  read, so an unknown field is never passed on. Only `AlwaysAllow` can make a
+  `PermissionGrant`, so what is sent is always what a card described.
+- Each `Permission` has words and the rule itself, with invisible characters
+  escaped. A choice whose rules together pass 2,000 characters is not offered.
+- Scopes: `session`, and `localSettings` ("this project") when every entry was
+  proposed for a settings file. Never longer than proposed, never `userSettings`.
+  Claude Code writes the file, at the repository root; the app writes none. A
+  saved `WebFetch(domain:…)` rule also adds the domain to what Claude Code's
+  sandbox may reach.
+- For a command Claude Code often proposes only the exact line, which asks again
+  with the next argument. `CommandRulePolicy.offered` lists the few programs that
+  may also get `program *`: `curl` and network lookups. A program is added only
+  if Claude Code does not propose a wide rule for it itself and no option of it
+  runs code, or writes or sends something the card does not say; the comment there
+  says what is missing and why, and a test pins the list. The wider rule replaces
+  the one exact Bash rule among the proposals, and only if that is one plain
+  command with nothing `RiskyCommand` recognises in the line.
+- `CommandRulePolicy.refused` is the opposite list, for wildcard rules that are
+  proposed: one that could run or delete anything is not offered (`python3 *`,
+  `git *`, `git -C /x *`), nor is one `ShellWords` cannot read as one command.
+  `PowerShell` and `Monitor` rules are offered only without a wildcard.
+- A plan's **Always** still returns the proposals as they are. A request shown by
+  a `NotchMirror` has none, because its answer is only approve or deny.
+
+Checked with Claude Code 2.1.347: `curl *` for the session and for the project
+(then in a new session), and `acceptEdits`, each sent by this code. `curl … >
+file` is proposed as a folder only, with no rule for `curl`, so there is no wider
+choice for it.
 
 ## Running subagents
 
@@ -418,7 +456,7 @@ card moves to **Finished**). Both kinds share everything else: the hover
 Open and dismiss, **Clear** (one button for both sections), expiry after 30
 minutes, removal on `UserPromptSubmit`, a new request, `StopFailure` or
 `SessionEnd`, the peek (not while the session's app is in front) and no
-sound. **Show Finished Sessions** turns both off.
+sound.
 
 ## Alerts
 
@@ -429,9 +467,28 @@ escaped `error_details` and API error text behind **Details**) and
 the old. It goes away when the user opens or dismisses it, when the session
 moves on (`UserPromptSubmit`, `Stop`, `SessionEnd`, a new request; tool
 activity also clears an "agent needs input" alert), or after 30 minutes.
-Pause hides alerts like everything else. **Show Finished Sessions** does not
-apply to them: a failed turn or a waiting agent is not a "done" FYI, it needs
-the user. They play the request sound when sounds are on.
+Pause hides alerts like everything else. They play the request sound when
+sounds are on.
+
+## Which notices show
+
+**Show in the Notch** in the menu turns each kind of notice on or off: needs
+input, failed, updates, finished (`NoticeFilter`). It is a view, not a gate:
+`NotchInbox` keeps and retires every notice as before, and the notch, its
+peeks and its sound see only the kinds that are on. So:
+
+- an update that does not show still becomes a finished notice that does, and
+  the other way round: the update leaves the notch when its work ends;
+- a kind turned on again shows what is still current;
+- a `NotchMirror` hears the same whatever is on: the choice is about this
+  notch alone. **Clear** dismisses only what shows.
+
+The filter cannot be empty: the last kind that is on stays on, and a stored
+list that hides everything is read as "all on". Requests are not notices;
+nothing in the filter can hide one. The setting before it, "Show Finished
+Sessions", is read while there is no newer choice (off means no updates and no
+finished notices) and still written, so an older version put back follows the
+choice as far as it can.
 
 ## Safety guarantees
 
@@ -550,7 +607,7 @@ and the hook log):
    prompt or deny/decline after the timeout.
 6. Tools still return their results with the async `PostToolUse` hooks on,
    including large outputs.
-7. Allow, Always, Deny, question answers and elicitation Submit/Decline/
+7. Allow, Always (both scopes), Deny, question answers and elicitation Submit/Decline/
    Cancel/Open from the notch still reach Claude Code.
 
 If 1 or 2 still end in a refusal, the stdin drain was not the cause: check
@@ -558,6 +615,65 @@ the debug log for what Claude Code reports. If 4 or 5 do, the terminal
 fallback no longer covers a crashed or timed-out relay: say so in the docs (a
 missing answer refuses), and consider giving the permission relay a deadline
 just below its timeout, as the elicitation relay has.
+
+## Projects in the menu
+
+The **Projects** submenu lists the projects of the user's Claude Code sessions,
+the last used first. A click unfolds the apps it can be opened in under it
+(`ProjectChoice`). A submenu grows to the whole
+screen (AppKit does not ask `confinementRect` for one), so the rows are one
+view that shows ten and a half and scrolls (`ProjectRows`); it handles the
+arrow keys, Return and Space itself. Tooltips set inside a menu do not show in
+an app that is not active, so the project's whole path stands beside the menu
+in a small panel of ours (`MenuTip`).
+
+**The list** (`RecentProjects`) has one source, the sessions, as on the iPhone:
+for every `<config>/projects/<folder>/` the first line with a `cwd` in the
+newest transcript names the project, and that file's date says when it was
+used. The folder's own name is never decoded: the encoding loses characters.
+`cwd` and `gitBranch` are not a documented format, so a line that does not fit
+is skipped. The home folder, temporary folders and anything under a `.claude`
+folder are left out. It needs no hook, so it is complete at the first open. It
+is read off the main thread at launch and when the menu opens; the submenu
+takes the newest list when it opens. The config folders are the app's own
+(`ClaudeHooks.settingsFile`) and those in the `transcript_path` of hook events,
+since an app started from the Finder has no `CLAUDE_CONFIG_DIR`.
+
+**No permission prompt, no waiting.** `ProjectPlaces` follows a path one
+component at a time, links included, and stops before Desktop, Documents,
+Downloads, `~/Library`, the media folders and every volume but the startup
+disk. Elsewhere it asks `lstat` whether the folder and a `.git` exist. In a
+guarded place nothing is looked at: the project is listed on its session's
+word, and the recorded `gitBranch` tells a repository from a folder. So a
+detached HEAD looks like a folder there, and a deleted project stays until it
+is clicked. Only a click looks at that one folder, never at a server's volume.
+
+**The apps** (`ProjectApp`) are not a list of ours: macOS names the apps that
+open executables and folders, and each app's `Info.plist` says what it is. A
+terminal has the role `Shell` for `public.unix-executable` (Terminal, iTerm,
+Ghostty, kitty, WezTerm, Hyper and Rio do). An editor is in the category
+developer tools with the role `Editor` for folders; only JetBrains' apps do not
+say so and are known by ID. "Other App…" takes any app: a terminal by the same
+rule gets the script, everything else the folder. Alacritty describes nothing
+and opens no files, so it cannot be used. An editor only gets the folder: none
+documents a way to start Claude Code in a given one
+(`vscode://anthropic.claude-code/open` takes no folder and goes to the focused
+window). The app chosen last comes first.
+
+**The mark.** A repository gets GitHub's mark if `.git/config` names a remote
+on GitHub, so one that was only ever local has a folder. In a worktree, or where the app may not
+look, the host is not known and the mark stands for "a repository".
+
+**The terminal** (`TerminalScript`). A click writes a `.command` file (mode
+0700, random name, in a 0700 folder of the app's own) and opens it with the
+chosen terminal, so nothing is scripted and no Automation
+permission is needed. The script deletes itself first; one that never ran is
+swept later. A folder name is untrusted: it is one single-quoted word in the
+script, escaped by Unicode scalar, and after that only a variable and a
+positional argument. The user's login shell runs twice: as an interactive
+login shell for `cd` and `claude` (so PATH, functions and aliases are the
+user's), then as the shell that stays. `TerminalScriptTests` runs the scripts
+in a pseudo-terminal with hostile names.
 
 ## Finding the session's window
 

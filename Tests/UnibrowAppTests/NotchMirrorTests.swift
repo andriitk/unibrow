@@ -150,6 +150,19 @@ struct NotchMirrorTests {
         #expect(dismissedCalls == 2)
     }
 
+    @Test("A request the mirror shows offers no \"don't ask again\": its answer could not carry that")
+    func shownWithoutProposals() throws {
+        let (rig, mirror) = try Self.rig()
+        defer { rig.tearDown() }
+        var request = Self.shown()
+        request.suggestions = [.object(["type": .string("setMode"), "mode": .string("acceptEdits"), "destination": .string("session")])]
+        #expect(!AlwaysAllow(request: request, home: "/h").choices.isEmpty)
+        try #require(mirror.notch).show(request)
+        let shown = try #require(rig.inbox.queue.requests.first)
+        #expect(shown.id == request.id)
+        #expect(AlwaysAllow(request: shown, home: "/h").choices.isEmpty)
+    }
+
     @Test("A request the mirror shows is answered back to the mirror, never to a hook")
     func shownRequests() throws {
         let (rig, mirror) = try Self.rig()

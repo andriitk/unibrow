@@ -64,7 +64,7 @@ enum DialogGallery {
 
     static var all: [(name: String, dialog: UnibrowDialog)] {
         var list: [(String, UnibrowDialog?)] = [
-            ("01-connect-offer", AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json")),
+            ("01-connect-offer", AppDialogs.connectOffer(settingsFile: "~/.claude/settings.json", cutout: .notch)),
             ("02-claude-not-found", AppDialogs.claudeNotFound),
             ("03-update-available", AppDialogs.update(.available(update))),
             ("04-update-downloading", AppDialogs.update(.installing(update, .downloading))),
@@ -87,6 +87,10 @@ enum DialogGallery {
             ("18-could-not-connect", AppDialogs.couldNotConnect(ClaudeHooks.Problem.unreadableSettings.text)),
             ("19-could-not-disconnect", AppDialogs.couldNotDisconnect(
                 ClaudeHooks.Problem.cannotWrite("Permission denied").text)),
+        ]
+        list += [
+            ("27-project-gone", AppDialogs.projectGone(path: "~/work/clients/shop")),
+            ("28-no-terminal", AppDialogs.couldNotOpen("Terminal", "No app is set to open .command files.")),
         ]
         let failures: [(String, AppUpdater.Failure)] = [
             ("download", .download), ("unpack", .unpack), ("wrong-app", .wrongApp), ("signature", .signature),

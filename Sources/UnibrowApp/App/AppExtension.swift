@@ -133,7 +133,8 @@ public protocol NotchMirrorEndpoint: AnyObject {
     /// `false` while the notch is paused.
     var isAccepting: Bool { get }
 
-    /// The "Show Finished Sessions" setting.
+    /// Whether "finished" and "update" notices go to the mirror. Always `true` in the app: which kinds the notch
+    /// shows is the notch's own choice and never the mirror's.
     var showsFinished: Bool { get }
 
     /// Shows a request that has no hook behind it; the notch's answer comes back in ``NotchMirror/answered(_:_:)``.

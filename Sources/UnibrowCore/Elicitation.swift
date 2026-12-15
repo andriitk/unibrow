@@ -278,7 +278,7 @@ public struct ElicitationField: Sendable, Hashable, Identifiable {
             guard let items = object["items"]?.objectValue,
                   items["type"].map({ $0 == .string("string") }) ?? true,
                   let options = options(in: items), !options.isEmpty
-            else { return unsupported("is a list the notch cannot show") }
+            else { return unsupported("is a list that cannot be shown here") }
             guard options.count <= ElicitationForm.maxOptions else { return unsupported("has too many options") }
             kind = .choice(options: options, multiple: true, minItems: int("minItems"), maxItems: int("maxItems"))
         case let other?:

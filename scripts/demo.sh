@@ -13,25 +13,33 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 relay=$(swift build --package-path "$root" --show-bin-path)/unibrow-hook
 [ -x "$relay" ] || swift build --package-path "$root" --product unibrow-hook
 
-request() { # session cwd tool input-json
-    printf '{"session_id":"%s","cwd":"%s","hook_event_name":"PermissionRequest","tool_name":"%s","tool_input":%s,"permission_suggestions":[{"type":"addRules","rules":[{"toolName":"%s"}],"behavior":"allow","destination":"localSettings"}]}' \
-        "$1" "$2" "$3" "$4" "$3" \
+# A rule as Claude Code proposes it for "don't ask again".
+rule() { # tool [content]
+    content=${2:+",\"ruleContent\":\"$2\""}
+    printf '{"type":"addRules","rules":[{"toolName":"%s"%s}],"behavior":"allow","destination":"localSettings"}' "$1" "$content"
+}
+edits='{"type":"setMode","mode":"acceptEdits","destination":"session"}'
+
+request() { # session cwd tool input-json [proposal-json]
+    printf '{"session_id":"%s","cwd":"%s","hook_event_name":"PermissionRequest","tool_name":"%s","tool_input":%s,"permission_suggestions":[%s]}' \
+        "$1" "$2" "$3" "$4" "${5:-}" \
         | "$relay" PermissionRequest | sed "s|^|[$3 in $(basename "$2")] → |" &
     sleep 0.4
 }
 
-request demo-1 "$HOME/code/shop-api" Bash '{"command":"npm run migrate -- --env staging","description":"Run database migrations on staging"}'
-request demo-2 "$HOME/code/landing" Edit '{"file_path":"'"$HOME"'/code/landing/src/hero.tsx","old_string":"<h1>Hello</h1>","new_string":"<h1 className=\"title\">Ship faster</h1>"}'
-request demo-3 "$HOME/code/infra" Bash '{"command":"terraform apply -auto-approve","description":"Apply infrastructure changes"}'
-request demo-3 "$HOME/code/infra" WebFetch '{"url":"https://registry.terraform.io/providers/hashicorp/aws/latest","prompt":"Find the latest provider version"}'
-request demo-2 "$HOME/code/landing" mcp__github__create_pull_request '{"repo":"me/landing","title":"New hero copy","base":"main"}'
+request demo-1 "$HOME/code/shop-api" Bash '{"command":"curl -s https://api.example.com/health","description":"Check that the API answers"}' "$(rule Bash 'curl -s https://api.example.com/health')"
+request demo-1 "$HOME/code/shop-api" Bash '{"command":"npm run migrate -- --env staging","description":"Run database migrations on staging"}' "$(rule Bash 'npm run *')"
+request demo-2 "$HOME/code/landing" Edit '{"file_path":"'"$HOME"'/code/landing/src/hero.tsx","old_string":"<h1>Hello</h1>","new_string":"<h1 className=\"title\">Ship faster</h1>"}' "$edits"
+request demo-3 "$HOME/code/infra" Bash '{"command":"terraform apply -auto-approve","description":"Apply infrastructure changes"}' "$(rule Bash 'terraform apply -auto-approve')"
+request demo-3 "$HOME/code/infra" WebFetch '{"url":"https://registry.terraform.io/providers/hashicorp/aws/latest","prompt":"Find the latest provider version"}' "$(rule WebFetch domain:registry.terraform.io)"
+request demo-2 "$HOME/code/landing" mcp__github__create_pull_request '{"repo":"me/landing","title":"New hero copy","base":"main"}' "$(rule mcp__github__create_pull_request)"
 # Multi-line: Allow stays off until "Show full command" was opened.
 request demo-1 "$HOME/code/shop-api" Bash '{"command":"npm ci\nnpm run build\nrm -rf ./dist-old","description":"Clean rebuild"}'
 
 # Known settings are said in words: "Runs outside the sandbox", and the time limit under the opened command.
-request demo-3 "$HOME/code/infra" Bash '{"command":"make deploy","description":"Deploy","dangerouslyDisableSandbox":true,"timeout":900000}'
+request demo-3 "$HOME/code/infra" Bash '{"command":"make deploy","description":"Deploy","dangerouslyDisableSandbox":true,"timeout":900000}' "$(rule Bash 'make deploy')"
 # A field the card does not know: the detail becomes the full input and the field is named.
-request demo-3 "$HOME/code/infra" Bash '{"command":"make test","description":"Test","retries":3}'
+request demo-3 "$HOME/code/infra" Bash '{"command":"make test","description":"Test","retries":3}' "$(rule Bash 'make test')"
 
 # MCP elicitations: a form (every field kind) and a sign-in link. The answer
 # JSON is printed when you respond.
@@ -51,5 +59,5 @@ printf '{"session_id":"demo-6","cwd":"%s","hook_event_name":"StopFailure","error
 printf '{"session_id":"demo-7","cwd":"%s","hook_event_name":"Notification","notification_type":"agent_needs_input","title":"Claude Code","message":"The migrator agent is waiting for your input"}' \
     "$HOME/code/backend" | "$relay" Notification
 
-echo "Seven requests, two MCP elicitations and two alerts sent. Answer them in the notch (Ctrl-C to abandon)."
+echo "Nine requests, two MCP elicitations and two alerts sent. Answer them in the notch (Ctrl-C to abandon)."
 wait

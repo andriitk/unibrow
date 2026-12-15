@@ -11,14 +11,16 @@ enum AppDialogs {
         static let update = "unibrow.update"
         static let uninstall = "unibrow.uninstall"
         static let connection = "unibrow.connection"
+        static let project = "unibrow.project"
     }
 
     // MARK: Claude Code
 
-    /// The first-run offer. `settingsFile`: the file Connect changes, as the user would write it.
-    static func connectOffer(settingsFile: String) -> UnibrowDialog {
+    /// The first-run offer. `settingsFile`: the file Connect changes, as the user would write it;
+    /// `cutout`: what the screen Unibrow lives on has at its top.
+    static func connectOffer(settingsFile: String, cutout: ScreenCutout) -> UnibrowDialog {
         UnibrowDialog(
-            title: "Show Claude Code's prompts in the notch?",
+            title: "Show Claude Code's prompts in the \(cutout.placeName.lowercased())?",
             message: "Connect adds a few lines to Claude Code's settings file and saves a copy of the file first. "
                 + "You can disconnect any time from Unibrow's menu.",
             detail: settingsFile,
@@ -40,6 +42,20 @@ enum AppDialogs {
     static func couldNotDisconnect(_ problem: String) -> UnibrowDialog {
         UnibrowDialog(
             mark: .problem, title: "Could not disconnect from Claude Code", message: problem, primary: .init("OK"))
+    }
+
+    // MARK: Projects
+
+    /// A project of the menu's list that is no longer where Claude Code was used. `path`: as the user would write it.
+    static func projectGone(path: String) -> UnibrowDialog {
+        UnibrowDialog(
+            mark: .problem, title: "This project folder is gone",
+            message: "It was moved, renamed or deleted, so Claude Code was not opened.",
+            detail: path, primary: .init("OK"))
+    }
+
+    static func couldNotOpen(_ app: String, _ problem: String) -> UnibrowDialog {
+        UnibrowDialog(mark: .problem, title: "Could not open \(app)", message: problem, primary: .init("OK"))
     }
 
     // MARK: Other copies
