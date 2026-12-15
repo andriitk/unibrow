@@ -259,6 +259,24 @@ struct ProjectPlacesTests {
         #expect(world.places().look(at: shop) == .found(isMarked ? .repository : .folder))
     }
 
+    @Test("A .git or a config that is a link is not followed: it may lead into a guarded folder")
+    func linkedGit() throws {
+        let world = try ProjectWorld()
+        defer { world.clean() }
+        // Following either link would find GitLab and take the mark away.
+        try world.write("[remote \"a\"]\n\turl = https://gitlab.com/me/x.git\n", to: "Documents/git/config")
+        try world.folder("shop")
+        try world.folder("site", git: true)
+        let manager = FileManager.default
+        try manager.createSymbolicLink(
+            atPath: world.home + "/shop/.git", withDestinationPath: world.home + "/Documents/git")
+        try manager.createSymbolicLink(
+            atPath: world.home + "/site/.git/config", withDestinationPath: world.home + "/Documents/git/config")
+        for name in ["shop", "site"] {
+            #expect(world.places().look(at: world.home + "/" + name) == .found(.repository), "\(name)")
+        }
+    }
+
     @Test("Only a click opens a guarded folder, and only the one it is in; Library and servers never")
     func openedPlaces() throws {
         let world = try ProjectWorld()

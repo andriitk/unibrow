@@ -128,7 +128,11 @@ public struct ProjectPlaces: Sendable {
             let current = "/" + folder.joined(separator: "/")
             if Self.same(current, home) { return false }
             var status = stat()
-            if lstat(current + "/.git", &status) == 0 { return !Self.isKeptElsewhere(current + "/.git/config") }
+            if lstat(current + "/.git", &status) == 0 {
+                // A `.git` that is a link is not followed: it may lead into a guarded place.
+                guard status.st_mode & S_IFMT == S_IFDIR else { return true }
+                return !Self.isKeptElsewhere(current + "/.git/config")
+            }
             folder.removeLast()
         }
         return false
@@ -138,10 +142,15 @@ public struct ProjectPlaces: Sendable {
     /// GitHub's sign. No remote, or a file that cannot be read (a worktree has none here), says nothing against it.
     private static func isKeptElsewhere(_ config: String) -> Bool {
         var status = stat()
-        // `SF_DATALESS`: the file is in the cloud only, and reading it would wait for the download.
-        guard lstat(config, &status) == 0, status.st_mode & S_IFMT == S_IFREG, status.st_size <= 256 * 1024,
-              status.st_flags & UInt32(SF_DATALESS) == 0, let text = try? String(contentsOfFile: config, encoding: .utf8)
+        // `SF_DATALESS`: the file is in the cloud only, and reading it would wait for the download. Links are not
+        // followed, and what was checked is what is read.
+        let file = open(config, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+        guard file >= 0 else { return false }
+        let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
+        guard fstat(file, &status) == 0, status.st_mode & S_IFMT == S_IFREG,
+              status.st_flags & UInt32(SF_DATALESS) == 0, let data = try? handle.read(upToCount: 256 * 1024)
         else { return false }
+        let text = String(decoding: data, as: UTF8.self)
         let remotes = text.split(whereSeparator: \.isNewline).compactMap { line -> Substring? in
             let parts = line.split(separator: "=", maxSplits: 1)
             return parts.count == 2 && parts[0].trimmingCharacters(in: .whitespaces) == "url" ? parts[1] : nil
