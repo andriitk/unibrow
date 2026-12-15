@@ -44,6 +44,11 @@ separate and counts visits and clicks: see [This website](#this-website).
   the **Activity** grid in the menu. The app reads these files on this Mac
   and takes three numbers per day from them: prompts you typed, tool calls,
   sessions. No text of a prompt, a reply or a command is kept or shown.
+- **The folders you used Claude Code in**, for **Projects** in the menu. The
+  app reads their paths and when they were last used from Claude Code’s own
+  list (`~/.claude.json`) and the dates of its session files, and whether a
+  session was in a git branch. Nothing else in those files is kept, and the
+  list itself lives only in the app’s memory.
 
 ## Retention
 
@@ -59,7 +64,9 @@ only. To tell a line it already counted from a new one, the file also holds
 a number derived from each counted line’s id for the last 60 days, nothing
 of the line itself. Delete the file to start the count again.
 
-The app stores only its own settings (macOS user defaults).
+The app stores only its own settings (macOS user defaults). If you use Claude
+Code with other configuration folders (`CLAUDE_CONFIG_DIR`), their paths are
+among them, so **Projects** knows them after a restart.
 
 ## Files it changes
 
