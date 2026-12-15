@@ -5,7 +5,7 @@ public struct ClaudeProject: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         /// A git repository or a folder inside one, kept on GitHub as far as can be told.
         case repository
-        /// Anything else, a repository known to be kept on another service included.
+        /// Anything else, a repository known not to be on GitHub included.
         case folder
     }
 

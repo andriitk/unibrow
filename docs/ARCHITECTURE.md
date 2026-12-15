@@ -658,8 +658,8 @@ documents a way to start Claude Code in a given one
 (`vscode://anthropic.claude-code/open` takes no folder and goes to the focused
 window). The app chosen last comes first.
 
-**The mark.** A repository gets GitHub's mark unless `.git/config` names
-remotes and none of them is on GitHub. In a worktree, or where the app may not
+**The mark.** A repository gets GitHub's mark if `.git/config` names a remote
+on GitHub, so one that was only ever local has a folder. In a worktree, or where the app may not
 look, the host is not known and the mark stands for "a repository".
 
 **The terminal** (`TerminalScript`). A click writes a `.command` file (mode

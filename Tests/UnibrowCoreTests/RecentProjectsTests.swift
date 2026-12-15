@@ -210,9 +210,9 @@ struct RecentProjectsTests {
     }
 
     @Test(
-        "A repository whose remotes are all on another service does not get GitHub's mark",
+        "Only a repository with a remote on GitHub gets its mark; one kept on this host alone does not",
         arguments: [
-            ("", true), ("[remote \"origin\"]\n\turl = git@github.com:me/shop.git\n", true),
+            ("", false), ("[core]\n\tbare = false\n", false), ("[remote \"origin\"]\n\turl = git@github.com:me/shop.git\n", true),
             ("[remote \"origin\"]\n\turl = git@github.com-work:me/shop.git\n", true),
             ("[remote \"a\"]\n\turl = https://gitlab.com/me/shop.git\n", false),
             ("[remote \"a\"]\n\turl = https://gitlab.com/x.git\n[remote \"b\"]\n\turl = https://github.com/x.git\n", true),

@@ -245,8 +245,8 @@ Click the eyebrow in the menu bar:
 The menu also has:
 
 - **Projects**: the projects of your Claude Code sessions, the last used
-  first; scroll for the older ones. GitHub's mark stands for a repository, a
-  folder for anything else. Click one and choose where to open it, from the
+  first; scroll for the older ones. GitHub's mark stands for a repository
+  kept there, a folder for anything else. Click one and choose where to open it, from the
   terminals and editors macOS finds on your host. A terminal (Terminal, iTerm,
   Ghostty…) starts `claude` there, as if you had typed it yourself; an editor
   (Cursor, VS Code, PyCharm…) opens the project, and you start `claude` in its
