@@ -14,7 +14,8 @@ struct ProjectListTests {
         let suite = "unibrow-projects-\(UUID().uuidString)"
         let defaults: UserDefaults
         var surfaces: [RecordingSurface] = []
-        var opened: [URL] = []
+        var opened: [(item: URL, app: String)] = []
+        var apps = [ProjectListTests.terminal, ProjectListTests.editor]
         var openProblem: String?
         lazy var dialogs = UnibrowDialogs { [unowned self] choose in
             let surface = RecordingSurface(choose: choose)
@@ -32,15 +33,21 @@ struct ProjectListTests {
             for name in ["shop/.git", "notes", ".claude"] {
                 try FileManager.default.createDirectory(at: home.appending(path: name), withIntermediateDirectories: true)
             }
-            try write(["shop": 2000, "notes": 1000], to: ".claude.json")
+            try write(["shop": 2000, "notes": 1000])
         }
 
         func path(_ name: String) -> String { home.path(percentEncoded: false) + "/" + name }
 
-        func write(_ projects: [String: Int], to name: String) throws {
-            let entries = projects.map { (path($0.key), ["lastStartTime": $0.value]) }
-            try JSONSerialization.data(withJSONObject: ["projects": Dictionary(uniqueKeysWithValues: entries)])
-                .write(to: home.appending(path: name))
+        /// One session per project, with the time it last wrote.
+        func write(_ sessions: [String: TimeInterval], config: String = ".claude") throws {
+            for (name, time) in sessions {
+                let file = home.appending(path: "\(config)/projects/-\(name.replacing("/", with: "-"))/s.jsonl")
+                try FileManager.default.createDirectory(
+                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try (JSONSerialization.data(withJSONObject: ["cwd": path(name)]) + Data("\n".utf8)).write(to: file)
+                try FileManager.default.setAttributes(
+                    [.modificationDate: Date(timeIntervalSince1970: time)], ofItemAtPath: file.path(percentEncoded: false))
+            }
         }
 
         func list() -> ProjectList {
@@ -48,11 +55,11 @@ struct ProjectListTests {
                 home: home, settingsFile: home.appending(path: ".claude/settings.json"), scripts: scripts,
                 defaults: defaults, dialogs: dialogs,
                 places: ProjectPlaces(home: home.path(percentEncoded: false), temporary: [], mounts: { [] }),
-                shell: "/bin/zsh"
-            ) { [unowned self] in
-                opened.append($0)
-                return openProblem
-            }
+                shell: "/bin/zsh", installedApps: { [unowned self] in apps },
+                openItem: { [unowned self] in
+                    opened.append(($0, $1.id))
+                    return openProblem
+                })
         }
 
         var leftScripts: [String] {
@@ -61,6 +68,12 @@ struct ProjectListTests {
 
         func clean() { try? FileManager.default.removeItem(at: home) }
     }
+
+    nonisolated static let terminal = ProjectApp(
+        id: "com.apple.Terminal", name: "Terminal", url: URL(filePath: "/System/Applications/Utilities/Terminal.app"),
+        kind: .terminal)
+    nonisolated static let editor = ProjectApp(
+        id: "example.editor", name: "Editor", url: URL(filePath: "/Applications/Editor.app"), kind: .editor)
 
     private func loaded(_ world: World) async -> ProjectList {
         let list = world.list()
@@ -90,9 +103,9 @@ struct ProjectListTests {
         menu.menuNeedsUpdate(submenu)
         let view = try #require(submenu.items.first?.view as? ProjectRowsView)
         #expect(submenu.items.count == 1)
-        #expect(view.rootView.rows.map(\.title) == ["shop", "notes"])
-        #expect(view.rootView.rows.map(\.mark) == [.gitHub, .folder])
-        #expect(view.rootView.rows.map(\.help) == ["~/shop", "~/notes"])
+        #expect(view.choice.rows.map(\.title) == ["shop", "notes"])
+        #expect(view.choice.rows.map(\.mark) == [.gitHub, .folder])
+        #expect(view.choice.rows.map(\.help) == ["~/shop", "~/notes"])
         #expect(GitHubMark.image.isTemplate && GitHubMark.image.representations.count == 1)
     }
 
@@ -101,17 +114,51 @@ struct ProjectListTests {
             for: (0..<count).map { .init(path: "/Users/me/app\($0)", kind: .repository) }, home: "/Users/me")
     }
 
-    @Test("A short list is as tall as its rows; a long one stops in the middle of a row and scrolls")
-    func height() {
-        #expect(ProjectRowsView(rows: rows(3)) { _ in }.frame.height == 72)
-        #expect(ProjectRowsView(rows: rows(10)) { _ in }.frame.height == 240)
-        #expect(ProjectRowsView(rows: rows(48)) { _ in }.frame.height == 252)
+    private func view(
+        _ count: Int, apps: [ProjectApp] = [terminal, editor], onOpen: @escaping (String) -> Void = { _ in }
+    ) -> ProjectRowsView {
+        let rows = ProjectsMenu.rows(
+            for: (0..<count).map { .init(path: "/Users/me/app\($0)", kind: .repository) }, home: "/Users/me")
+        return ProjectRowsView(rows: rows, apps: apps) { onOpen("\($0.path) \($1.name)") }
     }
 
-    @Test("The arrow keys walk the list and stop at its ends; Return opens the row they are on")
+    @Test("A short list is as tall as its lines, also with the apps unfolded; a long one stops mid-row and scrolls")
+    func height() {
+        let short = view(3)
+        #expect(short.frame.height == 72)
+        short.choice.activate(.project(1))
+        #expect(short.frame.height == 120)
+        short.choice.activate(.project(1))
+        #expect(short.frame.height == 72)
+        let long = view(48)
+        #expect(long.frame.height == 252)
+        long.choice.activate(.project(1))
+        #expect(long.frame.height == 252)
+    }
+
+    @Test("A click shows the apps under that project only, and a click on one opens it there")
+    func chooses() {
+        var opened: [String] = []
+        let choice = view(3) { opened.append($0) }.choice
+        choice.activate(.project(0))
+        choice.activate(.project(1))
+        #expect(choice.lines == [.project(0), .project(1), .app(0), .app(1), .project(2)])
+        #expect(opened.isEmpty)
+        choice.activate(.app(1))
+        #expect(opened == ["/Users/me/app1 Editor"])
+    }
+
+    @Test("With one app there is nothing to choose: a click opens the project")
+    func oneApp() {
+        var opened: [String] = []
+        view(3, apps: [Self.terminal]) { opened.append($0) }.choice.activate(.project(2))
+        #expect(opened == ["/Users/me/app2 Terminal"])
+    }
+
+    @Test("The arrow keys walk projects and apps and stop at the ends; Return unfolds, then opens")
     func keys() throws {
         var opened: [String] = []
-        let view = ProjectRowsView(rows: rows(3)) { opened.append($0.path) }
+        let view = view(3) { opened.append($0) }
         func press(_ key: NSEvent.SpecialKey) throws {
             let text = String(key.unicodeScalar)
             view.keyDown(
@@ -121,78 +168,78 @@ struct ProjectListTests {
                         characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: 0)))
         }
         try press(.carriageReturn)
-        #expect(opened.isEmpty, "nothing is chosen yet")
+        #expect(view.choice.unfolded == nil, "nothing is chosen yet")
         for _ in 0..<5 { try press(.downArrow) }
-        #expect(view.selection.index == 2)
+        #expect(view.choice.selected == .project(2))
         try press(.upArrow)
         try press(.carriageReturn)
-        #expect(opened == ["/Users/me/app1"])
+        #expect(opened.isEmpty && view.choice.unfolded == 1)
+        try press(.downArrow)
+        try press(.carriageReturn)
+        #expect(opened == ["/Users/me/app1 Terminal"])
     }
 
-    @Test("After one click in Documents the list looks there by itself, also after a restart")
-    func openedPlace() async throws {
-        let world = try World()
-        defer { world.clean() }
-        for name in ["Documents/site/.git", "Documents/api/.git"] {
-            try FileManager.default.createDirectory(at: world.home.appending(path: name), withIntermediateDirectories: true)
-        }
-        try world.write(
-            ["Documents/site": 3000, "Documents/api": 2000, "Documents/missing": 1000], to: ".claude.json")
-        let list = await loaded(world)
-        #expect(list.projects.map(\.kind) == [.folder, .folder, .folder], "not looked at yet")
-        await list.open(try #require(list.projects.first))
-        for list in [list, world.list()] {
-            list.refresh()
-            await list.settled()
-            #expect(list.projects.map(\.path) == ["Documents/site", "Documents/api"].map(world.path))
-            #expect(list.projects.map(\.kind) == [.repository, .repository])
-        }
-    }
-
-    @Test("A click hands one private script to the terminal app")
+    @Test("A terminal gets one private script that starts Claude Code, an editor the folder itself")
     func opens() async throws {
         let world = try World()
         defer { world.clean() }
         let list = await loaded(world)
-        await list.open(try #require(list.projects.first))
+        let shop = try #require(list.projects.first)
+        await list.open(shop, in: Self.terminal)
         let script = try #require(world.opened.first)
-        #expect(world.opened.count == 1 && script.pathExtension == "command")
-        #expect(try String(contentsOf: script, encoding: .utf8).contains("folder='\(world.path("shop"))'"))
+        #expect(script.app == Self.terminal.id && script.item.pathExtension == "command")
+        #expect(try String(contentsOf: script.item, encoding: .utf8).contains("folder='\(world.path("shop"))'"))
+        await list.open(shop, in: Self.editor)
+        #expect(world.opened.count == 2 && world.opened[1].app == Self.editor.id)
+        #expect(world.opened[1].item.path(percentEncoded: false) == world.path("shop/"))
         #expect(world.surfaces.isEmpty)
     }
 
-    @Test("A folder that is gone by the click is said so, no terminal opens, and it leaves the list until used again")
+    @Test("The app chosen last comes first, also after a restart")
+    func lastApp() async throws {
+        let world = try World()
+        defer { world.clean() }
+        let list = await loaded(world)
+        #expect(list.apps() == [Self.terminal, Self.editor])
+        await list.open(try #require(list.projects.first), in: Self.editor)
+        #expect(world.list().apps() == [Self.editor, Self.terminal])
+        world.apps = [Self.terminal]
+        #expect(list.apps() == [Self.terminal], "an app that was removed is not offered")
+    }
+
+    @Test("A folder that is gone by the click is said so, nothing opens, and it leaves the list until used again")
     func gone() async throws {
         let world = try World()
         defer { world.clean() }
         let list = await loaded(world)
         let shop = try #require(list.projects.first)
         try FileManager.default.removeItem(atPath: shop.path)
-        await list.open(shop)
+        await list.open(shop, in: Self.editor)
         #expect(world.opened.isEmpty && world.leftScripts.isEmpty)
         #expect(world.surfaces.first?.current == AppDialogs.projectGone(path: "~/shop"))
         #expect(list.projects.map(\.path) == [world.path("notes")])
-        // Back, but not used since: still out. Used again: in.
+        // Back, but not used since: still out, also after a restart. Used again: in.
         try FileManager.default.createDirectory(atPath: shop.path, withIntermediateDirectories: true)
-        list.refresh()
-        await list.settled()
-        #expect(list.projects.count == 1)
-        #expect(await loaded(world).projects.count == 1, "a restart does not bring it back")
-        try world.write(["shop": Int(Date().timeIntervalSince1970 * 1000) + 60_000, "notes": 1000], to: ".claude.json")
+        #expect(await loaded(world).projects.count == 1)
+        try world.write(["shop": Date().timeIntervalSince1970 + 60])
         list.refresh()
         await list.settled()
         #expect(list.projects.count == 2)
     }
 
-    @Test("When no app takes the script, the reason is shown and the script is removed")
-    func noTerminal() async throws {
+    @Test("When the app does not open it, the reason is shown; the script is removed, the user's folder never")
+    func cannotOpen() async throws {
         let world = try World()
         defer { world.clean() }
         world.openProblem = "No app."
         let list = await loaded(world)
-        await list.open(try #require(list.projects.first))
-        #expect(world.surfaces.first?.current == AppDialogs.couldNotOpenTerminal("No app."))
+        let shop = try #require(list.projects.first)
+        await list.open(shop, in: Self.terminal)
+        #expect(world.surfaces.last?.current == AppDialogs.couldNotOpen("Terminal", "No app."))
         #expect(world.leftScripts.isEmpty)
+        await list.open(shop, in: Self.editor)
+        #expect(world.surfaces.last?.current == AppDialogs.couldNotOpen("Editor", "No app."))
+        #expect(FileManager.default.fileExists(atPath: shop.path))
     }
 
     @Test("A config folder seen in a hook adds its projects, also after a restart")
@@ -203,7 +250,7 @@ struct ProjectListTests {
             at: world.home.appending(path: ".claude-other"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             at: world.home.appending(path: "website"), withIntermediateDirectories: true)
-        try world.write(["website": 9000], to: ".claude-other/.claude.json")
+        try world.write(["website": 9000], config: ".claude-other")
         let list = world.list()
         list.note(transcript: world.path(".claude/projects/-x/s.jsonl"))
         #expect(list.configs.count == 1, "the app's own folder is no news")
@@ -223,5 +270,6 @@ private final class MemoryDefaults: UserDefaults {
 
     override func set(_ value: Any?, forKey key: String) { values[key] = value }
     override func dictionary(forKey key: String) -> [String: Any]? { values[key] as? [String: Any] }
+    override func string(forKey key: String) -> String? { values[key] as? String }
     override func stringArray(forKey key: String) -> [String]? { values[key] as? [String] }
 }

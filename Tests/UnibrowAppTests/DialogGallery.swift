@@ -90,7 +90,7 @@ enum DialogGallery {
         ]
         list += [
             ("27-project-gone", AppDialogs.projectGone(path: "~/work/clients/shop")),
-            ("28-no-terminal", AppDialogs.couldNotOpenTerminal("No app is set to open .command files.")),
+            ("28-no-terminal", AppDialogs.couldNotOpen("Terminal", "No app is set to open .command files.")),
         ]
         let failures: [(String, AppUpdater.Failure)] = [
             ("download", .download), ("unpack", .unpack), ("wrong-app", .wrongApp), ("signature", .signature),

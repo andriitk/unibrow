@@ -33,26 +33,16 @@ public struct ProjectPlaces: Sendable {
 
     private let home: String
     private let temporary: [String]
-    /// Guarded folders of the home folder that macOS let this app read, after a click (``openedPlace(_:)``).
-    private let opened: Set<String>
     private let mounts: @Sendable () -> [Mount]
 
-    /// - Parameters:
-    ///   - home: the user's home folder.
-    ///   - opened: the guarded folders that may be looked at like any other, by name (`Documents`).
+    /// - Parameter home: the user's home folder.
     public init(
-        home: String, temporary: [String] = ProjectPlaces.standardTemporary, opened: Set<String> = [],
+        home: String, temporary: [String] = ProjectPlaces.standardTemporary,
         mounts: @escaping @Sendable () -> [Mount] = { ProjectPlaces.mountedVolumes() }
     ) {
         self.home = home.count > 1 && home.hasSuffix("/") ? String(home.dropLast()) : home
         self.temporary = temporary
-        self.opened = opened
         self.mounts = mounts
-    }
-
-    /// The same places, with these guarded folders open.
-    public func opening(_ opened: Set<String>) -> ProjectPlaces {
-        ProjectPlaces(home: home, temporary: temporary, opened: opened, mounts: mounts)
     }
 
     /// Whether `path` can be a project in the list at all, by its name alone. Left out: the home folder and `/` (a
@@ -108,18 +98,6 @@ public struct ProjectPlaces: Sendable {
         }
     }
 
-    /// The guarded folder `path` is in, if macOS lets this app read there. Asks macOS, which may ask the user, so only
-    /// after a click on that project: from then on the list knows which folders there exist and which are
-    /// repositories. `Library` is never opened: a cloud folder can make a look wait for a download.
-    public func openedPlace(_ path: String) -> String? {
-        guard look(at: path) == .notLooked,
-              let name = Self.guardedNames.first(where: { $0 != "Library" && Self.isInside(path, home + "/" + $0) }),
-              let folder = opendir(path)
-        else { return nil }
-        closedir(folder)
-        return name
-    }
-
     /// `.git` here or in a folder above, a file (worktree, submodule) as good as a folder. The search stops below
     /// the home folder: a home kept in git for its dotfiles does not make every folder in it a repository.
     private func isInRepository(_ folder: [String]) -> Bool {
@@ -172,8 +150,7 @@ public struct ProjectPlaces: Sendable {
         if let mount = mounts.first(where: { Self.isInside(path, $0.path) || Self.isInside(data + path, $0.path) }) {
             return mount.isLocal ? .notLooked : .notLookedOnServer
         }
-        return Self.guardedNames.contains { !opened.contains($0) && Self.isInside(path, home + "/" + $0) }
-            ? .notLooked : nil
+        return Self.guardedNames.contains { Self.isInside(path, home + "/" + $0) } ? .notLooked : nil
     }
 
     private static func same(_ a: String, _ b: String) -> Bool { a.lowercased() == b.lowercased() }

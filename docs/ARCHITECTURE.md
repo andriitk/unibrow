@@ -618,34 +618,39 @@ just below its timeout, as the elicitation relay has.
 
 ## Projects in the menu
 
-The **Projects** submenu lists every folder Claude Code knows, the last used
-first, and opens a terminal with `claude` in the one clicked. A submenu grows
-to the whole screen (AppKit does not ask `confinementRect` for one), so the
-rows are one view that shows ten and a half and scrolls (`ProjectRows`); it
-handles the arrow keys, Return and Space itself.
+The **Projects** submenu lists the projects of the user's Claude Code sessions,
+the last used first. A click unfolds the apps it can be opened in under it
+(`ProjectChoice`); with one app it opens at once. A submenu grows to the whole
+screen (AppKit does not ask `confinementRect` for one), so the rows are one
+view that shows ten and a half and scrolls (`ProjectRows`); it handles the
+arrow keys, Return and Space itself.
 
-**The list** (`RecentProjects`) comes from what Claude Code keeps: the keys of
-`projects` in `.claude.json`, dated by the newest transcript in
-`<config>/projects/<encoded path>/` or the recorded `lastStartTime`. The home
-folder, temporary folders and anything under a `.claude` folder are left out.
-It needs no hook, so it is complete at the first open. It is read off the main
-thread at launch and when the menu opens; the submenu takes the newest list
-when it opens and never changes while open. A list file that cannot be parsed
-(caught half-written) keeps the last good one. The config folders are the
-app's own (`ClaudeHooks.settingsFile`) and those in the `transcript_path` of
-hook events, since an app started from the Finder has no `CLAUDE_CONFIG_DIR`.
+**The list** (`RecentProjects`) has one source, the sessions, as on the iPhone:
+for every `<config>/projects/<folder>/` the first line with a `cwd` in the
+newest transcript names the project, and that file's date says when it was
+used. The folder's own name is never decoded: the encoding loses characters.
+`cwd` and `gitBranch` are not a documented format, so a line that does not fit
+is skipped. The home folder, temporary folders and anything under a `.claude`
+folder are left out. It needs no hook, so it is complete at the first open. It
+is read off the main thread at launch and when the menu opens; the submenu
+takes the newest list when it opens. The config folders are the app's own
+(`ClaudeHooks.settingsFile`) and those in the `transcript_path` of hook events,
+since an app started from the Finder has no `CLAUDE_CONFIG_DIR`.
 
 **No permission prompt, no waiting.** `ProjectPlaces` follows a path one
 component at a time, links included, and stops before Desktop, Documents,
 Downloads, `~/Library`, the media folders and every volume but the startup
 disk. Elsewhere it asks `lstat` whether the folder and a `.git` exist. In a
-guarded place nothing is looked at: a folder is listed on Claude Code's word,
-and its transcript's `gitBranch` tells a repository from a folder. So without
-a transcript a repository looks like a folder there, and a deleted folder
-stays until it is clicked. A click looks at that one folder (never at a
-server's volume), and macOS may ask the user. If it lets the app read, the
-name of the guarded folder (`Documents`) is remembered and the list looks
-there like anywhere else from then on; `~/Library` never opens this way.
+guarded place nothing is looked at: the project is listed on its session's
+word, and the recorded `gitBranch` tells a repository from a folder. So a
+detached HEAD looks like a folder there, and a deleted project stays until it
+is clicked. Only a click looks at that one folder, never at a server's volume.
+
+**The apps** (`ProjectApp`) are a fixed list, narrowed to those installed; a
+terminal must also say it opens `.command` files. An editor only gets the
+folder: none documents a way to start Claude Code in a given one
+(`vscode://anthropic.claude-code/open` takes no folder and goes to the focused
+window). The app chosen last comes first.
 
 **The mark.** A repository gets GitHub's mark unless `.git/config` names
 remotes and none of them is on GitHub. In a worktree, or where the app may not
@@ -653,7 +658,7 @@ look, the host is not known and the mark stands for "a repository".
 
 **The terminal** (`TerminalScript`). A click writes a `.command` file (mode
 0700, random name, in a 0700 folder of the app's own) and opens it with the
-system's default app for it, so nothing is scripted and no Automation
+chosen terminal, so nothing is scripted and no Automation
 permission is needed. The script deletes itself first; one that never ran is
 swept later. A folder name is untrusted: it is one single-quoted word in the
 script, escaped by Unicode scalar, and after that only a variable and a

@@ -1,6 +1,6 @@
 public import Foundation
 
-/// A folder Claude Code was used in, as the menu's Projects list shows it.
+/// A folder Claude Code sessions ran in, as the menu's Projects list shows it.
 public struct ClaudeProject: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         /// A git repository or a folder inside one, kept on GitHub as far as can be told.
@@ -12,10 +12,10 @@ public struct ClaudeProject: Sendable, Equatable {
     /// The absolute path, exactly as Claude Code recorded it.
     public var path: String
     public var kind: Kind
-    /// The last sign of a session there; `nil` when Claude Code kept none.
-    public var lastUsed: Date?
+    /// When its newest session last wrote something.
+    public var lastUsed: Date
 
-    public init(path: String, kind: Kind, lastUsed: Date? = nil) {
+    public init(path: String, kind: Kind, lastUsed: Date = .distantPast) {
         self.path = path
         self.kind = kind
         self.lastUsed = lastUsed
@@ -82,12 +82,6 @@ public struct ClaudeConfigFolder: Sendable, Hashable {
               !parts.dropFirst().contains(where: { $0.isEmpty || $0 == "." || $0 == ".." })
         else { return nil }
         path = parts.dropLast(3).joined(separator: "/")
-    }
-
-    /// Where Claude Code keeps its project list for this folder. For `~/.claude` that is `~/.claude.json`, or the
-    /// file inside the folder when `CLAUDE_CONFIG_DIR` names `~/.claude` itself.
-    func listFiles(home: String) -> [String] {
-        path == Self.trimmed(home) + "/.claude" ? [path + ".json", path + "/.claude.json"] : [path + "/.claude.json"]
     }
 
     var transcripts: String { path + "/projects" }

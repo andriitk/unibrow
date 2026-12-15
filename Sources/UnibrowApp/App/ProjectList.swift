@@ -2,8 +2,8 @@ import AppKit
 import os
 import UnibrowCore
 
-/// The menu's Projects: which folders Claude Code was used in (``RecentProjects``), and opening a terminal with
-/// Claude Code in one of them (``TerminalScript``).
+/// The menu's Projects: the folders of the user's Claude Code sessions (``RecentProjects``), and opening one in a
+/// terminal with Claude Code (``TerminalScript``) or in an editor (``ProjectApp``).
 ///
 /// Not observable on purpose. The list is read again whenever the menu opens, and the submenu takes the newest one
 /// when it opens itself, so nothing changes under the pointer.
@@ -20,16 +20,15 @@ final class ProjectList {
     static let configsKey = "claudeConfigFolders"
 
     private let reader: RecentProjects
-    private var places: ProjectPlaces
-    /// Guarded folders (Documents, Desktop…) macOS let the app read after a click; the list looks there from then on.
-    private var opened: Set<String>
-    static let openedKey = "openedProjectPlaces"
+    private let places: ProjectPlaces
     private let scripts: URL
     private let shell: String
     private let defaults: UserDefaults
     private let dialogs: UnibrowDialogs
-    /// Hands the script to the system's app for it; returns why it could not.
-    private let openScript: @MainActor (URL) async -> String?
+    private let installedApps: @MainActor () -> [ProjectApp]
+    /// Opens a script or a folder in an app; returns why it could not.
+    private let openItem: @MainActor (URL, ProjectApp) async -> String?
+    static let lastAppKey = "projectApp"
     private var refreshing: Task<Void, Never>?
     /// Folders a click found gone, and when: left out until a newer session shows up in them.
     private var gone: [String: Date]
@@ -40,19 +39,20 @@ final class ProjectList {
     init(
         home: URL, settingsFile: URL, scripts: URL, defaults: UserDefaults, dialogs: UnibrowDialogs,
         places: ProjectPlaces? = nil, shell: String = TerminalScript.loginShell(),
-        openScript: @escaping @MainActor (URL) async -> String? = ProjectList.openWithDefaultApp
+        installedApps: @escaping @MainActor () -> [ProjectApp] = ProjectApp.installed,
+        openItem: @escaping @MainActor (URL, ProjectApp) async -> String? = ProjectApp.open(_:in:)
     ) {
         let path = home.path(percentEncoded: false)
         self.home = path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
-        opened = Set(defaults.stringArray(forKey: Self.openedKey) ?? [])
         gone = defaults.dictionary(forKey: Self.goneKey) as? [String: Date] ?? [:]
-        self.places = (places ?? ProjectPlaces(home: self.home)).opening(opened)
+        self.places = places ?? ProjectPlaces(home: self.home)
         self.scripts = scripts
         self.shell = shell
         self.defaults = defaults
         self.dialogs = dialogs
-        self.openScript = openScript
-        reader = RecentProjects(home: self.home, places: self.places)
+        self.installedApps = installedApps
+        self.openItem = openItem
+        reader = RecentProjects(places: self.places)
         configs = [ClaudeConfigFolder(settingsFile: settingsFile)]
         for path in defaults.stringArray(forKey: Self.configsKey) ?? [] {
             remember(ClaudeConfigFolder(settingsFile: URL(filePath: path).appending(path: "settings.json")))
@@ -63,10 +63,10 @@ final class ProjectList {
     func refresh() {
         guard refreshing == nil else { return }
         refreshing = Task(priority: .userInitiated) { [reader, configs, scripts] in
-            let loaded = await reader.load(configs: configs)
+            let loaded = await Task.detached { reader.load(configs: configs) }.value
             await Task.detached(priority: .utility) { TerminalScript.sweep(scripts) }.value
             // What Claude Code forgot, or is used again, needs no note.
-            let used = Dictionary(uniqueKeysWithValues: loaded.map { ($0.path, $0.lastUsed ?? .distantPast) })
+            let used = Dictionary(uniqueKeysWithValues: loaded.map { ($0.path, $0.lastUsed) })
             setGone(gone.filter { path, found in used[path].map { $0 <= found } ?? false })
             projects = loaded.filter { gone[$0.path] == nil }
             refreshing = nil
@@ -91,24 +91,26 @@ final class ProjectList {
         return true
     }
 
-    /// Opens a terminal with Claude Code in the project's folder.
-    func open(_ project: ClaudeProject) async {
+    /// The apps a project can be opened in, the one chosen last first.
+    func apps() -> [ProjectApp] {
+        let last = defaults.string(forKey: Self.lastAppKey)
+        let apps = installedApps()
+        return apps.filter { $0.id == last } + apps.filter { $0.id != last }
+    }
+
+    /// Opens the project in `app`: a terminal starts Claude Code in its folder, an editor shows the folder.
+    func open(_ project: ClaudeProject, in app: ProjectApp) async {
         let path = project.path
-        let (prepared, place) = await Task.detached(priority: .userInitiated) {
-            [places, scripts, shell] () -> (Prepared, String?) in
-            if places.isGone(path) { return (.gone, nil) }
-            let place = places.openedPlace(path)
+        defaults.set(app.id, forKey: Self.lastAppKey)
+        let prepared = await Task.detached(priority: .userInitiated) { [places, scripts, shell] () -> Prepared in
+            if places.isGone(path) { return .gone }
+            guard app.kind == .terminal else { return .ready(URL(filePath: path, directoryHint: .isDirectory)) }
             do {
-                return (.ready(try TerminalScript.write(folder: path, shell: shell, in: scripts)), place)
+                return .ready(try TerminalScript.write(folder: path, shell: shell, in: scripts))
             } catch {
-                return (.failed(error.localizedDescription), place)
+                return .failed(error.localizedDescription)
             }
         }.value
-        if let place, opened.insert(place).inserted {
-            defaults.set(opened.sorted(), forKey: Self.openedKey)
-            places = places.opening(opened)
-            await reader.open(opened)
-        }
         switch prepared {
         case .gone:
             setGone(gone.merging([path: Date()]) { $1 })
@@ -117,11 +119,12 @@ final class ProjectList {
                 AppDialogs.projectGone(path: ClaudeProject.displayPath(path, home: home)),
                 id: AppDialogs.ID.project, replacing: true)
         case .failed(let problem):
-            report(problem)
-        case .ready(let script):
-            guard let problem = await openScript(script) else { return }
-            try? FileManager.default.removeItem(at: script)
-            report(problem)
+            report(problem, app)
+        case .ready(let item):
+            guard let problem = await openItem(item, app) else { return }
+            // Only ever the script, never the user's folder.
+            if app.kind == .terminal { try? FileManager.default.removeItem(at: item) }
+            report(problem, app)
         }
     }
 
@@ -135,19 +138,8 @@ final class ProjectList {
         case gone, ready(URL), failed(String)
     }
 
-    private func report(_ problem: String) {
-        logger.error("Cannot open a terminal: \(problem, privacy: .public)")
-        dialogs.show(AppDialogs.couldNotOpenTerminal(problem), id: AppDialogs.ID.project, replacing: true)
-    }
-
-    /// The app the user chose for `.command` files: Terminal, unless they picked another. No Automation permission is
-    /// needed, as no app is scripted.
-    static func openWithDefaultApp(_ script: URL) async -> String? {
-        do {
-            _ = try await NSWorkspace.shared.open(script, configuration: NSWorkspace.OpenConfiguration())
-            return nil
-        } catch {
-            return error.localizedDescription
-        }
+    private func report(_ problem: String, _ app: ProjectApp) {
+        logger.error("Cannot open \(app.id, privacy: .public): \(problem, privacy: .public)")
+        dialogs.show(AppDialogs.couldNotOpen(app.name, problem), id: AppDialogs.ID.project, replacing: true)
     }
 }

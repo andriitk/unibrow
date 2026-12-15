@@ -25,8 +25,8 @@ private struct ProjectWorld {
         ProjectPlaces(home: home, temporary: temporary, mounts: { mounts })
     }
 
-    func reader(mounts: [ProjectPlaces.Mount] = []) -> RecentProjects {
-        RecentProjects(home: home, places: places(mounts: mounts))
+    func load(_ configs: [ClaudeConfigFolder]? = nil, mounts: [ProjectPlaces.Mount] = []) -> [ClaudeProject] {
+        RecentProjects(places: places(mounts: mounts)).load(configs: configs ?? [config])
     }
 
     @discardableResult
@@ -43,16 +43,15 @@ private struct ProjectWorld {
         try Data(text.utf8).write(to: URL(filePath: path))
     }
 
-    func list(_ projects: [String: [String: Any]], in file: String = ".claude.json") throws {
-        let data = try JSONSerialization.data(
-            withJSONObject: ["projects": projects, "oauthAccount": ["name": "x"], "numStartups": 3])
-        try write(String(decoding: data, as: UTF8.self), to: file)
-    }
-
-    /// A session in `path`, `age` seconds ago, on `branch` as Claude Code records it.
-    func session(_ path: String, age: TimeInterval, branch: String = "HEAD", config: String = ".claude") throws {
-        let name = "\(config)/projects/\(RecentProjects.encode(path))/\(UUID().uuidString).jsonl"
-        try write(#"{"type":"mode"}"# + "\n" + #"{"type":"user","gitBranch":"\#(branch)"}"# + "\n", to: name)
+    /// A session in `path`, `age` seconds ago, on `branch`, as Claude Code records it; `before` are its first lines.
+    func session(
+        _ path: String, age: TimeInterval, branch: String = "HEAD", config: String = ".claude", in folder: String? = nil,
+        before: String = #"{"type":"mode"}"#
+    ) throws {
+        let folder = folder ?? path.replacing("/", with: "-")
+        let name = "\(config)/projects/\(folder)/\(UUID().uuidString).jsonl"
+        let line = try JSONSerialization.data(withJSONObject: ["type": "user", "cwd": path, "gitBranch": branch])
+        try write(before + "\n" + String(decoding: line, as: UTF8.self) + "\n", to: name)
         try manager.setAttributes(
             [.modificationDate: Date(timeIntervalSinceNow: -age)], ofItemAtPath: home + "/" + name)
     }
@@ -64,119 +63,106 @@ struct RecentProjectsTests {
         projects.map { ($0.path as NSString).lastPathComponent }
     }
 
-    @Test("A fresh install of the app lists the projects at once: one list file, no hook seen")
-    func freshInstall() async throws {
+    @Test("The sessions name the projects, wherever they are, the newest first; no hook was seen")
+    func freshInstall() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
         let shop = try world.folder("code/shop", git: true)
         let notes = try world.folder("notes")
-        let website = world.home + "/Documents/website"
-        try world.list([shop: [:], notes: [:], website: [:], world.home: [:]])
+        try world.folder("never-used", git: true)
         try world.session(shop, age: 300, branch: "main")
+        try world.session(shop, age: 900, branch: "main")
         try world.session(notes, age: 20)
-        try world.session(website, age: 100, branch: "feature/menu")
-        let projects = await world.reader().load(configs: [world.config])
+        try world.session(world.home + "/Documents/website", age: 100, branch: "feature/menu")
+        try world.session(world.home, age: 1)
+        let projects = world.load()
         #expect(names(projects) == ["notes", "website", "shop"], "the newest first, without the home folder")
         #expect(projects.map(\.kind) == [.folder, .repository, .repository])
     }
 
-    @Test("No list file, an empty one, and a list without projects give no projects")
-    func nothingThere() async throws {
+    @Test("No history, an empty folder, and transcripts that name no folder give no projects")
+    func nothingThere() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
-        let reader = world.reader()
-        #expect(await reader.load(configs: [world.config]).isEmpty)
-        for text in ["", "{}", #"{"projects":null}"#, #"{"projects":{}}"#, #"{"projects":[1]}"#] {
-            try world.write(text, to: ".claude.json")
-            #expect(await reader.load(configs: [world.config]).isEmpty, "\(text)")
+        #expect(world.load().isEmpty)
+        try world.folder(".claude/projects/-empty")
+        for (index, text) in ["", "{}", "not json\n", #"{"cwd":7}"# + "\n", #"{"cwd":"relative"}"# + "\n"].enumerated() {
+            try world.write(text, to: ".claude/projects/-odd\(index)/a.jsonl")
         }
+        // A subagent's own transcript is no session.
+        try world.write(#"{"cwd":"/Users/x/y"}"# + "\n", to: ".claude/projects/-deep/s/subagents/agent-1.jsonl")
+        #expect(world.load().isEmpty)
     }
 
-    @Test("A list caught half-written keeps what was read before")
-    func halfWritten() async throws {
+    @Test("The folder is found behind a long first line, and in an older session when the newest names none")
+    func lateFolder() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
-        let shop = try world.folder("shop"), website = try world.folder("website")
-        let reader = world.reader()
-        try world.list([shop: [:]])
-        #expect(await names(reader.load(configs: [world.config])) == ["shop"])
-        try world.write(#"{"projects":{"/Users/me/sh"#, to: ".claude.json")
-        #expect(await names(reader.load(configs: [world.config])) == ["shop"])
-        try world.list([website: [:]])
-        #expect(await names(reader.load(configs: [world.config])) == ["website"])
+        let shop = try world.folder("shop"), notes = try world.folder("notes")
+        let long = #"{"type":"attachment","text":""# + String(repeating: "x", count: 200_000) + #""}"#
+        try world.session(shop, age: 10, before: long)
+        try world.session(notes, age: 50)
+        try world.write(#"{"type":"mode"}"# + "\n", to: ".claude/projects/\(notes.replacing("/", with: "-"))/new.jsonl")
+        #expect(names(world.load()) == ["notes", "shop"], "dated by the newest transcript")
     }
 
-    @Test("Without a transcript the recorded start decides the order; entries of an unknown shape still count")
-    func orderWithoutTranscripts() async throws {
+    @Test("A folder listed twice by its sessions is one project, dated by the newest")
+    func samePlace() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
-        let old = try world.folder("old"), new = try world.folder("new"), odd = try world.folder("odd")
-        try world.list([
-            old: ["lastStartTime": 1_700_000_000_000], new: ["lastStartTime": 1_800_000_000_000],
-            odd: ["lastStartTime": "yesterday"],
-        ])
-        let projects = await world.reader().load(configs: [world.config])
-        #expect(names(projects) == ["new", "old", "odd"])
-        #expect(projects.first?.lastUsed == Date(timeIntervalSince1970: 1_800_000_000))
+        let shop = try world.folder("shop"), notes = try world.folder("notes")
+        try world.session(shop, age: 500, in: "-a")
+        try world.session(shop, age: 10, in: "-b")
+        try world.session(notes, age: 100)
+        #expect(names(world.load()) == ["shop", "notes"])
     }
 
     @Test("Every project is listed; folders that are gone are not")
-    func goneAndComplete() async throws {
+    func goneAndComplete() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
-        var listed: [String: [String: Any]] = [:]
         for index in 0..<60 {
-            let path = try world.folder("app\(index)")
-            listed[path] = [:]
-            try world.session(path, age: Double(1000 + index))
-            let missing = world.home + "/missing\(index)"
-            listed[missing] = [:]
-            try world.session(missing, age: Double(index))
+            try world.session(try world.folder("app\(index)"), age: Double(1000 + index))
+            try world.session(world.home + "/missing\(index)", age: Double(index))
         }
         try world.write("text", to: "file")
-        listed[world.home + "/file"] = ["lastStartTime": 4_000_000_000_000]
-        try world.list(listed)
-        let projects = await world.reader().load(configs: [world.config])
-        #expect(names(projects) == (0..<60).map { "app\($0)" })
+        try world.session(world.home + "/file", age: 1)
+        #expect(names(world.load()) == (0..<60).map { "app\($0)" })
     }
 
-    @Test("Guarded places are never looked at: a project there is listed on Claude Code's word")
-    func guarded() async throws {
+    @Test("Guarded places are never looked at: a project there is listed on its session's word")
+    func guarded() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
         // Nothing of these exists, and a look would say so.
         let shop = world.home + "/Documents/shop", notes = world.home + "/Desktop/notes"
-        let stale = world.home + "/Documents/stale", volume = world.home + "/disk/photos"
+        let volume = world.home + "/disk/photos"
         // A link from an open place into a guarded one.
         try FileManager.default.createSymbolicLink(
             atPath: world.home + "/work", withDestinationPath: world.home + "/documents")
-        let linked = world.home + "/work/website"
-        try world.list([shop: [:], notes: [:], stale: ["lastStartTime": 1_700_000_000_000], volume: [:], linked: [:]])
         try world.session(shop, age: 1, branch: "main")
         try world.session(notes, age: 2)
         try world.session(volume, age: 3, branch: "main")
-        try world.session(linked, age: 4, branch: "main")
-        let projects = await world.reader(mounts: [.init(path: world.home + "/disk", isLocal: false)])
-            .load(configs: [world.config])
-        #expect(names(projects) == ["shop", "notes", "photos", "website", "stale"])
-        #expect(projects.map(\.kind) == [.repository, .folder, .repository, .repository, .folder])
+        try world.session(world.home + "/work/website", age: 4, branch: "main")
+        let projects = world.load(mounts: [.init(path: world.home + "/disk", isLocal: false)])
+        #expect(names(projects) == ["shop", "notes", "photos", "website"])
+        #expect(projects.map(\.kind) == [.repository, .folder, .repository, .repository])
     }
 
-    @Test("A second config folder adds its projects; a history both share is counted once")
-    func severalConfigs() async throws {
+    @Test("A second config folder adds its projects; a history both share is read once")
+    func severalConfigs() throws {
         let world = try ProjectWorld()
         defer { world.clean() }
         let shop = try world.folder("shop"), website = try world.folder("website")
-        try world.list([shop: [:]])
-        try world.list([shop: [:], website: [:]], in: ".claude-other/.claude.json")
-        try world.session(shop, age: 50)
-        try world.session(website, age: 10)
+        try world.session(shop, age: 100)
+        try world.session(website, age: 10, config: ".claude-work")
+        try world.folder(".claude-linked")
         try FileManager.default.createSymbolicLink(
-            atPath: world.home + "/.claude-other/projects", withDestinationPath: world.home + "/.claude/projects")
-        let other = try #require(
-            ClaudeConfigFolder(transcriptPath: world.home + "/.claude-other/projects/-x/session.jsonl"))
-        let projects = await world.reader().load(configs: [world.config, other])
-        #expect(names(projects) == ["website", "shop"])
+            atPath: world.home + "/.claude-linked/projects", withDestinationPath: world.home + "/.claude/projects")
+        let configs = [".claude", ".claude-work", ".claude-linked"].map {
+            ClaudeConfigFolder(settingsFile: URL(filePath: world.home + "/\($0)/settings.json"))
+        }
+        #expect(names(world.load(configs)) == ["website", "shop"])
     }
 
     @Test("Only a transcript's own shape names a config folder")
@@ -190,26 +176,6 @@ struct RecentProjectsTests {
         }
     }
 
-    @Test("Claude Code's folder name: one dash per UTF-16 unit that is no ASCII letter or digit")
-    func encoding() {
-        #expect(RecentProjects.encode("/Users/me/my.app") == "-Users-me-my-app")
-        #expect(RecentProjects.encode("/a/é🙂b") == "-a----b")
-    }
-
-    @Test("A message that mentions the branch field is not taken for it")
-    func branchInText() throws {
-        let world = try ProjectWorld()
-        defer { world.clean() }
-        try world.write(#"{"text":"say \"gitBranch\":\"main\"","gitBranch":"HEAD"}"#, to: "a.jsonl")
-        try world.write(#"{"gitBranch":""}"#, to: "b.jsonl")
-        try world.write(#"{"gitBranch":"main"}"#, to: "c.jsonl")
-        let found = ["a", "b", "c"].map { RecentProjects.recordsBranch(URL(filePath: "\(world.home)/\($0).jsonl")) }
-        #expect(found == [false, false, true])
-    }
-}
-
-@Suite("Where a project may be")
-struct ProjectPlacesTests {
     @Test("Home, temporary folders and Claude Code's own folders are no projects")
     func candidates() {
         let places = ProjectPlaces(home: "/Users/me/", mounts: { [] })
@@ -275,21 +241,6 @@ struct ProjectPlacesTests {
         for name in ["shop", "site"] {
             #expect(world.places().look(at: world.home + "/" + name) == .found(.repository), "\(name)")
         }
-    }
-
-    @Test("Only a click opens a guarded folder, and only the one it is in; Library and servers never")
-    func openedPlaces() throws {
-        let world = try ProjectWorld()
-        defer { world.clean() }
-        for name in ["Documents/shop", "Desktop/notes", "Library/x", "code"] { try world.folder(name) }
-        let places = world.places(mounts: [.init(path: "/Volumes/Server", isLocal: false)])
-        #expect(places.openedPlace(world.home + "/Documents/shop") == "Documents")
-        for path in ["/Library/x", "/code", "/Documents/missing"] { #expect(places.openedPlace(world.home + path) == nil) }
-        #expect(places.openedPlace("/Volumes/Server/shop") == nil)
-        let opened = places.opening(["Documents"])
-        #expect(opened.look(at: world.home + "/Documents/shop") == .found(.folder))
-        #expect(opened.look(at: world.home + "/Documents/missing") == .gone)
-        #expect(opened.look(at: world.home + "/Desktop/notes") == .notLooked)
     }
 
     @Test("Guarded places answer without a look, whatever the case of the letters; links that loop end")

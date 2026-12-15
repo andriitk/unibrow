@@ -2,12 +2,10 @@ import SwiftUI
 import UnibrowCore
 
 /// The list inside the Projects submenu: the newest projects at once, the rest by scrolling. A menu would grow to the
-/// whole screen instead. The last row that fits shows by half, so that there is more to see is plain.
+/// whole screen instead. The last row that fits shows by half, so that there is more to see is plain. A click on a
+/// project unfolds the apps it can be opened in right under it.
 struct ProjectRows: View {
-    let rows: [ProjectsMenu.Row]
-    /// The row the pointer or the arrow keys are on.
-    let selection: ProjectSelection
-    let onOpen: (ClaudeProject) -> Void
+    let choice: ProjectChoice
 
     /// Where the list goes on past its edge: that edge fades out.
     @State private var hidden = Hidden()
@@ -20,33 +18,44 @@ struct ProjectRows: View {
     static let rowHeight: CGFloat = 24
     static let visibleRows: CGFloat = 10.5
     private static let inset: CGFloat = 5
-    private static let widths: ClosedRange<CGFloat> = 190...340
+    private static let widths: ClosedRange<CGFloat> = 200...350
 
-    /// The list's size in the menu: as tall as its rows up to ``visibleRows``, as wide as its longest title.
-    static func size(for rows: [ProjectsMenu.Row]) -> CGSize {
+    /// The list's size in the menu: as tall as its lines up to ``visibleRows``, as wide as its longest title.
+    static func size(for choice: ProjectChoice) -> CGSize {
         let font = NSFont.menuFont(ofSize: 0)
-        let title = rows.map { ($0.title as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
+        let titles = choice.rows.map { width($0.title) + 86 } + choice.apps.map { width($0.name) + 98 }
         return CGSize(
-            width: min(max((title + 72).rounded(.up), widths.lowerBound), widths.upperBound),
-            height: rowHeight * min(CGFloat(rows.count), visibleRows))
+            width: min(max((titles.max() ?? 0).rounded(.up), widths.lowerBound), widths.upperBound),
+            height: rowHeight * min(CGFloat(choice.lines.count), visibleRows))
     }
 
     var body: some View {
+        let size = Self.size(for: choice)
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(rows.indices, id: \.self) { index in
-                        row(index)
+                    ForEach(choice.lines, id: \.self) { line in
+                        switch line {
+                        case .project(let index): project(index, line)
+                        case .app(let index): app(choice.apps[index], line)
+                        }
                     }
                 }
             }
             .modifier(WatchEdges { hidden = Hidden(above: $0, below: $1) })
             .mask { fade }
-            .onChange(of: selection.keyMoves) {
-                if let index = selection.index { scroll.scrollTo(index) }
+            .onChange(of: choice.keyMoves) {
+                if let line = choice.selected { scroll.scrollTo(line) }
+            }
+            // The unfolded apps come into view; the project stays on screen with them.
+            .onChange(of: choice.unfolded) {
+                guard let project = choice.unfolded else { return }
+                withAnimation(.easeOut(duration: 0.15)) { scroll.scrollTo(ProjectChoice.Line.app(choice.apps.count - 1)) }
+                if CGFloat(choice.apps.count + 1) > Self.visibleRows { scroll.scrollTo(ProjectChoice.Line.project(project), anchor: .top) }
             }
         }
-        .frame(width: Self.size(for: rows).width, height: Self.size(for: rows).height)
+        .frame(width: size.width, height: size.height)
         .accessibilityLabel("Projects")
     }
 
@@ -60,30 +69,66 @@ struct ProjectRows: View {
         }
     }
 
-    private func row(_ index: Int) -> some View {
-        let row = rows[index]
-        let isSelected = selection.index == index
+    private func project(_ index: Int, _ line: ProjectChoice.Line) -> some View {
+        let row = choice.rows[index]
+        let isUnfolded = choice.unfolded == index
+        return button(line, title: row.title) {
+            Group {
+                if row.mark == .gitHub {
+                    Image(nsImage: GitHubMark.image).resizable().frame(width: 14, height: 14)
+                } else {
+                    Image(systemName: "folder").font(.system(size: 12))
+                }
+            }
+            .frame(width: 18)
+        } trailing: {
+            if choice.apps.count > 1 {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .rotationEffect(.degrees(isUnfolded ? 90 : 0))
+                    .opacity(isUnfolded || choice.selected == line ? 0.8 : 0.35)
+            }
+        }
+        .help(row.help)
+        .accessibilityLabel("\(row.title), \(row.mark.label)")
+        .accessibilityHint(choice.apps.count > 1 ? "Shows the apps to open it in" : choice.apps.first?.help ?? "")
+        .accessibilityValue(choice.apps.count > 1 ? (isUnfolded ? "Expanded" : "Collapsed") : "")
+    }
+
+    private func app(_ app: ProjectApp, _ line: ProjectChoice.Line) -> some View {
+        button(line, title: app.name, indent: 26) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: app.url.path(percentEncoded: false)))
+                .resizable()
+                .frame(width: 17, height: 17)
+                .frame(width: 18)
+        } trailing: {
+            EmptyView()
+        }
+        .help(app.help)
+        .accessibilityLabel("Open in \(app.name)")
+        .accessibilityHint(app.help)
+    }
+
+    private func button(
+        _ line: ProjectChoice.Line, title: String, indent: CGFloat = 0, @ViewBuilder icon: () -> some View,
+        @ViewBuilder trailing: () -> some View
+    ) -> some View {
+        let isSelected = choice.selected == line
         return Button {
-            onOpen(row.project)
+            choice.activate(line)
         } label: {
             HStack(spacing: 8) {
-                Group {
-                    if row.mark == .gitHub {
-                        Image(nsImage: GitHubMark.image).resizable().frame(width: 14, height: 14)
-                    } else {
-                        Image(systemName: "folder").font(.system(size: 12))
-                    }
-                }
-                .frame(width: 18)
-                .accessibilityHidden(true)
-                Text(row.title)
+                icon().accessibilityHidden(true)
+                Text(title)
                     .font(.system(size: NSFont.menuFont(ofSize: 0).pointSize))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
+                trailing().accessibilityHidden(true)
             }
             .foregroundStyle(isSelected ? AnyShapeStyle(Color(nsColor: .selectedMenuItemTextColor)) : AnyShapeStyle(.primary))
-            .padding(.horizontal, 10)
+            .padding(.leading, 10 + indent)
+            .padding(.trailing, 10)
             .frame(height: Self.rowHeight)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -92,13 +137,10 @@ struct ProjectRows: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .id(index)
-        .help(row.help)
+        .id(line)
         .onHover { inside in
-            if inside { selection.index = index } else if selection.index == index { selection.index = nil }
+            if inside { choice.selected = line } else if choice.selected == line { choice.selected = nil }
         }
-        .accessibilityLabel("\(row.title), \(row.mark.label)")
-        .accessibilityHint("Opens Claude Code there in a terminal")
     }
 }
 
@@ -119,16 +161,58 @@ private struct WatchEdges: ViewModifier {
     }
 }
 
-/// Which row is lit, shared by the pointer and the keys.
+/// What the list shows and which line is lit, shared by the pointer and the keys.
 @MainActor @Observable
-final class ProjectSelection {
-    var index: Int?
+final class ProjectChoice {
+    enum Line: Hashable {
+        case project(Int)
+        /// An app under the unfolded project.
+        case app(Int)
+    }
+
+    let rows: [ProjectsMenu.Row]
+    let apps: [ProjectApp]
+    var selected: Line?
+    /// The project whose apps show.
+    private(set) var unfolded: Int?
     /// Counts the moves by key: only those scroll the list.
     private(set) var keyMoves = 0
+    @ObservationIgnored var onResize: () -> Void = {}
+    private let onOpen: (ClaudeProject, ProjectApp) -> Void
 
-    func move(_ step: Int, count: Int) {
-        guard count > 0 else { return }
-        index = index.map { min(max($0 + step, 0), count - 1) } ?? (step > 0 ? 0 : count - 1)
+    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp) -> Void) {
+        self.rows = rows
+        self.apps = apps
+        self.onOpen = onOpen
+    }
+
+    /// Top to bottom.
+    var lines: [Line] {
+        rows.indices.flatMap { index in
+            [.project(index)] + (index == unfolded ? apps.indices.map(Line.app) : [])
+        }
+    }
+
+    func move(_ step: Int) {
+        let lines = lines
+        guard !lines.isEmpty else { return }
+        let next = selected.flatMap(lines.firstIndex(of:)).map { min(max($0 + step, 0), lines.count - 1) }
+        selected = lines[next ?? (step > 0 ? 0 : lines.count - 1)]
         keyMoves += 1
+    }
+
+    func activateSelected() {
+        if let selected { activate(selected) }
+    }
+
+    func activate(_ line: Line) {
+        switch line {
+        case .project(let index):
+            if apps.count == 1 { return onOpen(rows[index].project, apps[0]) }
+            unfolded = unfolded == index ? nil : index
+            onResize()
+        case .app(let index):
+            if let unfolded { onOpen(rows[unfolded].project, apps[index]) }
+        }
     }
 }

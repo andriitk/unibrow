@@ -54,8 +54,8 @@ enum AppDialogs {
             detail: path, primary: .init("OK"))
     }
 
-    static func couldNotOpenTerminal(_ problem: String) -> UnibrowDialog {
-        UnibrowDialog(mark: .problem, title: "Could not open a terminal", message: problem, primary: .init("OK"))
+    static func couldNotOpen(_ app: String, _ problem: String) -> UnibrowDialog {
+        UnibrowDialog(mark: .problem, title: "Could not open \(app)", message: problem, primary: .init("OK"))
     }
 
     // MARK: Other copies

@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import UnibrowCore
 
-/// The Projects submenu: one line per folder Claude Code was used in, the newest first (``ProjectRows``). A click
-/// opens a terminal with Claude Code there. It is filled when it opens and stays as it is until it closes.
+/// The Projects submenu: one line per project of the user's sessions, the newest first (``ProjectRows``). A click shows
+/// the apps it can be opened in; with only one, it opens at once. It is filled when it opens and stays as it is until it closes.
 @MainActor
 final class ProjectsMenu: NSObject, NSMenuDelegate {
     /// One line, as plain data.
@@ -32,7 +32,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         item.submenu = menu
-        item.toolTip = "Folders you used Claude Code in. Choose one to open Claude Code there in a terminal."
+        item.toolTip = "The projects of your Claude Code sessions. Choose one, then the app to open it in."
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -43,7 +43,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
             // Every folder vanished since the main menu opened.
             entry.isEnabled = false
         } else {
-            entry.view = ProjectRowsView(rows: rows) { [weak self] in self?.open($0) }
+            entry.view = ProjectRowsView(rows: rows, apps: list.apps()) { [weak self] in self?.open($0, in: $1) }
         }
         menu.addItem(entry)
     }
@@ -57,30 +57,32 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
     }
 
     /// A menu does not close by itself on a click in a view.
-    private func open(_ project: ClaudeProject) {
+    private func open(_ project: ClaudeProject, in app: ProjectApp) {
         (menu.supermenu ?? menu).cancelTracking()
-        Task { await list.open(project) }
+        Task { await list.open(project, in: app) }
     }
 }
 
-/// The rows in the menu, with the keys a menu has: up, down, Return and Space.
+/// The rows in the menu, with the keys a menu has: up, down, Return and Space. Grows while the apps of a short list
+/// show; the menu follows its size.
 final class ProjectRowsView: NSHostingView<ProjectRows> {
-    private let rows: [ProjectsMenu.Row]
-    let selection = ProjectSelection()
-    private let onOpen: (ClaudeProject) -> Void
+    let choice: ProjectChoice
 
-    init(rows: [ProjectsMenu.Row], onOpen: @escaping (ClaudeProject) -> Void) {
-        self.rows = rows
-        self.onOpen = onOpen
-        super.init(rootView: ProjectRows(rows: rows, selection: selection, onOpen: onOpen))
-        frame = NSRect(origin: .zero, size: ProjectRows.size(for: rows))
+    init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp) -> Void) {
+        choice = ProjectChoice(rows: rows, apps: apps, onOpen: onOpen)
+        super.init(rootView: ProjectRows(choice: choice))
+        frame = NSRect(origin: .zero, size: ProjectRows.size(for: choice))
+        choice.onResize = { [weak self] in
+            guard let self else { return }
+            setFrameSize(ProjectRows.size(for: choice))
+        }
     }
 
     @available(*, unavailable)
-    required init(rootView: ProjectRows) { fatalError("init(rows:onOpen:)") }
+    required init(rootView: ProjectRows) { fatalError("init(rows:apps:onOpen:)") }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(rows:onOpen:)") }
+    required init?(coder: NSCoder) { fatalError("init(rows:apps:onOpen:)") }
 
     override var acceptsFirstResponder: Bool { true }
 
@@ -91,15 +93,11 @@ final class ProjectRowsView: NSHostingView<ProjectRows> {
 
     override func keyDown(with event: NSEvent) {
         switch event.specialKey {
-        case .downArrow: selection.move(1, count: rows.count)
-        case .upArrow: selection.move(-1, count: rows.count)
-        case .carriageReturn, .enter: openSelected()
+        case .downArrow: choice.move(1)
+        case .upArrow: choice.move(-1)
+        case .carriageReturn, .enter: choice.activateSelected()
         default:
-            if event.charactersIgnoringModifiers == " " { openSelected() } else { super.keyDown(with: event) }
+            if event.charactersIgnoringModifiers == " " { choice.activateSelected() } else { super.keyDown(with: event) }
         }
-    }
-
-    private func openSelected() {
-        if let index = selection.index { onOpen(rows[index].project) }
     }
 }
