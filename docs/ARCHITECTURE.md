@@ -623,7 +623,9 @@ the last used first. A click unfolds the apps it can be opened in under it
 (`ProjectChoice`). A submenu grows to the whole
 screen (AppKit does not ask `confinementRect` for one), so the rows are one
 view that shows ten and a half and scrolls (`ProjectRows`); it handles the
-arrow keys, Return and Space itself.
+arrow keys, Return and Space itself. Tooltips set inside a menu do not show in
+an app that is not active, so the project's whole path stands beside the menu
+in a small panel of ours (`MenuTip`).
 
 **The list** (`RecentProjects`) has one source, the sessions, as on the iPhone:
 for every `<config>/projects/<folder>/` the first line with a `cwd` in the

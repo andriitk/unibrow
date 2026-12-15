@@ -18,6 +18,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
         var project: ClaudeProject
         var title: String
         var mark: Mark
+        /// The whole path, shown beside the menu while the line is lit.
         var help: String
     }
 
@@ -48,11 +49,16 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
         menu.addItem(entry)
     }
 
+    /// The menu may keep the view until it opens again: its tip must not stay behind.
+    func menuDidClose(_ menu: NSMenu) {
+        (menu.items.first?.view as? ProjectRowsView)?.choice.selected = nil
+    }
+
     static func rows(for projects: [ClaudeProject], home: String) -> [Row] {
         zip(projects, ClaudeProject.titles(for: projects.map(\.path), home: home)).map { project, title in
             Row(
                 project: project, title: title, mark: project.kind == .repository ? .gitHub : .folder,
-                help: ClaudeProject.displayPath(project.path, home: home))
+                help: ClaudeProject.fullPath(project.path))
         }
     }
 
@@ -69,6 +75,9 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
 /// show; the menu follows its size.
 final class ProjectRowsView: NSHostingView<ProjectRows> {
     let choice: ProjectChoice
+    let tip = MenuTip()
+    /// The list's clip view, watched so that the tip stays level with its line while the list scrolls.
+    private weak var watched: NSClipView?
 
     init(rows: [ProjectsMenu.Row], apps: [ProjectApp], onOpen: @escaping (ClaudeProject, ProjectApp?) -> Void) {
         choice = ProjectChoice(rows: rows, apps: apps, onOpen: onOpen)
@@ -78,6 +87,7 @@ final class ProjectRowsView: NSHostingView<ProjectRows> {
             guard let self else { return }
             setFrameSize(ProjectRows.size(for: choice))
         }
+        choice.onSelect = { [weak self] in self?.updateTip() }
     }
 
     @available(*, unavailable)
@@ -91,6 +101,30 @@ final class ProjectRowsView: NSHostingView<ProjectRows> {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         window?.makeFirstResponder(self)
+        if window == nil { tip.hide() }
+    }
+
+    @objc private func updateTip() {
+        guard let window, let line = choice.selected, let index = choice.lines.firstIndex(of: line) else {
+            return tip.hide()
+        }
+        // Lines are equally tall; the list may be scrolled. A line the keys reached past the edge is about to scroll to it.
+        let clip = Self.scrollView(in: self)?.contentView
+        if let clip, clip !== watched {
+            watched = clip
+            clip.postsBoundsChangedNotifications = true
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(updateTip), name: NSView.boundsDidChangeNotification, object: clip)
+        }
+        let scrolled = clip?.bounds.minY ?? 0
+        let top = min(max(CGFloat(index) * ProjectRows.rowHeight - scrolled, 0), bounds.height - ProjectRows.rowHeight)
+        let y = isFlipped ? top : bounds.height - top - ProjectRows.rowHeight
+        let rect = NSRect(x: 0, y: y, width: bounds.width, height: ProjectRows.rowHeight)
+        tip.show(choice.help(for: line), beside: window.frame, line: window.convertToScreen(convert(rect, to: nil)))
+    }
+
+    private static func scrollView(in view: NSView) -> NSScrollView? {
+        (view as? NSScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
 
     override func keyDown(with event: NSEvent) {

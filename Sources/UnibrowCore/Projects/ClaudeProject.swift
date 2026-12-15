@@ -49,6 +49,9 @@ public struct ClaudeProject: Sendable, Equatable {
         oneLine(ToolSummary.abbreviatingHome(path, home: home))
     }
 
+    /// The whole path, nothing shortened and nothing invisible in it.
+    public static func fullPath(_ path: String) -> String { oneLine(path) }
+
     /// The folder's name, safe to show.
     public static func displayName(_ path: String) -> String { shown((path as NSString).lastPathComponent) }
 

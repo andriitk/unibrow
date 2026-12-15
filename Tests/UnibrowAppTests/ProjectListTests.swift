@@ -111,7 +111,7 @@ struct ProjectListTests {
         #expect(submenu.items.count == 1)
         #expect(view.choice.rows.map(\.title) == ["shop", "notes"])
         #expect(view.choice.rows.map(\.mark) == [.gitHub, .folder])
-        #expect(view.choice.rows.map(\.help) == ["~/shop", "~/notes"])
+        #expect(view.choice.rows.map(\.help) == ["shop", "notes"].map(world.path), "the whole path")
         #expect(GitHubMark.image.isTemplate && GitHubMark.image.representations.count == 1)
     }
 
@@ -203,6 +203,19 @@ struct ProjectListTests {
         #expect(apps.first { $0.id == "com.apple.Terminal" }?.kind == .terminal)
         #expect(Set(apps.map(\.id)).count == apps.count)
         #expect(!apps.contains { $0.id == "com.apple.finder" })
+    }
+
+    @Test("The tip stands beside the menu, level with the line, on the side with more room, and stays on screen")
+    func tipPlace() {
+        let screen = NSRect(x: 0, y: 0, width: 1500, height: 900), size = NSSize(width: 300, height: 30)
+        func frame(_ menu: NSRect, lineY: CGFloat) -> NSRect {
+            let line = NSRect(x: menu.minX, y: lineY, width: menu.width, height: 24)
+            return MenuTip.frame(size: size, beside: menu, line: line, screen: screen)
+        }
+        let right = NSRect(x: 900, y: 400, width: 200, height: 250), left = NSRect(x: 300, y: 0, width: 200, height: 250)
+        #expect(frame(right, lineY: 500) == NSRect(x: 592, y: 497, width: 300, height: 30))
+        #expect(frame(left, lineY: 100).minX == 508)
+        #expect(frame(left, lineY: -10).minY == 0)
     }
 
     @Test("The arrow keys walk projects and apps and stop at the ends; Return unfolds, then opens")

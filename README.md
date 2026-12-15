@@ -249,7 +249,8 @@ The menu also has:
 
 - **Projects**: the projects you worked on with Claude Code, the last used
   first; scroll for the older ones. GitHub's mark stands for a repository, a
-  folder for anything else. Click one and choose where to open it:
+  folder for anything else. Point at one to see its whole path. Click it and
+  choose where to open it:
   - a terminal you have (Terminal, iTerm, Ghostty…) opens there with `claude`
     running, as if you had typed it yourself;
   - an editor you have (Cursor, VS Code, PyCharm…) opens the project, and you

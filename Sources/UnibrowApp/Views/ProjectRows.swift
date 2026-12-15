@@ -88,9 +88,8 @@ struct ProjectRows: View {
                 .rotationEffect(.degrees(isUnfolded ? 90 : 0))
                 .opacity(isUnfolded || choice.selected == line ? 0.8 : 0.35)
         }
-        .help(row.help)
         .accessibilityLabel("\(row.title), \(row.mark.label)")
-        .accessibilityHint("Shows the apps to open it in")
+        .accessibilityHint("\(row.help). Shows the apps to open it in")
         .accessibilityValue(isUnfolded ? "Expanded" : "Collapsed")
     }
 
@@ -103,7 +102,6 @@ struct ProjectRows: View {
         } trailing: {
             EmptyView()
         }
-        .help(app.help)
         .accessibilityLabel("Open in \(app.name)")
         .accessibilityHint(app.help)
     }
@@ -114,7 +112,7 @@ struct ProjectRows: View {
         } trailing: {
             EmptyView()
         }
-        .help("Choose any app. It stays in the list.")
+        .accessibilityHint(choice.help(for: line))
     }
 
     private func button(
@@ -182,12 +180,15 @@ final class ProjectChoice {
 
     let rows: [ProjectsMenu.Row]
     let apps: [ProjectApp]
-    var selected: Line?
+    var selected: Line? {
+        didSet { if selected != oldValue { onSelect() } }
+    }
     /// The project whose apps show.
     private(set) var unfolded: Int?
     /// Counts the moves by key: only those scroll the list.
     private(set) var keyMoves = 0
     @ObservationIgnored var onResize: () -> Void = {}
+    @ObservationIgnored var onSelect: () -> Void = {}
     /// Without an app: the user wants another one.
     private let onOpen: (ClaudeProject, ProjectApp?) -> Void
 
@@ -201,6 +202,15 @@ final class ProjectChoice {
     var lines: [Line] {
         rows.indices.flatMap { index in
             [.project(index)] + (index == unfolded ? apps.indices.map(Line.app) + [.otherApp] : [])
+        }
+    }
+
+    /// What the tip beside the menu says about a line.
+    func help(for line: Line) -> String {
+        switch line {
+        case .project(let index): rows[index].help
+        case .app(let index): apps[index].help
+        case .otherApp: "Choose any app. It stays in the list."
         }
     }
 
