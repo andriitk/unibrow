@@ -121,19 +121,22 @@ private struct ProjectHeader: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            ProjectMark(projectRoot: projectRoot)
-            Text(name)
-                .font(.system(size: 11, weight: .semibold))
-                .lineLimit(1)
-            if count > 1 {
-                Text("(\(count))")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.45))
+            HStack(spacing: 6) {
+                ProjectMark(projectRoot: projectRoot)
+                Text(name)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                if count > 1 {
+                    Text("(\(count))")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.ink(0.45))
+                }
             }
+            .glassHeading()
             Spacer(minLength: 0)
         }
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.ink(0.55))
         .padding(.horizontal, 4)
     }
 }
@@ -155,7 +158,7 @@ private struct WindowFocusHint: View {
                     .foregroundStyle(.white)
                 Text("Allow Accessibility once and the app chip opens the session's own window, even with many windows open.")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Button("Not Now", action: onDismiss)
@@ -168,6 +171,7 @@ private struct WindowFocusHint: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassPlate(14)
     }
 }
 
@@ -181,6 +185,7 @@ struct NoticeSection: View {
     let model: any NotchHost
     let kind: Kind
     var showsClear = true
+    @Environment(\.notchMarks) private var marks
 
     private var items: [FinishedSession] {
         kind == .update ? model.finished.updateItems : model.finished.finishedItems
@@ -189,15 +194,20 @@ struct NoticeSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text(kind == .update ? "Updates" : "Finished")
-                    .font(.system(size: 11, weight: .semibold))
-                Text(kind == .update ? "still working" : "nothing to do")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.35))
+                HStack(spacing: 6) {
+                    MarkView(mark: marks[kind == .update ? .working : .finished], isActive: true)
+                    Text(kind == .update ? "Updates" : "Finished")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text(kind == .update ? "still working" : "nothing to do")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.ink(0.35))
+                }
+                .glassHeading()
                 Spacer(minLength: 0)
                 if showsClear {
                     Button("Clear") { model.clearFinished() }
                         .buttonStyle(.pill(.quiet))
+                        .glassPlate(12)
                         .hoverLabel("Dismiss all updates and finished sessions")
                 }
             }
@@ -258,7 +268,7 @@ private struct FinishedRow: View {
                 if let summary = notice.summary {
                     Text(summary)
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink(0.55))
                         .lineLimit(2)
                 }
             }
@@ -277,6 +287,7 @@ private struct FinishedRow: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(.white.opacity(isHovered ? 0.06 : 0.03))
         )
+        .glassPlate(10)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .onHover { isHovered = $0 }

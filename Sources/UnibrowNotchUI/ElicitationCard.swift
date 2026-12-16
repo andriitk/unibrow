@@ -89,7 +89,7 @@ struct ElicitationCard: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                     Text("\(reason) Answer it in \(context.hostAppName).")
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.ink(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.system(size: 11))
@@ -107,7 +107,7 @@ struct ElicitationCard: View {
                     )
                     .font(.system(size: 10.5, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(left <= 20 ? Color.orange : .white.opacity(0.45))
+                    .foregroundStyle(left <= 20 ? AnyShapeStyle(.orange) : AnyShapeStyle(.ink(0.45)))
                     .hoverLabel("Claude Code shows no dialog while this card waits. When the countdown ends, the request goes to its own dialog in \(context.hostAppName).")
                 }
             }
@@ -184,7 +184,7 @@ struct ElicitationCard: View {
             HStack(spacing: 4) {
                 Text(field.title)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.ink(0.8))
                     .lineLimit(2)
                 if field.isRequired {
                     Text("*")
@@ -195,7 +195,7 @@ struct ElicitationCard: View {
                 if field.isSensitive {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.ink(0.45))
                         .hoverLabel("Hidden while you type")
                 }
             }
@@ -205,7 +205,7 @@ struct ElicitationCard: View {
             if let description = field.description {
                 Text(description)
                     .font(.system(size: 10.5))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.ink(0.45))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let error {
@@ -228,7 +228,7 @@ struct ElicitationCard: View {
             )) {
                 Text("Yes")
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.ink(0.7))
             }
             .toggleStyle(.switch)
             .controlSize(.mini)

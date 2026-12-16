@@ -23,9 +23,9 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
     }
 
     /// The line of the main menu; long-lived, so a rebuilt menu keeps its submenu.
-    let item = NSMenuItem(title: "Projects", action: nil, keyEquivalent: "")
+    let item = NSMenuItem(title: "Claude Code Projects", action: nil, keyEquivalent: "")
     private let list: ProjectList
-    private let menu = NSMenu(title: "Projects")
+    private let menu = NSMenu(title: "Claude Code Projects")
 
     init(list: ProjectList) {
         self.list = list
@@ -33,6 +33,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         item.submenu = menu
+        StatusMenu.show("folder", on: item)
         item.toolTip = "The projects of your Claude Code sessions. Choose one, then the app to open it in."
     }
 

@@ -27,6 +27,17 @@ final class NotchPanelController {
             .environment(\.beginTyping, BeginTypingAction { [weak self] in self?.beginTyping() })
             .environment(\.notchArtwork, artwork)
         panel.contentView = FirstMouseHostingView(rootView: root)
+        followLook()
+    }
+
+    /// The menu's choices, now and whenever one changes.
+    private func followLook() {
+        withObservationTracking {
+            state.look = model.islandLook
+            state.marks = model.marks
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followLook() }
+        }
     }
 
     // MARK: - Keyboard

@@ -89,6 +89,21 @@ public struct ClaudeConfigFolder: Sendable, Hashable {
 
     var transcripts: String { path + "/projects" }
 
+    /// Its transcripts, a folder per project.
+    public var projects: URL { URL(filePath: transcripts, directoryHint: .isDirectory) }
+
+    /// The folders of the accounts in `home`: `~/.claude`, and what people name beside it for another account
+    /// (`~/.claude-work`). Only those with transcripts.
+    public static func accounts(home: URL) -> [ClaudeConfigFolder] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: home.path(percentEncoded: false))) ?? []
+        return names.filter { $0.hasPrefix(".claude") }.sorted()
+            .map { ClaudeConfigFolder(settingsFile: home.appending(path: $0).appending(path: "settings.json")) }
+            .filter { folder in
+                var isFolder: ObjCBool = false
+                return FileManager.default.fileExists(atPath: folder.transcripts, isDirectory: &isFolder) && isFolder.boolValue
+            }
+    }
+
     private static func trimmed(_ path: String) -> String {
         path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
     }

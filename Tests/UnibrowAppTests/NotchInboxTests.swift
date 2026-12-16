@@ -20,9 +20,11 @@ struct NotchInboxTests {
         var arrivals: [NotchInbox.Arrival] = []
         private var pump: Task<Void, Never>?
 
-        init(arrivalTime: @escaping () -> Date = Date.init) throws {
+        init(
+            arrivalTime: @escaping () -> Date = Date.init, taskOutputs: URL = URL(filePath: "/nonexistent")
+        ) throws {
             server = ApprovalServer(path: path)
-            inbox = NotchInbox(server: server, arrivalTime: arrivalTime)
+            inbox = NotchInbox(server: server, arrivalTime: arrivalTime, taskOutputs: taskOutputs)
             try server.start()
             inbox.onRequestClosed = { [weak self] in self?.closed.append($0.id) }
             pump = Task { [weak self, events = server.events] in
@@ -63,6 +65,49 @@ struct NotchInboxTests {
             #expect(await NotchInboxTests.eventually { self.inbox.queue.count == count + 1 })
             return (hook, try #require(inbox.queue.requests.last))
         }
+    }
+
+    @Test("A task or an agent that started before the app has its age from Claude Code's files")
+    func ageFromFiles() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ubi-tasks-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let outputs = folder.appending(path: "tmp"), transcript = folder.appending(path: "-p/s1.jsonl")
+        let tasks = outputs.appending(path: "-p/s1/tasks"), agents = folder.appending(path: "-p/s1/subagents")
+        for path in [tasks, agents] { try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true) }
+        let hourAgo = Date(timeIntervalSince1970: (Date.now.timeIntervalSince1970 - 3600).rounded())
+        func file(_ url: URL, _ date: Date) throws {
+            try Data("{}".utf8).write(to: url)
+            try FileManager.default.setAttributes([.creationDate: date, .modificationDate: date], ofItemAtPath: url.path)
+        }
+        try file(tasks.appending(path: "old.output"), hourAgo)
+        try file(tasks.appending(path: "seen.output"), hourAgo)
+        try file(agents.appending(path: "agent-a1.meta.json"), hourAgo)
+
+        let rig = try Rig(taskOutputs: outputs)
+        defer { rig.tearDown() }
+        func message(_ event: HookEvent, _ more: [String: JSONValue]) -> HookMessage {
+            let common: [String: JSONValue] = [
+                "session_id": .string("s1"), "cwd": .string("/tmp/repo"), "transcript_path": .string(transcript.path),
+            ]
+            return HookMessage(event: event, payload: .object(common.merging(more) { $1 }))
+        }
+        try await rig.post(message(.postToolUse, [
+            "tool_name": .string("Bash"), "tool_response": .object(["backgroundTaskId": .string("seen")]),
+        ]))
+        func task(_ id: String, _ type: String) -> JSONValue {
+            .object(["id": .string(id), "type": .string(type), "status": .string("running")])
+        }
+        let stop = message(.stop, ["background_tasks": .array([
+            task("a1", "subagent"), task("old", "shell"), task("seen", "shell"), task("none", "shell"),
+            task("../old", "shell"),
+        ])])
+        try await rig.post(stop)
+        let notice = try #require(
+            FinishedSession(stopPayload: HookPayload(raw: stop.payload), subagents: rig.inbox.subagents))
+        let rows = Dictionary(uniqueKeysWithValues: rig.inbox.subagents.rows(for: notice).map { ($0.id, $0.startedAt) })
+        #expect(rows["a1"] == hourAgo && rows["old"] == hourAgo)
+        #expect(try #require(rows["seen"] ?? nil) > hourAgo.addingTimeInterval(3000), "what the app saw itself stays")
+        #expect(rows["none"] == .some(nil) && rows["../old"] == .some(nil))
     }
 
     static func eventually(_ condition: () -> Bool) async -> Bool {

@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 @testable import UnibrowApp
 import UnibrowCore
+import UnibrowNotchUI
 
 /// The menu's notices row, drawn. With `UNIBROW_DIALOG_SHOTS` set to a folder, the drawings are saved there as PNG
 /// files at 2x, between the rows that surround it in the menu.
@@ -17,7 +18,7 @@ struct NoticeFilterRowTests {
         NoticeFilterRow(filter: filter, cutout: cutout, showsLastKindHint: hint, hovered: hovered, onToggle: { _ in })
     }
 
-    @Test("The row has one size whatever is on, and the menu is no wider for it")
+    @Test("The row has one size whatever is on, and fits the panel")
     func oneSize() {
         let all = size(row(.all))
         for filter in NoticeFilterTests.every {
@@ -25,32 +26,41 @@ struct NoticeFilterRowTests {
             #expect(size(row(filter, cutout: .island)) == all, "\(filter.kinds) on an island")
             #expect(size(row(filter, hint: true)) == all, "\(filter.kinds) with the hint")
         }
-        let grid = ActivityGrid(
-            snapshot: ActivitySnapshot(days: [:], firstDay: nil), now: .now, calendar: .current, weeks: StatusMenu.weeks)
-        #expect(all.width <= size(ActivityGridView(grid: grid)).width)
+        #expect(all.width <= SettingsPanel.width)
     }
 
-    /// A stand-in for the menu: the rows around the real one, on the colours measured in a real menu.
-    private func menu(_ middle: NoticeFilterRow, dark: Bool) -> some View {
-        func line(_ title: String, tick: Bool = false, dim: Bool = false) -> some View {
-            HStack(spacing: 0) {
-                Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).opacity(tick ? 1 : 0)
-                    .frame(width: 31)
-                Text(title).font(.system(size: 13)).foregroundStyle(dim ? .tertiary : .primary)
+    @Test("The look row fits the panel")
+    func lookRowFits() {
+        for look in IslandLook.allCases {
+            for cutout in [ScreenCutout.notch, .island, .none] {
+                let width = size(IslandLookRow(selected: look, cutout: cutout, onPick: { _ in })).width
+                #expect(width <= SettingsPanel.width, "\(look), \(cutout)")
             }
-            .frame(height: 22)
         }
-        return VStack(alignment: .leading, spacing: 0) {
-            line("No pending approvals", dim: true)
-            line("Pause (ask in Terminal)")
-            line("Play Sound", tick: true)
-            SoundPickerRow(selected: .system, onPick: { _ in })
-            middle
-            line("Exact Window Focus")
-        }
-        .padding(.vertical, 6)
-        .background(dark ? Color(white: 0.125) : Color(white: 0.96))
-        .environment(\.colorScheme, dark ? .dark : .light)
+    }
+
+    @Test("The sounds fit the panel", arguments: NotchSound.allCases)
+    func soundsFit(_ sound: NotchSound) {
+        #expect(size(SoundPickerRow(selected: sound) { _ in }).width <= SettingsPanel.width)
+    }
+
+    /// The panel on the colours measured in a real menu.
+    private func panel(_ values: SettingsPanel.Values, dark: Bool) -> some View {
+        SettingsPanel(values: values) { _ in }
+            .background(dark ? Color(white: 0.125) : Color(white: 0.96))
+            .environment(\.colorScheme, dark ? .dark : .light)
+    }
+
+    @Test("The panel keeps its size whatever is chosen")
+    func panelSize() {
+        var off = SettingsPanel.Values(look: .clear)
+        let size = size(panel(off, dark: true))
+        off.isPaused = true
+        off.playsSound = false
+        off.windowFocus = true
+        off.marks.choose(NotchMark.all(.failed)[3])
+        off.sound = .powerUp
+        #expect(self.size(panel(off, dark: true)) == size)
     }
 
     @Test("Saves the drawings when asked to", .enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
@@ -71,12 +81,22 @@ struct NoticeFilterRowTests {
         ]
         for (name, row) in rows {
             for dark in [false, true] {
-                let renderer = ImageRenderer(content: menu(row, dark: dark))
+                let renderer = ImageRenderer(
+                    content: row.padding(14).background(dark ? Color(white: 0.125) : Color(white: 0.96))
+                        .environment(\.colorScheme, dark ? .dark : .light))
                 renderer.scale = 2
                 let tiff = try #require(renderer.nsImage?.tiffRepresentation)
                 let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
                 try png.write(to: folder.appending(path: "\(name)-\(dark ? "dark" : "light").png"))
             }
+        }
+        var chosen = SettingsPanel.Values(sound: .powerUp, look: .smoke, windowFocus: true, launchAtLogin: true)
+        chosen.marks.choose(NotchMark.all(.needsYou)[2])
+        for dark in [false, true] {
+            let renderer = ImageRenderer(content: panel(chosen, dark: dark))
+            renderer.scale = 2
+            let png = NSBitmapImageRep(cgImage: try #require(renderer.cgImage)).representation(using: .png, properties: [:])
+            try #require(png).write(to: folder.appending(path: "9-settings-\(dark ? "dark" : "light").png"))
         }
     }
 }

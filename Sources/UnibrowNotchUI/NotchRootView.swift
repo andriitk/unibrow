@@ -28,6 +28,11 @@ public struct NotchRootView: View {
     private var mode: IslandMode { model.islandMode(isExpanded: island.isExpanded) }
 
     @Environment(\.notchArtwork) private var artwork
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private var look: IslandLook {
+        IslandLook.shown(island.look, mode: mode, reduceTransparency: reduceTransparency)
+    }
 
     /// A wing's width, set by the artwork.
     private var wing: CGFloat { artwork.wingWidth }
@@ -55,6 +60,7 @@ public struct NotchRootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .coordinateSpace(.named(canvasSpace))
             .environment(\.colorScheme, .dark)
+            .environment(\.notchMarks, island.marks)
             .animation(.spring(response: 0.38, dampingFraction: 0.8), value: mode)
             .animation(.spring(response: 0.32, dampingFraction: 0.85), value: model.queue.count)
             .animation(.spring(response: 0.32, dampingFraction: 0.85), value: model.finished.count)
@@ -75,9 +81,11 @@ public struct NotchRootView: View {
             .hoverLabelHost()
             .frame(width: width - 2 * shoulder)
             .padding(.horizontal, shoulder)
-            .background(.black, in: shape)
+            .environment(\.islandLook, look)
+            .background { IslandGround(shape: shape, look: look, bandHeight: island.bandHeight) }
             .clipShape(shape)
-            .shadow(color: .black.opacity(mode == .expanded ? 0.45 : 0), radius: 18, y: 8)
+            // Glass brings its own; through it, this one would fall from every word.
+            .shadow(color: .black.opacity(mode == .expanded && look == .black ? 0.45 : 0), radius: 18, y: 8)
             .opacity(mode == .hidden ? 0 : 1)
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named(canvasSpace))
@@ -178,7 +186,9 @@ public struct NotchRootView: View {
 
             Group {
                 if let indicator = model.indicator {
-                    IndicatorBadge(indicator: indicator)
+                    IndicatorBadge(
+                        item: NotchStatusItem(status: indicator.status, count: model.statusCounts[indicator.status] ?? 0),
+                        isActive: mode.band == .ears)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -199,7 +209,7 @@ private struct ElicitationPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(request.projectName) · \(elicitation.serverName)")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                     .lineLimit(1)
                 Text(elicitation.message.isEmpty ? "An MCP server asks for input" : elicitation.message)
                     .font(.system(size: 12))
@@ -221,7 +231,7 @@ private struct FinishedPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(notice.projectName) · \(notice.isUpdate ? "Update" : "Done")")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(notice.updateLine ?? notice.summary ?? "Claude finished and is waiting for you")
                     .font(.system(size: 12))
                     .foregroundStyle(.white)
@@ -242,7 +252,7 @@ private struct AlertPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(alert.projectName)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(alert.headline)
                     .font(.system(size: 12))
                     .foregroundStyle(.white)
@@ -273,7 +283,7 @@ private struct PeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(request.projectName) · \(summary.title)")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(summary.headline)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.white)
@@ -285,52 +295,47 @@ private struct PeekRow: View {
     }
 }
 
-/// The right wing: a capsule with the count, ✓, ! or the update mark.
+/// The right wing: the state's mark and how many, in its colour.
 private struct IndicatorBadge: View {
-    let indicator: NotchIndicator
+    let item: NotchStatusItem
+    /// The wing shows; while the words do, it only waits under them.
+    let isActive: Bool
+    @Environment(\.notchMarks) private var marks
 
     var body: some View {
-        label
-            .font(.system(size: 11, weight: .bold, design: .rounded))
-            .monospacedDigit()
-            .foregroundStyle(.black)
-            .padding(.horizontal, 7)
-            .frame(minWidth: 20, minHeight: 18)
-            .background(tint, in: Capsule())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibility)
-    }
-
-    @ViewBuilder private var label: some View {
-        switch indicator {
-        case .waiting(let count): Text("\(count)").contentTransition(.numericText())
-        case .failure: Text("!")
-        case .done: Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy))
-        case .update: Image(systemName: "ellipsis").font(.system(size: 9, weight: .heavy))
+        HStack(spacing: 4) {
+            MarkView(mark: marks[item.status], isActive: isActive, arrival: item)
+            Text("\(item.count)")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText())
         }
-    }
-
-    private var tint: Color {
-        switch indicator {
-        case .waiting: .orange
-        // The red of a failed session's card (`AlertSection`).
-        case .failure: Color(red: 1, green: 0.35, blue: 0.32)
-        case .done: .green
-        case .update: NotchIndicator.updateTint
-        }
+        .foregroundStyle(item.status.tint)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibility)
     }
 
     private var accessibility: String {
-        switch indicator {
-        case .waiting(let count): count == 1 ? "1 item needs you" : "\(count) items need you"
-        case .failure: "A session failed"
-        case .done: "A session finished"
-        case .update: "Claude Code replied; background work goes on"
+        switch item.status {
+        case .needsYou: item.count == 1 ? "1 item needs you" : "\(item.count) items need you"
+        case .failed: item.count == 1 ? "A session failed" : "\(item.count) sessions failed"
+        case .finished: item.count == 1 ? "A session finished" : "\(item.count) sessions finished"
+        case .working: "Claude Code replied; background work goes on"
         }
     }
 }
 
 extension NotchIndicator {
+    var status: NotchStatus {
+        switch self {
+        case .waiting: .needsYou
+        case .failure: .failed
+        case .done: .finished
+        case .update: .working
+        }
+    }
+
     /// The calm blue of an update: lower than green, nothing to do.
     static let updateTint = Color(red: 0.36, green: 0.62, blue: 1)
 }

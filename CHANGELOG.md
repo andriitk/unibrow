@@ -26,18 +26,38 @@ Unibrow comes to the iPhone.
   `rebuild-index`, and `status` shows the iPhone link.
 - A dialog can show a picture under its message (drawn pixel for pixel when
   asked, for a code to scan) and a link that opens in the default browser.
-- **Projects** in the menu: the projects you worked on with Claude Code, last
+- **Claude Code Projects** in the menu: the projects you worked on, last
   used first, with GitHub's mark for repositories. Click one and choose one of
   your terminals, which starts Claude Code there, one of your editors, or any
   other app.
-- **Show in the Notch** in the menu: choose which notices show, by colour:
+- A symbol before every line of the menu, and the Activity grid in line with
+  them.
+- **Settings** in the menu: one panel with everything there is to choose, in
+  place of a long list. Point at it, click, and it stays open.
+- **Show in the Notch** in Settings: choose which notices show, by colour:
   needs input, failed, updates, finished. One kind always stays on, and
   requests always show.
 - **Any curl command**: for `curl` and network lookups, **Always** can allow
   every call of the program, not only the exact line.
+- **A mark for each state** in the notch, in place of the dots and the badge:
+  a globe turns while agents work, a question waits for you, a world cracks
+  when a session fails, an orbit closes into a check when one finishes. **Marks** in
+  Settings has five for each state. The closed notch now says how many, whatever the
+  state.
+- **Open Notch** in Settings, on macOS 26 and later: the open list in black,
+  **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch and the
+  Island stay black. With Reduce Transparency on, so does the list.
+- **Activity** counts every account on the host (`~/.claude`,
+  `~/.claude-work`, …) and tokens: the last half year's above the grid, a day's on
+  the card under the grid, subagents included, with a bar for **Input** and
+  **Output**. **Weekly** and **Cumulative** show the same half year as a bar per week.
 
 ### Changed
 
+- **Activity** reads only what is new in Claude Code's history when the app
+  starts. Before, every start read all of it again, which took seconds of work
+  and a lot of memory with a long history. The first start of this version
+  reads it once more, for the tokens.
 - **Always** shows what it allows before you allow it: in words and as the
   rule, for this session or this project. Before, it could turn on "accept all
   edits" without saying so.
@@ -75,8 +95,9 @@ Unibrow comes to the iPhone.
   becomes a finish.
 - Each background task an update waits on (a shell Claude Code left
   running) has its own line too, after the agents: a small terminal, `Bash`,
-  what it is for or its command, a spinner and its age. Hover it for the
-  whole command.
+  what it is for or its command, a spinner and its age, also when it started
+  before Unibrow did. The spinners and ages stand in one column. Hover a row
+  for the whole command.
 - A card names its project by the folder the session started in, not the
   folder it moved to later.
 

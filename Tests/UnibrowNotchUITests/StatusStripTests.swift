@@ -82,16 +82,6 @@ struct StatusStripTests {
         #expect(host.finished.items.allSatisfy { $0.updateLine == nil })
     }
 
-    @Test("The working spinner cycles Claude Code's asterisks forth and back")
-    func spinner() {
-        #expect(ClaudeSpinner.frames == ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"])
-        let start = Date(timeIntervalSinceReferenceDate: 0)
-        let seen = (0..<ClaudeSpinner.frames.count).map {
-            ClaudeSpinner.frame(at: start + (Double($0) + 0.5) * ClaudeSpinner.step)
-        }
-        #expect(seen == ClaudeSpinner.frames)
-    }
-
     @Test("The robot is a whole grid: every row as wide, only filled and empty cells")
     func robot() {
         #expect(RobotGlyph.rows.allSatisfy { $0.count == RobotGlyph.columns && $0.allSatisfy { "#.".contains($0) } })
@@ -128,6 +118,16 @@ struct StatusStripTests {
     func terminalGlyph() {
         #expect(TerminalGlyph.rows.count == RobotGlyph.rows.count)
         #expect(TerminalGlyph.rows.allSatisfy { $0.count == RobotGlyph.columns && $0.allSatisfy { "#.".contains($0) } })
+    }
+
+    @Test("Every age takes the same room, so the marks before them form one column")
+    func ageColumn() {
+        func width(_ seconds: Double?) -> CGFloat {
+            NSHostingView(rootView: SubagentAge(startedAt: seconds.map { Date.now.addingTimeInterval(-$0) })).fittingSize.width
+        }
+        let column = width(nil)
+        #expect(column > 10)
+        for seconds in [0, 8, 48, 180, 3540, 3700, 82_800] as [Double] { #expect(width(seconds) == column) }
     }
 
     @Test("An update shows five agents, then how many more")

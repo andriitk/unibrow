@@ -23,12 +23,6 @@ struct NoticeFilterRow: View {
     static let lastKindHint = "One kind stays on"
     private static let hintTime: Duration = .seconds(4)
 
-    /// Starts in the menu's title column, like the sound row and the activity grid (measured on macOS 27: 31 pt).
-    private static let leading: CGFloat = {
-        if #available(macOS 27, *) { return 31 }
-        return 14
-    }()
-
     /// `showsLastKindHint` starts it as after a click on the last kind (for a drawing).
     init(
         filter: NoticeFilter, cutout: ScreenCutout, showsLastKindHint: Bool = false, hovered: NoticeKind? = nil,
@@ -59,9 +53,6 @@ struct NoticeFilterRow: View {
             }
         }
         .fixedSize()
-        .padding(.leading, Self.leading)
-        .padding(.trailing, 14)
-        .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.title(cutout))
         .task(id: refusals) {

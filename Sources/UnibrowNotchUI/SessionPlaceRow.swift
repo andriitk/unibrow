@@ -47,7 +47,7 @@ struct SessionPlaceRow: View {
                 Text(CardHeader.age(from: since, to: timeline.date))
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .fixedSize()
             }
             .hoverLabel("At \(CardHeader.clock(since))")
@@ -64,11 +64,11 @@ struct SessionPlaceRow: View {
         HStack(spacing: 6) {
             if !truncatesProject {
                 ProjectMark(projectRoot: projectRoot)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink(0.55))
             }
             Text(projectName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.ink(0.9))
                 .lineLimit(1)
                 .fixedSize(horizontal: !truncatesProject, vertical: false)
                 .hoverLabel(Self.projectLabel(name: projectName, root: projectRoot))
@@ -121,7 +121,7 @@ struct AgentsLine: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.ink(0.55))
         .hoverLabel(agents.help)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(agents.help)
@@ -131,7 +131,7 @@ struct AgentsLine: View {
 /// An update's working agents, then its background tasks, one per row under its blue line:
 /// `↳ >_ Bash  Wait two minutes   ✻ 1m` for a task,
 /// `↳ 🤖 general-purpose  Notch states audit   ✻ 4m`. A running agent has
-/// the blue working spinner; one that waits on a shell says so instead.
+/// the working mark; one that waits on a shell says so instead.
 /// At most `maxShown` rows, then `+N more`; every agent is in the hover label.
 struct SubagentRows: View {
     let rows: [RunningSubagents.Row]
@@ -146,7 +146,7 @@ struct SubagentRows: View {
             if rows.count > Self.maxShown {
                 Text(Self.more(rows.count))
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .padding(.leading, 12)
             }
         }
@@ -158,25 +158,26 @@ struct SubagentRows: View {
 
 private struct SubagentRow: View {
     let row: RunningSubagents.Row
+    @Environment(\.notchMarks) private var marks
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "arrow.turn.down.right")
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(.ink(0.45))
             Group {
                 if row.kind == .task { TerminalGlyph() } else { RobotGlyph() }
             }
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.ink(0.55))
             Text(row.name)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.ink(0.8))
                 .lineLimit(1)
                 .fixedSize()
             if let description = row.description {
                 Text(description)
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink(0.5))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -184,27 +185,39 @@ private struct SubagentRow: View {
             if let note = row.waitingNote {
                 Text(note)
                     .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .lineLimit(1)
                     .fixedSize()
             } else {
-                ClaudeSpinner(isActive: true)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(NotchIndicator.updateTint)
+                MarkView(mark: marks[.working], isActive: true)
             }
-            if let startedAt = row.startedAt {
-                TimelineView(.periodic(from: .now, by: 30)) { timeline in
-                    Text(CardHeader.age(from: startedAt, to: timeline.date))
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.4))
-                        .fixedSize()
-                }
-            }
+            SubagentAge(startedAt: row.startedAt)
         }
         .hoverLabel(SubagentRows.label(row))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SubagentRows.label(row))
+    }
+}
+
+/// How long a row's work runs, at the right edge of a column as wide as the widest age, known or not: the marks
+/// before it stand one under the other.
+struct SubagentAge: View {
+    let startedAt: Date?
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            ForEach(["now", "59m", "23h"], id: \.self) { Text($0).hidden() }
+            if let startedAt {
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    Text(CardHeader.age(from: startedAt, to: timeline.date))
+                }
+            }
+        }
+        .font(.system(size: 10, weight: .medium, design: .rounded))
+        .monospacedDigit()
+        .foregroundStyle(.ink(0.4))
+        .lineLimit(1)
+        .fixedSize()
     }
 }
 

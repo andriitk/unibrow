@@ -101,7 +101,7 @@ private struct QuestionBlock: View {
                 if question.allowsMultipleAnswers {
                     Text("choose any")
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.ink(0.4))
                 }
             }
             Text(question.question)
@@ -149,7 +149,7 @@ private struct QuestionBlock: View {
                     customAnswer = nil
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.ink(0.4))
                 }
                 .buttonStyle(.plain)
                 .hoverLabel("Cancel your own answer")
@@ -198,7 +198,7 @@ struct OptionRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
                     .font(.system(size: 11))
-                    .foregroundStyle(isSelected ? Color.orange : .white.opacity(0.4))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.orange) : AnyShapeStyle(.ink(0.4)))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label)
                         .font(.system(size: 12, weight: .semibold))
@@ -206,7 +206,7 @@ struct OptionRow: View {
                     if let description, !description.isEmpty {
                         Text(description)
                             .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.ink(0.5))
                     }
                 }
                 .multilineTextAlignment(.leading)

@@ -42,7 +42,7 @@ what, and answer right there. The terminal keeps working exactly as before.
 | **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. One click jumps to that window. |
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
 | **Always, spelled out** | **Always** shows what it would allow, in words and as the rule, for this session or this project, before you allow it. |
-| **Your projects, one click away** | **Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
+| **Your projects, one click away** | **Claude Code Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
 | **Only the notices you want** | Choose by colour what shows in the notch: needs input, failed, updates, finished. Requests always show. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
@@ -233,21 +233,11 @@ Unibrow never takes a prompt away. Answer in the terminal and the card
 vanishes from the notch. Quit Unibrow (or pause it) and Claude Code asks in
 the terminal as it always did.
 
-### Menu bar settings
+### The menu
 
 Click the eyebrow in the menu bar:
 
-| Setting | Default | What it does |
-|---|---|---|
-| Pause (ask in Terminal) | off | Unibrow steps aside: every prompt and MCP request goes to the terminal (including ones already waiting in the notch) and nothing shows in the notch, alerts and finished notices included. The eyebrow closes its eyes. |
-| Play Sound | on | A short sound when Claude needs you. Pick it in the row under the setting: Tink (the system's), Pop, Chime, Drop, HUD or Power Up; a click plays it. Updates and finished notices are always silent. |
-| Show in the Notch (“Show in the Island” on a MacBook with a Dynamic Island) | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
-| Launch at Login | off | Start Unibrow with your Mac. |
-| Exact Window Focus | off | Jump to the session’s *own* window, not just its app. See below. |
-
-The menu also has:
-
-- **Projects**: the projects you worked on with Claude Code, the last used
+- **Claude Code Projects**: the projects you worked on, the last used
   first; scroll for the older ones. GitHub's mark stands for a repository, a
   folder for anything else. Point at one to see its whole path. Click it and
   choose where to open it:
@@ -259,9 +249,27 @@ The menu also has:
 
   The list is made on your host from your Claude Code sessions. Nothing is
   sent anywhere.
+- **Settings**: point at it for everything there is to choose. A click applies
+  at once and the panel stays open.
+
+  | Setting | Default | What it does |
+  |---|---|---|
+  | Pause | off | Unibrow steps aside: every prompt and MCP request goes to the terminal (including ones already waiting in the notch) and nothing shows in the notch, alerts and finished notices included. The eyebrow closes its eyes. |
+  | Play Sound | on | A short sound when Claude needs you. Pick it under the setting: Tink (the system's), Pop, Chime, Drop, HUD or Power Up; a click plays it. Updates and finished notices are always silent. |
+  | Show in the Notch (“Show in the Island” on a MacBook with a Dynamic Island) | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
+  | Open Notch (macOS 26 and later) | Default | What the open list is made of: black, **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch is always black, like the camera's housing. |
+  | Marks | the first of each | The small moving drawing of each state (needs you, failed, working, finished), five to choose from. They stand still with Reduce Motion on. |
+  | Exact Window Focus | off | Jump to the session’s *own* window, not just its app. See below. |
+  | Launch at Login | off | Start Unibrow with your Mac. |
+
 - **Activity**: a square per day for the last half year, coloured by how many
-  prompts you typed that day. Point at a day for its prompts, tool calls and
-  sessions. Counted on this Mac from Claude Code's own history
+  prompts you typed that day. Point at a day for its tokens, prompts, tool
+  calls and sessions. **Weekly** shows a bar per week, **Cumulative** adds the
+  weeks up. Tokens include subagents and come as **Input** (what went in new,
+  with what was written to the cache) and **Output** (what Claude wrote).
+  The cache read again is left out.
+  All your accounts together (`~/.claude`, `~/.claude-work`, …), counted on
+  this Mac from Claude Code's own history
   ([what is read and kept](PRIVACY.md)).
 - **Uninstall Unibrow…**: disconnects from Claude Code, moves the app's folder
   and the app to the Trash and removes its settings.
@@ -305,7 +313,7 @@ With ten Cursor windows open, **Cursor ↗** should open the right one.
 - **Cursor, VS Code, Windsurf and JetBrains IDEs** jump to the right project
   window out of the box.
 - **For every app**, including Terminal, iTerm2 and Ghostty, turn on **Exact
-  Window Focus** in the menu and allow Unibrow in *System Settings → Privacy &
+  Window Focus** in the menu's **Settings** and allow Unibrow in *System Settings → Privacy &
   Security → Accessibility*. macOS only lets apps find other apps’ windows
   this way. Unibrow uses it to read window titles and raise one window,
   nothing else.
@@ -365,7 +373,7 @@ the background and finish in milliseconds. A risky shell command (see
 <summary><b>Can I use it only in some projects?</b></summary>
 
 No. **Connect** covers every project of your user. To keep prompts in the
-terminal for a while, choose **Pause (ask in Terminal)** in the menu.
+terminal for a while, turn on **Pause** in the menu's **Settings**.
 
 </details>
 
@@ -412,7 +420,7 @@ run with your permissions, so install only ones you trust. Details in
 | Nothing appears | Check the eyebrow is in the menu bar; if it isn’t, open Unibrow from Applications. Then restart the Claude Code session. |
 | Menu says **Not connected to Claude Code** | Click **Connect Claude Code** in the menu, then start a new session. |
 | Connect says the settings file could not be read | `~/.claude/settings.json` is not valid JSON, so Unibrow left it alone. Fix the file (Claude Code reports the same problem), then connect again. |
-| The wrong window comes forward | Turn on **Exact Window Focus** in the menu. |
+| The wrong window comes forward | Turn on **Exact Window Focus** in the menu's **Settings**. |
 | Anything else | `unibrow logs` (or `unibrow logs --last 10m`) shows what the app is doing. [Open an issue](https://github.com/andriitk/unibrow/issues) with what you see. |
 
 ## Update and uninstall

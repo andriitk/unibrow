@@ -59,6 +59,14 @@ final class AppModel: NotchHost {
     /// What briefly peeks out of the notch: a new request, an alert, or a
     /// session that just finished.
     private(set) var peek: NotchPeek?
+    /// The notch's mark of every state; kept between launches.
+    var marks: NotchMarks {
+        didSet { defaults.set(marks.stored, forKey: Keys.marks) }
+    }
+    /// What the open list is made of; kept between launches.
+    var islandLook: IslandLook {
+        didSet { defaults.set(islandLook.rawValue, forKey: Keys.islandLook) }
+    }
 
     /// While paused, Unibrow steps aside: every request and elicitation goes
     /// straight to the terminal prompt and nothing shows in the notch, alerts
@@ -83,19 +91,24 @@ final class AppModel: NotchHost {
 
     /// Day totals for the menu's activity grid; `nil` until the first count ends.
     private(set) var activity: ActivitySnapshot?
+    /// How the grid shows them; kept between launches.
+    var activityMode: ActivityGrid.Mode {
+        didSet { defaults.set(activityMode.rawValue, forKey: Keys.activityMode) }
+    }
 
-    /// Counts Claude Code's activity from its transcripts (`ActivityCounter`): the projects folder next to the
-    /// settings file, the totals in the app's own folder.
+    /// Counts Claude Code's activity from the transcripts of every account on this host (`ActivityCounter`); the totals
+    /// are in the app's own folder.
     @ObservationIgnored private let activityCounter = ActivityCounter(
-        projects: AppModel.claudeSettings.deletingLastPathComponent().appending(path: "projects"),
         configuration: ActivityConfiguration(file: Paths.supportDirectory().appending(path: "activity.json")))
     @ObservationIgnored private var activityTask: Task<Void, Never>?
 
     /// Counts what is new, off the main thread and at low priority; a count already running covers the request.
     func refreshActivity() {
         guard activityTask == nil else { return }
-        activityTask = Task(priority: .utility) { [activityCounter] in
-            let snapshot = await activityCounter.refresh()
+        // The accounts found by their folders' names, and those a session came from (they may be anywhere).
+        activityTask = Task(priority: .utility) { [activityCounter, seen = projects.configs, home = Self.home] in
+            let folders = await Task.detached(priority: .utility) { ClaudeConfigFolder.accounts(home: home) + seen }.value
+            let snapshot = await activityCounter.refresh(projects: folders.map(\.projects))
             if let snapshot, snapshot != activity { activity = snapshot }
             activityTask = nil
         }
@@ -175,6 +188,9 @@ final class AppModel: NotchHost {
         static let removedDenyStopsTurn = "denyStopsTurn"
         static let playsSound = "playsSound"
         static let sound = "notchSound"
+        static let activityMode = "activityMode"
+        static let islandLook = "islandLook"
+        static let marks = "notchMarks"
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
@@ -209,6 +225,9 @@ final class AppModel: NotchHost {
         defaults.removeObject(forKey: Keys.removedDenyStopsTurn)
         playsSound = defaults.bool(forKey: Keys.playsSound)
         sound = defaults.string(forKey: Keys.sound).flatMap(NotchSound.init(rawValue:)) ?? .system
+        activityMode = defaults.string(forKey: Keys.activityMode).flatMap(ActivityGrid.Mode.init(rawValue:)) ?? .daily
+        marks = NotchMarks(stored: defaults.dictionary(forKey: Keys.marks) as? [String: String] ?? [:])
+        islandLook = defaults.string(forKey: Keys.islandLook).flatMap(IslandLook.init(rawValue:)) ?? .black
         inbox.filter = NoticeFilter(defaults: defaults)
         inbox.acceptsRequests = { [weak self] in self?.isPaused == false }
         inbox.onRequestClosed = { [weak self] in self?.clearPeek(ifShowing: $0) }

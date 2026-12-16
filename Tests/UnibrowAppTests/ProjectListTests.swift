@@ -97,7 +97,7 @@ struct ProjectListTests {
         let items = StatusMenu.items(for: state)
         let index = try #require(items.firstIndex(of: .projects))
         #expect(items[index - 1] == .button(.disconnectClaude, title: "Disconnect from Claude Code"))
-        #expect(items[index + 1] == .toggle(.pause, title: "Pause (ask in Terminal)", isOn: false))
+        #expect(items[index + 1] == .settings)
     }
 
     @Test("A fresh start fills the submenu: GitHub's mark for a repository, a folder for the rest")
@@ -108,6 +108,7 @@ struct ProjectListTests {
         let submenu = try #require(menu.item.submenu)
         menu.menuNeedsUpdate(submenu)
         let view = try #require(submenu.items.first?.view as? ProjectRowsView)
+        #expect(menu.item.title == "Claude Code Projects")
         #expect(submenu.items.count == 1)
         #expect(view.choice.rows.map(\.title) == ["shop", "notes"])
         #expect(view.choice.rows.map(\.mark) == [.gitHub, .folder])

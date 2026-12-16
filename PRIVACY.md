@@ -35,16 +35,18 @@ separate and counts visits and clicks: see [This website](#this-website).
   to show how many are running. **Background work** when a turn ends: the
   list of the session's background tasks that Claude Code passes to the
   `Stop` hook (type, status, description and, for a shell, its command).
-  The app only counts the running ones for the "update" line and keeps
-  nothing else of it.
+  The app shows the running ones under the "update" line and keeps nothing
+  else of it. For one that started before the app did, it reads the date of
+  the file Claude Code keeps for it, to show its age, never the task's output.
 - **Process IDs and window titles**, used only to find and raise the window a
   session runs in. Window titles are read only if you turn on *Exact Window
   Focus* and grant Accessibility access.
-- **Claude Code’s session history** (`~/.claude/projects/*/*.jsonl`), for
-  the **Activity** grid in the menu. The app reads these files on this Mac
-  and takes three numbers per day from them: prompts you typed, tool calls,
-  sessions. No text of a prompt, a reply or a command is kept or shown.
-- **The projects of your sessions**, for **Projects** in the menu. The app
+- **Claude Code’s session history** (`~/.claude/projects`, with the files of
+  its subagents, and the same folder of your other accounts, such as
+  `~/.claude-work`), for the **Activity** grid in the menu. The app reads these
+  files on this Mac and takes four numbers per day from them: prompts you
+  typed, tool calls, sessions, tokens. No text of a prompt, a reply or a command is kept or shown.
+- **The projects of your sessions**, for **Claude Code Projects** in the menu. The app
   takes the folder, the date and whether there was a git branch from Claude
   Code’s session files. It does not search your folders. Of a project outside
   Documents, Desktop and similar places it checks whether the folder is still
@@ -62,9 +64,10 @@ numbers (below). Quitting the app clears everything else.
 
 The Activity grid’s daily numbers are kept for up to three years in
 `~/Library/Application Support/Unibrow/activity.json`, readable by you
-only. To tell a line it already counted from a new one, the file also holds
-a number derived from each counted line’s id for the last 60 days, nothing
-of the line itself. Delete the file to start the count again.
+only. To count nothing twice, the file also holds a number derived from the id
+of each counted line, session and answer for the last 60 days, and for each
+history file a number derived from its path and how far it was read. Nothing of
+the lines themselves. Delete the file to start the count again.
 
 The app stores only its own settings (macOS user defaults). If you use Claude
 Code with other configuration folders (`CLAUDE_CONFIG_DIR`), their paths are

@@ -57,7 +57,7 @@ struct ProjectRows: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .accessibilityLabel("Projects")
+        .accessibilityLabel("Claude Code Projects")
     }
 
     private var fade: some View {
