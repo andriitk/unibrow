@@ -47,8 +47,8 @@ Unibrow comes to the iPhone.
   Island stay black. With Reduce Transparency on, so does the list.
 - **Activity** counts every account on the host (`~/.claude`,
   `~/.claude-work`, …) and tokens: the last half year's above the grid, a day's on
-  the card under the grid, subagents included. **Weekly** and
-  **Cumulative** show the same half year as a bar per week.
+  the card under the grid, subagents included, with a bar for **Input** and
+  **Output**. **Weekly** and **Cumulative** show the same half year as a bar per week.
 
 ### Changed
 

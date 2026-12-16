@@ -19,7 +19,8 @@ struct ActivityGridViewTests {
             else { continue }
             let prompts = (back * 37 % 60 + 3) * (160 - back) / 160
             days[day] = ActivityTotals(
-                prompts: prompts, toolCalls: prompts * 8, sessions: 1 + prompts / 9, tokens: prompts * 71_300)
+                prompts: prompts, toolCalls: prompts * 8, sessions: 1 + prompts / 9,
+                tokens: .init(input: prompts * 62_400, output: prompts * (4_000 + back % 9 * 1_500)))
         }
         let snapshot = ActivitySnapshot(days: days, firstDay: days.keys.min())
         return Dictionary(uniqueKeysWithValues: ActivityGrid.Mode.allCases.map {
@@ -49,6 +50,7 @@ struct ActivityGridViewTests {
             ("1-daily", view(.daily)), ("2-daily-hover", view(.daily, hovered: .init(column: 12, row: 2))),
             ("3-daily-top-right", view(.daily, hovered: .init(column: 24, row: 0))),
             ("4-weekly", view(.weekly)), ("5-weekly-hover", view(.weekly, hovered: .init(column: 18, row: 4))),
+            ("7-nothing", view(.daily, hovered: .init(column: 0, row: 0))),
             ("6-cumulative-hover", view(.cumulative, hovered: .init(column: 13, row: 4))),
         ]
         for dark in [true, false] {

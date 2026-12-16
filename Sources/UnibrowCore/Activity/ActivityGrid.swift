@@ -26,12 +26,32 @@ public struct ActivityGrid: Equatable, Sendable {
         }
     }
 
+    /// Input and output of some tokens, for a bar with a number at each end.
+    public struct Split: Equatable, Sendable {
+        /// "3.9M".
+        public let input: String
+        /// "310K".
+        public let output: String
+        /// Output's part of both, 0…1.
+        public let outputShare: Double
+
+        /// `nil` when there are no tokens.
+        init?(_ tokens: ActivityTokens) {
+            guard tokens.total > 0 else { return nil }
+            input = ActivityGrid.short(tokens.input)
+            output = ActivityGrid.short(tokens.output)
+            outputShare = Double(tokens.output) / (Double(tokens.input) + Double(tokens.output))
+        }
+    }
+
     /// What pointing at a square says, for a small card.
     public struct Detail: Equatable, Sendable {
         /// "Thu, Nov 19", "Nov 16 – Nov 22", "Up to Nov 22".
         public let title: String
         /// "4.2M tokens"; `nil` when none were used, or the transcripts were deleted before they were counted.
         public let tokens: String?
+        /// The tokens by kind; `nil` like ``tokens``.
+        public let split: Split?
         /// 47 prompts, 405 tool calls, 15 sessions; more than a day says its active days in place of the sessions,
         /// which would count a session once for every day it ran. Empty when nothing happened.
         public let counts: [Count]
@@ -78,6 +98,8 @@ public struct ActivityGrid: Equatable, Sendable {
     public let headline: String
     /// "270M tokens", the span's; `nil` when none are known.
     public let tokens: String?
+    /// The span's tokens by kind; `nil` like ``tokens``.
+    public let split: Split?
     /// The whole grid in one sentence, for VoiceOver.
     public let accessibilitySummary: String
 
@@ -128,7 +150,8 @@ public struct ActivityGrid: Equatable, Sendable {
         let active = shown.count { $0.1.prompts > 0 }
         let span = weeks == 1 ? "the last week" : "the last \(weeks) weeks"
         headline = prompts == 0 ? "No prompts in \(span)" : "\(Self.count(prompts, "prompt")) in \(span)"
-        tokens = Self.tokens(all.tokens)
+        tokens = Self.tokens(all.tokens.total)
+        split = Split(all.tokens)
         var summary = "Activity, \(span): "
         if prompts == 0 {
             summary += "no prompts."
@@ -141,7 +164,7 @@ public struct ActivityGrid: Equatable, Sendable {
                 summary += " Busiest: \(date.formatted(format)), \(Self.count(top.1.prompts, "prompt"))."
             }
         }
-        if let tokens { summary += " \(tokens)." }
+        if let tokens, let split { summary += " \(tokens): \(split.input) input, \(split.output) output." }
         if let today, let totals = shown.first(where: { $0.0 == today })?.1 {
             summary += " Today: \(Self.count(totals.prompts, "prompt"))."
         }
@@ -156,7 +179,7 @@ public struct ActivityGrid: Equatable, Sendable {
         var last: ActivityDay?
         var prompts = 0
         var toolCalls = 0
-        var tokens = 0
+        var tokens = ActivityTokens()
         var activeDays = 0
 
         init(_ days: [(ActivityDay, ActivityTotals)?]) {
@@ -165,7 +188,7 @@ public struct ActivityGrid: Equatable, Sendable {
                 last = day
                 prompts += totals.prompts
                 toolCalls += totals.toolCalls
-                tokens = tokens.addingReportingOverflow(totals.tokens).overflow ? .max : tokens + totals.tokens
+                tokens = tokens + totals.tokens
                 if totals != ActivityTotals() { activeDays += 1 }
             }
         }
@@ -178,7 +201,7 @@ public struct ActivityGrid: Equatable, Sendable {
                 total.last = sum.last ?? total.last
                 total.prompts += sum.prompts
                 total.toolCalls += sum.toolCalls
-                total.tokens = total.tokens.addingReportingOverflow(sum.tokens).overflow ? .max : total.tokens + sum.tokens
+                total.tokens = total.tokens + sum.tokens
                 total.activeDays += sum.activeDays
                 return total
             }
@@ -204,7 +227,7 @@ public struct ActivityGrid: Equatable, Sendable {
                     return Cell(
                         level: level(totals.prompts, busiest: busiest),
                         detail: Detail(
-                            title: words.day(day), tokens: tokens(totals.tokens),
+                            title: words.day(day), tokens: tokens(totals.tokens.total), split: Split(totals.tokens),
                             counts: totals == ActivityTotals() ? [] : counts),
                         isToday: day == today)
                 }
@@ -217,7 +240,8 @@ public struct ActivityGrid: Equatable, Sendable {
         return sums.map { sum in
             guard let first = sum.first, let last = sum.last else { return Array(repeating: nil, count: 7) }
             let filled = step(sum.prompts, of: highest, steps: 7)
-            let detail = Detail(title: title(first, last), tokens: tokens(sum.tokens), counts: sum.counts)
+            let detail = Detail(
+                title: title(first, last), tokens: tokens(sum.tokens.total), split: Split(sum.tokens), counts: sum.counts)
             return (0..<7).map { row in
                 Cell(level: row >= 7 - filled ? maxLevel : 0, detail: detail, isToday: false)
             }
@@ -276,11 +300,15 @@ public struct ActivityGrid: Equatable, Sendable {
     /// language's short form ("4,2 млн") would stand before an English word.
     static func tokens(_ value: Int) -> String? {
         guard value > 0 else { return nil }
+        return "\(short(value)) \(value == 1 ? "token" : "tokens")"
+    }
+
+    /// "950", "4.2M", "270M".
+    private static func short(_ value: Int) -> String {
         let style = IntegerFormatStyle<Int>.number.notation(.compactName).locale(Locale(identifier: "en_US"))
         let whole = value.formatted(style.precision(.fractionLength(0)))
         // "4.2M" says more than "4M"; "27M" and "270M" are exact enough.
-        let short = whole.count(where: \.isNumber) > 1 ? whole : value.formatted(style.precision(.fractionLength(0...1)))
-        return "\(short) \(value == 1 ? "token" : "tokens")"
+        return whole.count(where: \.isNumber) > 1 ? whole : value.formatted(style.precision(.fractionLength(0...1)))
     }
 
     /// A label over each week that holds a month's first day, when it is at least three columns from the previous one

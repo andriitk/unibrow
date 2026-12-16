@@ -192,7 +192,7 @@ import Testing
         // A fork repeats the lines under ids of its own.
         try append([Self.answer(4, message: "msg_a", tokens: usage)], to: transcript("s2"))
         let snapshot = try #require(await counter().refresh(projects: [projects]))
-        #expect(snapshot.days[Self.today] == ActivityTotals(toolCalls: 1, sessions: 1, tokens: 1_213))
+        #expect(snapshot.days[Self.today] == ActivityTotals(toolCalls: 1, sessions: 1, tokens: .init(input: 1_004, output: 209)))
     }
 
     @Test func aSubagentAddsItsTokensAndNothingElse() async throws {
@@ -205,14 +205,14 @@ import Testing
                 Self.answer(3, message: "msg_s", tokens: (0, 500, 7, 50), tool: true, extra: #","isSidechain":true"#),
             ], to: folder.appending(path: "agent-1.jsonl"))
         let snapshot = try #require(await counter().refresh(projects: [projects]))
-        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, sessions: 1, tokens: 550))
+        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, sessions: 1, tokens: .init(input: 500, output: 50)))
     }
 
     @Test func tokensSurviveARestartAndAreNotCountedAgain() async throws {
         try append([Self.prompt(1), Self.answer(2, message: "msg_a", tokens: (1, 2, 3, 4))], to: transcript())
         let first = try #require(await counter().refresh(projects: [projects]))
         let second = try #require(await counter().refresh(projects: [projects]))
-        #expect(first.days[Self.today]?.tokens == 7)
+        #expect(first.days[Self.today]?.tokens == .init(input: 3, output: 4))
         #expect(second == first)
         try FileManager.default.removeItem(at: transcript())
         #expect(try #require(await counter().refresh(projects: [projects])) == first, "the totals stay when the transcript is gone")
@@ -245,20 +245,21 @@ import Testing
         var file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: store)) as? [String: Any])
         var days = try #require(file["days"] as? [[String: Any]])
         for index in days.indices {
-            days[index]["tokens"] = nil
+            days[index]["inputTokens"] = nil
+            days[index]["outputTokens"] = nil
             days[index]["answerKeys"] = nil
         }
         file["days"] = days
         file["files"] = nil
         try JSONSerialization.data(withJSONObject: file).write(to: store)
         let snapshot = try #require(await counter().refresh(projects: [projects]))
-        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, toolCalls: 1, sessions: 1, tokens: 7))
+        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, toolCalls: 1, sessions: 1, tokens: .init(input: 3, output: 4)))
     }
 
     @Test func aBrokenUsageCountsAsNoTokens() async throws {
         let broken = Self.answer(1, message: "msg_a", tokens: (-5, .max, 0, 4))
         try append([broken], to: transcript())
-        #expect(try #require(await counter().refresh(projects: [projects])).days[Self.today]?.tokens == 4)
+        #expect(try #require(await counter().refresh(projects: [projects])).days[Self.today]?.tokens == .init(output: 4))
     }
 
     /// Two accounts can share one history: the second one's `projects` is then a link to the first one's.
@@ -281,7 +282,7 @@ import Testing
             [Self.prompt(1), Self.prompt(3), Self.answer(4, message: "msg_b", tokens: (10, 20, 30, 40))],
             to: work.appending(path: "-api/s9.jsonl"))
         let snapshot = try #require(await counter().refresh(projects: [projects, work]))
-        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 2, sessions: 1, tokens: 77))
+        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 2, sessions: 1, tokens: .init(input: 33, output: 44)))
     }
 
     /// 2025-10-01 is long settled on 2026-01-10. An account first seen then still brings its old days.
@@ -308,13 +309,14 @@ import Testing
         try FileManager.default.removeItem(at: transcript("s2"))
         var file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: store)) as? [String: Any])
         var days = try #require(file["days"] as? [[String: Any]])
-        for index in days.indices { days[index]["tokens"] = nil }
+        for index in days.indices {
+            days[index]["inputTokens"] = nil
+            days[index]["outputTokens"] = nil
+        }
         file["days"] = days
-        file["files"] = nil
-        file["folders"] = nil
         try JSONSerialization.data(withJSONObject: file).write(to: store)
         let snapshot = try #require(await counter().refresh(projects: [projects]))
-        #expect(snapshot.days[old]?.prompts == 1 && snapshot.days[old]?.tokens == 7)
+        #expect(snapshot.days[old]?.prompts == 1 && snapshot.days[old]?.tokens == .init(input: 3, output: 4))
         #expect(snapshot.days[gone]?.prompts == 1, "what only the file knows stays")
     }
 
@@ -324,7 +326,7 @@ import Testing
                 Self.answer(1, message: "msg_a", tokens: (10, 0, 0, 1)), Self.answer(2, message: "msg_a", tokens: (10, 0, 0, 90)),
                 Self.answer(3, message: "msg_a", tokens: (10, 0, 0, 90)),
             ], to: transcript())
-        #expect(await counter().refresh(projects: [projects])?.days[Self.today]?.tokens == 100)
+        #expect(await counter().refresh(projects: [projects])?.days[Self.today]?.tokens == .init(input: 10, output: 90))
     }
 
     @Test func theAccountsAreTheClaudeFoldersWithTranscripts() throws {

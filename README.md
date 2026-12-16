@@ -265,7 +265,9 @@ Click the eyebrow in the menu bar:
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its tokens, prompts, tool
   calls and sessions. **Weekly** shows a bar per week, **Cumulative** adds the
-  weeks up. Tokens include subagents and leave out the cache read again.
+  weeks up. Tokens include subagents and come as **Input** (what went in new,
+  with what was written to the cache) and **Output** (what Claude wrote).
+  The cache read again is left out.
   All your accounts together (`~/.claude`, `~/.claude-work`, …), counted on
   this Mac from Claude Code's own history
   ([what is read and kept](PRIVACY.md)).

@@ -2,7 +2,7 @@ import UnibrowCore
 import SwiftUI
 
 /// The activity grid in the menu: GitHub-style squares by day, or a bar a week, coloured by the prompts; pointing
-/// at one shows its tokens, prompts and tool calls on a card under the grid. It draws `ActivityGrid`s; they are rebuilt only
+/// at one shows its tokens, input and output, prompts and tool calls on a card under the grid. It draws `ActivityGrid`s; they are rebuilt only
 /// when the totals or the day change, not on hover.
 struct ActivityGridView: View {
     /// One per way to show it; empty until the first count ends.
@@ -25,7 +25,7 @@ struct ActivityGridView: View {
     private static let labelWidth: CGFloat = 26
     private static let headerHeight: CGFloat = 20
     private static let monthsHeight: CGFloat = 11
-    private static let footerHeight: CGFloat = 42
+    private static let footerHeight: CGFloat = 62
     private static let spacing: CGFloat = 4
     private static var pitch: CGFloat { cell + gap }
     /// The weekday labels start in the menu's title column (measured on macOS 27: 31 pt, after the checkmark column;
@@ -136,21 +136,88 @@ struct ActivityGridView: View {
             if let hovered, let detail = grid.weeks[hovered.column][hovered.row]?.detail {
                 card(detail, arrow: Self.labelWidth + Self.gap + CGFloat(hovered.column) * Self.pitch + Self.cell / 2)
             } else {
-                HStack(spacing: 6) {
-                    Text(grid.headline)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if mode == .daily { legend }
+                VStack(spacing: 10) {
+                    HStack(spacing: 6) {
+                        Text(grid.headline)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if mode == .daily { legend }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    if let split = grid.split {
+                        VStack(spacing: 5) {
+                            HStack {
+                                splitLabel("Input", split.input)
+                                Spacer(minLength: 0)
+                                splitLabel("Output", split.output)
+                            }
+                            splitBar(split)
+                        }
+                    }
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
         }
         .frame(height: Self.footerHeight, alignment: .top)
     }
 
+    /// "Input 3.9M ━━━━━━━━━━ Output 310K": a bar parted as the tokens are.
+    private func splitRow(_ split: ActivityGrid.Split) -> some View {
+        HStack(spacing: 8) {
+            splitLabel("Input", split.input)
+            splitBar(split)
+            splitLabel("Output", split.output)
+        }
+        .frame(height: 12)
+    }
+
+    private func splitBar(_ split: ActivityGrid.Split) -> some View {
+        GeometryReader { space in
+            let room = space.size.width - Self.gap
+            // A part too small to see still shows that it is there.
+            let output = min(max(room * split.outputShare, 3), room - 3)
+            HStack(spacing: Self.gap) {
+                Capsule().fill(color(level: 2)).frame(width: room - output)
+                Capsule().fill(color(level: ActivityGrid.maxLevel)).frame(width: output)
+            }
+        }
+        .frame(height: 5)
+    }
+
+    private func splitLabel(_ name: String, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(name).foregroundStyle(.secondary)
+            Text(value).fontWeight(.semibold)
+        }
+        .font(.system(size: 10))
+        .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
+    }
+
     private func card(_ detail: ActivityGrid.Detail, arrow: CGFloat) -> some View {
+        VStack(spacing: 5) {
+            cardNumbers(detail)
+            if let split = detail.split { splitRow(split) }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: Self.footerHeight - 2)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            let fill = colorScheme == .dark ? Color(white: 0.21) : .white
+            shape.fill(fill)
+                .overlay(shape.strokeBorder(.primary.opacity(0.14), lineWidth: 1))
+                .overlay(alignment: .topLeading) {
+                    // Points at the column; its lower half sinks into the card and hides the edge there.
+                    Rectangle().fill(fill).frame(width: 7, height: 7).rotationEffect(.degrees(45))
+                        .offset(x: max(8, arrow - 3.5), y: -2.5)
+                }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func cardNumbers(_ detail: ActivityGrid.Detail) -> some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(detail.title).font(.system(size: 10)).foregroundStyle(.secondary)
@@ -169,20 +236,6 @@ struct ActivityGridView: View {
         }
         .lineLimit(1)
         .monospacedDigit()
-        .padding(.horizontal, 10)
-        .frame(height: Self.footerHeight - 2)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-            let fill = colorScheme == .dark ? Color(white: 0.21) : .white
-            shape.fill(fill)
-                .overlay(shape.strokeBorder(.primary.opacity(0.14), lineWidth: 1))
-                .overlay(alignment: .topLeading) {
-                    // Points at the column; its lower half sinks into the card and hides the edge there.
-                    Rectangle().fill(fill).frame(width: 7, height: 7).rotationEffect(.degrees(45))
-                        .offset(x: max(8, arrow - 3.5), y: -2.5)
-                }
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: Grid

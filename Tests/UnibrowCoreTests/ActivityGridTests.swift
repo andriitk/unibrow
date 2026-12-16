@@ -35,10 +35,10 @@ extension ActivityGrid.Detail {
 
     /// Three weeks: Dec 22 – 28 (10 prompts), Dec 29 – Jan 4 (70), Jan 5 – 10 (20 on two days).
     static let days: [ActivityDay: ActivityTotals] = [
-        day(12, 23, 2025): ActivityTotals(prompts: 10, toolCalls: 4, sessions: 1, tokens: 900),
-        day(12, 31, 2025): ActivityTotals(prompts: 70, toolCalls: 30, sessions: 2, tokens: 4_240_000),
+        day(12, 23, 2025): ActivityTotals(prompts: 10, toolCalls: 4, sessions: 1, tokens: .init(input: 800, output: 100)),
+        day(12, 31, 2025): ActivityTotals(prompts: 70, toolCalls: 30, sessions: 2, tokens: .init(input: 3_930_000, output: 310_000)),
         day(1, 8): ActivityTotals(prompts: 5, toolCalls: 1, sessions: 1),
-        day(1, 10): ActivityTotals(prompts: 15, toolCalls: 1, sessions: 2, tokens: 266_000_000),
+        day(1, 10): ActivityTotals(prompts: 15, toolCalls: 1, sessions: 2, tokens: .init(input: 266_000_000)),
     ]
 
     @Test func aDaySaysItsTokensAndEverythingElse() throws {
@@ -47,11 +47,14 @@ extension ActivityGrid.Detail {
         #expect(wednesday.detail.words == .init(
             title: "Wed, Dec 31", tokens: "4.2M tokens", counts: ["70 prompts", "30 tool calls", "2 sessions"]))
         #expect(wednesday.level == 4)
+        let split = try #require(wednesday.detail.split)
+        #expect(split.input == "3.9M" && split.output == "310K")
+        #expect(abs(split.outputShare - 0.0731) < 0.0001)
         let saturday = try #require(grid.weeks[2][5])
         #expect(saturday.isToday)
         #expect(grid.weeks[2][6] == nil, "tomorrow has no square")
         let thursday = try #require(grid.weeks[2][3])
-        #expect(thursday.detail.tokens == nil, "no tokens known: none claimed")
+        #expect(thursday.detail.tokens == nil && thursday.detail.split == nil, "no tokens known: none claimed")
         #expect(grid.weeks[0][0]?.detail.counts == [])
         #expect(grid.tokens == "270M tokens")
         #expect(grid.headline == "100 prompts in the last 3 weeks")
@@ -75,6 +78,7 @@ extension ActivityGrid.Detail {
         #expect(grid.weeks[1][0]?.detail.words == .init(
             title: "Up to Jan 4", tokens: "4.2M tokens", counts: ["80 prompts", "34 tool calls", "2 active days"]))
         #expect(grid.weeks[2][0]?.detail.tokens == grid.tokens)
+        #expect(grid.weeks[2][0]?.detail.split == grid.split && grid.split?.output == "310K")
     }
 
     @Test(arguments: ActivityGrid.Mode.allCases) func nothingYetIsAnEmptyGrid(_ mode: ActivityGrid.Mode) {

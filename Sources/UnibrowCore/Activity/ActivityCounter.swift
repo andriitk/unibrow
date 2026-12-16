@@ -214,7 +214,7 @@ struct TranscriptActivity: Equatable {
     let toolCalls: Int
     /// The answer an assistant line belongs to (`message.id`) and the tokens the whole answer used.
     let answerID: String?
-    let tokens: Int
+    let tokens: ActivityTokens
 
     /// `nil` for a line that does not count (see ``ActivityCounter``) or is not a transcript line.
     init?(line: Data, isSubagent: Bool = false) {
@@ -226,13 +226,13 @@ struct TranscriptActivity: Equatable {
         let isMain = !head.isSidechain && !isSubagent
         let isPrompt = isMain && head.type == "user" && head.isPersonPrompt && !head.isMeta && !head.isCompactSummary
         let tools = isMain && head.type == "assistant" ? head.toolUses : 0
-        guard isPrompt || tools > 0 || head.tokens > 0 else { return nil }
+        guard isPrompt || tools > 0 || head.tokens.total > 0 else { return nil }
         self.uuid = uuid
         sessionID = head.sessionID
         self.timestamp = timestamp
         prompts = isPrompt ? 1 : 0
         toolCalls = tools
-        answerID = head.tokens > 0 ? head.answerID : nil
+        answerID = head.tokens.total > 0 ? head.answerID : nil
         tokens = head.tokens
     }
 
@@ -270,7 +270,7 @@ struct TranscriptActivity: Equatable {
         let isPersonPrompt: Bool
         let toolUses: Int
         let answerID: String?
-        let tokens: Int
+        let tokens: ActivityTokens
 
         private enum Keys: String, CodingKey {
             case type, timestamp, uuid, sessionId, isSidechain, isMeta, isCompactSummary, message
@@ -281,20 +281,21 @@ struct TranscriptActivity: Equatable {
         }
 
         /// The usage of an answer; the cache read again (`cache_read_input_tokens`) is left out on purpose
-        /// (``ActivityTotals/tokens``).
-        private enum UsageKeys: String, CodingKey, CaseIterable {
+        /// (``ActivityTokens``).
+        private enum UsageKeys: String, CodingKey {
             case input = "input_tokens"
             case cacheWrite = "cache_creation_input_tokens"
             case output = "output_tokens"
         }
 
-        /// 0 without a usage. A number no answer can have (Claude's contexts are some millions at most) counts as none.
-        private static func tokens(_ message: KeyedDecodingContainer<MessageKeys>) -> Int {
-            guard let usage = try? message.nestedContainer(keyedBy: UsageKeys.self, forKey: .usage) else { return 0 }
-            return UsageKeys.allCases.reduce(0) { sum, key in
+        /// None without a usage. A number no answer can have (Claude's contexts are some millions at most) counts as none.
+        private static func tokens(_ message: KeyedDecodingContainer<MessageKeys>) -> ActivityTokens {
+            guard let usage = try? message.nestedContainer(keyedBy: UsageKeys.self, forKey: .usage) else { return .init() }
+            func number(_ key: UsageKeys) -> Int {
                 let value = (try? usage.decodeIfPresent(Int.self, forKey: key)) ?? 0
-                return (0...100_000_000).contains(value) ? sum + value : sum
+                return (0...100_000_000).contains(value) ? value : 0
             }
+            return .init(input: number(.input) + number(.cacheWrite), output: number(.output))
         }
 
         private struct Block: Decodable {
@@ -324,12 +325,12 @@ struct TranscriptActivity: Equatable {
                 isPersonPrompt = false
                 toolUses = 0
                 answerID = nil
-                tokens = 0
+                tokens = .init()
                 return
             }
             let answer = type == "assistant" ? try? message.decodeIfPresent(String.self, forKey: .id) : nil
             answerID = answer
-            tokens = answer == nil ? 0 : Self.tokens(message)
+            tokens = answer == nil ? .init() : Self.tokens(message)
             let blocks = (try? message.decode([Block].self, forKey: .content)) ?? []
             if blocks.isEmpty {
                 // Not an array: a user line with plain string content is a typed prompt.
