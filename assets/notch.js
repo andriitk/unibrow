@@ -434,12 +434,13 @@
   }
 
   // An update's working agents, one row each under its blue line (SubagentRows): `↳ 🤖 type  task  ✻ 2m`.
+  // One that ended its turn and waits says so where the others have the mark ("waiting on 1 shell"). The ages stand in a column as wide as "59m".
   // `ago` is how long the agent has been at it when the update arrives; the time counts on from there.
   // After the agents, each background task the update waits on (a shell Claude Code left running): `↳ >_ Bash  what for  ✻ 1m`,
   // with the pixel terminal where an agent has the robot (TerminalGlyph).
   const termpx = '<svg class="robot" viewBox="0 0 9 6" aria-hidden="true"><use href="#i-termpx"/></svg>';
-  const agentRows = n => !((n.agents || []).length + (n.tasks || []).length) ? '' : '<div class="ag-rows">' + (n.agents || []).map(([type, task, ago]) =>
-    `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Subagent ${esc(type)}: ${esc(task)}, working">${turn}${robot}<b>${esc(type)}</b><span class="ag-task">${esc(task)}</span><span class="sp"></span>${stateMark('working')}<span class="age" data-age></span></div>`).join('')
+  const agentRows = n => !((n.agents || []).length + (n.tasks || []).length) ? '' : '<div class="ag-rows">' + (n.agents || []).map(([type, task, ago, waits]) =>
+    `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Subagent ${esc(type)}: ${esc(task)}, ${waits || 'working'}">${turn}${robot}<b>${esc(type)}</b><span class="ag-task">${esc(task)}</span><span class="sp"></span>${waits ? `<span class="ag-wait">${esc(waits)}</span>` : stateMark('working')}<span class="age" data-age></span></div>`).join('')
     + (n.tasks || []).map(([name, what, ago, command]) =>
     `<div class="ag-row" data-t0="${Date.now() - (ago || 0) * 1000}" title="Background ${esc(name)}: ${esc(what)}&#10;$ ${esc(command)}">${turn}${termpx}<b>${esc(name)}</b><span class="ag-task">${esc(what)}</span><span class="sp"></span>${stateMark('working')}<span class="age" data-age></span></div>`).join('') + '</div>';
 
@@ -581,7 +582,7 @@
     panel.querySelectorAll('[data-age]').forEach(el => {
       const t0 = Number(el.closest('[data-t0]')?.dataset.t0 || now);
       const s = Math.max(0, Math.round((now - t0) / 1000));
-      el.textContent = s < 3 ? 'now' : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m`;
+      el.textContent = s < 3 ? 'now' : s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`;
     });
   }
   setInterval(() => { if (inView && !document.hidden) tick(); }, 1000);
@@ -801,26 +802,26 @@
   mbMenu.after(flyEl, tipEl);
   const hovers = matchMedia('(hover: hover) and (pointer: fine)');
   // The app chosen last comes first the next time.
-  const apps = v => APPS.filter(a => a[0] === v.last).concat(APPS.filter(a => a[0] !== v.last));
+  const apps = () => APPS.filter(a => a[0] === proj.last).concat(APPS.filter(a => a[0] !== proj.last));
   const fullPath = p => p.path.replace(/^~/, '/Users/you');
-  const projectOf = (id, v = proj) => (v.host || D.host).projects.find(p => p.id === id);
+  const projectOf = id => D.host.projects.find(p => p.id === id);
   const APP_ICON = { term: '<path d="M4.600 6.200 7.400 8.500 4.600 10.800M9 11.200h3.400"/>', edit: '<path d="M6.800 5.600 3.900 8.500l2.900 2.900M10.200 5.600l2.900 2.900-2.900 2.900"/>' };
   const tile = kind => `<svg class="pl-app pl-${kind}" viewBox="0 0 17 17" aria-hidden="true"><rect x=".5" y=".5" width="16" height="16" rx="4"/>${APP_ICON[kind]}</svg>`;
-  // `v`: the list that is drawn, the menu's own or the large one further down the page, which is plain buttons and no menu.
-  const line = (v, k, icon, text, attrs, after = '') => `<button type="button" class="pl${k === v.lit ? ' on' : ''}${k.startsWith('project:') ? '' : ' pl-in'}"${v.host ? '' : ' role="menuitem" tabindex="-1"'} data-k="${k}" ${attrs}>${icon}<span>${esc(text)}</span>${after}</button>`;
-  const projectLines = (v = proj) => (v.host || D.host).projects.map(p => {
-    const open = p.id === v.unfolded, hub = repoMark() === 'github';
-    const icon = p.forge ? `<svg class="icon ${hub ? 'pl-hub' : ''}" aria-hidden="true"><use href="#${hub ? 'i-github' : 'i-repo'}"/></svg>` : ic('i-folder');
-    return line(v, 'project:' + p.id, icon, p.id, `aria-expanded="${open}" aria-label="${esc(p.id)}, ${p.forge ? 'repository' : 'folder'}, ${esc(fullPath(p))}"`, ic('i-chevron', 'pl-c'))
+  const line = (k, icon, text, attrs, after = '') => `<button type="button" class="pl${k === proj.lit ? ' on' : ''}${k.startsWith('project:') ? '' : ' pl-in'}" role="menuitem" tabindex="-1" data-k="${k}" ${attrs}>${icon}<span>${esc(text)}</span>${after}</button>`;
+  const projectIcon = p => { const hub = repoMark() === 'github'; return p.forge ? `<svg class="icon ${hub ? 'pl-hub' : ''}" aria-hidden="true"><use href="#${hub ? 'i-github' : 'i-repo'}"/></svg>` : ic('i-folder'); };
+  const OTHER_ICON = '<svg class="pl-app pl-other" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.500"/><path d="M5.600 8.500h.01M8.500 8.500h.01M11.400 8.500h.01"/></svg>';
+  const projectLines = () => D.host.projects.map(p => {
+    const open = p.id === proj.unfolded;
+    return line('project:' + p.id, projectIcon(p), p.id, `aria-expanded="${open}" aria-label="${esc(p.id)}, ${p.forge ? 'repository' : 'folder'}, ${esc(fullPath(p))}"`, ic('i-chevron', 'pl-c'))
       + (open ? `<div class="pl-apps" role="group" aria-label="Open ${esc(p.id)} in"><p class="pl-path" aria-hidden="true">${fullPath(p).split(/(?<=\/)/).map(x => `<span>${esc(x)}</span>`).join('<wbr>')}</p>${
-        apps(v).map(([name, kind]) => line(v, 'app:' + name, tile(kind), name, `aria-label="Open in ${name}"`)).join('')
-        + line(v, 'app:' + OTHER, '<svg class="pl-app pl-other" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.500"/><path d="M5.600 8.500h.01M8.500 8.500h.01M11.400 8.500h.01"/></svg>', OTHER, '')}</div>` : '');
+        apps().map(([name, kind]) => line('app:' + name, tile(kind), name, `aria-label="Open in ${name}"`)).join('')
+        + line('app:' + OTHER, OTHER_ICON, OTHER, '')}</div>` : '');
   }).join('');
   const projectsHTML = () => `<button type="button" class="mi mi-sub${proj.open && proj.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${proj.open}" data-k="projects" tabindex="-1">${sym('folder')}Claude Code Projects${ic('i-chevron', proj.open && !proj.beside ? 'pl-c open' : 'pl-c')}</button>`
     + (proj.open && !proj.beside ? `<div class="mi-p" role="group" aria-label="Claude Code Projects">${projectLines()}</div>` : '');
   // What the tip beside the list says about a line (ProjectChoice.help).
-  function tipFor(k, v) {
-    if (k.startsWith('project:')) return fullPath(projectOf(k.slice(8), v));
+  function tipFor(k) {
+    if (k.startsWith('project:')) return fullPath(projectOf(k.slice(8)));
     const app = k.slice(4), kind = (APPS.find(a => a[0] === app) || [])[1];
     return !kind ? 'Choose any app. It stays in the list.' : kind === 'term' ? `Starts Claude Code there in ${app}.` : `Opens the project in ${app}. Start Claude Code in its terminal.`;
   }
@@ -957,38 +958,110 @@
   };
   const sym = k => `<svg class="sym" viewBox="0 0 16 16" aria-hidden="true">${SYM[k]}</svg>`;
 
-  // The section "Your projects, one menu away": the same list, large, beside the menu's own lines. A click unfolds a project;
-  // the tip over the list says what the app's tip says about the line that is pointed at, and what a click on an app does.
+  // The section "Your projects, one menu away": a film and nothing to press. A drawn pointer goes to a project in the menu's list
+  // and presses it, its apps unfold, the pointer goes to an app and presses it, and the window grows out of that line and works.
+  // Then the red button, and the next project. Each `yield` is how long the picture stays; the last step leads into the first.
   const shelf = document.getElementById('shelf');
   if (shelf) {
-    const v = { host: D.hosts[0], unfolded: 'payments-api', lit: 'app:Ghostty', last: null };
-    const list = shelf.querySelector('.pj-list'), tip = shelf.querySelector('.pj-tip'), said = shelf.querySelector('[aria-live]');
-    const row = (k, text, cls = '', after = '') => `<div class="mi${cls}">${sym(k)}${text}${after}</div>`;
-    const rest = () => { shelf.querySelector('.pj-menu').innerHTML = `<div class="mi-h">Remote</div>${row('phone', 'iPhone 18 Pro Max', ' dim', '<i class="mi-on"></i>')}${row('pause', 'Pause Remote')}${row('unphone', 'Disconnect iPhone…')}${row('redo', 'Rebuild Index')
-      }<div class="mi-sep"></div><div class="mi-h">${place()}</div>${row('bell', '1 pending approval', ' dim')}${row('plug', 'Disconnect from Claude Code')}${row('folder', 'Claude Code Projects', ' mi-sub lit', ic('i-chevron', 'pl-c'))}${row('gear', 'Settings', ' mi-sub', ic('i-chevron', 'pl-c'))
-      }<div class="mi-sep"></div><div class="mi-h">Activity</div>`; };
-    const draw = () => {
-      const key = list.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-      list.innerHTML = projectLines(v); tip.textContent = v.note || tipFor(v.lit, v);
-      if (key) list.querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true });
-    };
-    const point = e => {
-      const b = e.target.closest('.pl'); if (!b || b.dataset.k === v.lit) return;
-      v.lit = b.dataset.k; v.note = '';
-      list.querySelectorAll('.pl.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); tip.textContent = tipFor(v.lit, v);
-    };
-    list.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') point(e); });
-    list.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) point(e); });
-    list.addEventListener('click', e => {
-      const b = e.target.closest('.pl'); if (!b) return;
-      const k = v.lit = b.dataset.k; v.note = '';
-      if (k.startsWith('project:')) v.unfolded = v.unfolded === k.slice(8) ? null : k.slice(8);
-      else { const app = k.slice(4); v.note = opened(projectOf(v.unfolded, v), app, (APPS.find(a => a[0] === app) || [])[1]); said.textContent = v.note; }
-      draw();
-    });
-    document.addEventListener('unibrow:device', rest);
-    rest(); draw();
+    const part = q => shelf.querySelector(q), host = D.hosts[0];
+    const list = part('.pj-list'), win = part('.pj-win'), body = part('.pj-b'), front = part('.pj-front'), arrow = part('.pj-cur'), steps = [...shelf.querySelectorAll('.pj-steps li')];
+    const row = (cls, k, icon, text, after = '') => `<span class="pl ${cls}" data-k="${k}">${icon}<span>${esc(text)}</span>${after}</span>`;
+    list.innerHTML = host.projects.map(p => `<div class="pj-p" data-p="${p.id}">${row('', p.id, projectIcon(p), p.id, ic('i-chevron', 'pl-c'))}<div class="pj-a"><div>${
+      APPS.map(([name, kind]) => row('pl-in', `${p.id}/${name}`, tile(kind), name)).join('') + row('pl-in', `${p.id}/`, OTHER_ICON, OTHER)}</div></div></div>`).join('');
+    const rows = [...list.querySelectorAll('.pl')], at = k => rows.find(e => e.dataset.k === k);
+
+    // ----- What is drawn
+    const step = (n, text) => { steps.forEach((e, i) => e.classList.toggle('on', i === n - 1)); steps[2].lastElementChild.innerHTML = text || 'It opens there'; };
+    const unfold = id => list.querySelectorAll('.pj-p').forEach(e => e.classList.toggle('unfolded', e.dataset.p === id));
+    const light = row => rows.forEach(e => e.classList.toggle('on', e === row));
+    const add = (cls, text) => { const s = document.createElement('span'); s.className = cls + (reduce ? '' : ' new'); s.textContent = text; body.querySelector('.tl').append(s); return s; };
+    const SPIN = '<span class="spin"><i>·<br>✢<br>✳<br>✶<br>✻<br>✽<br>✻<br>✶<br>✳<br>✢</i></span><span class="tw"></span> <span class="tm"></span>';
+    const status = (word, time) => { const s = body.querySelector('.ts'); s.hidden = false; s.classList.toggle('end', !time); s.querySelector('.tw').textContent = word; s.querySelector('.tm').textContent = time ? `(${time}s · esc to interrupt)` : ''; };
+
+    // ----- The drawn pointer: one frame loop, only while it travels. The line under its tip is the lit one, also on the way.
+    let x = 0, y = 0, raf = 0;
+    const put = () => { arrow.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; };
+    const boxIn = e => { const a = shelf.getBoundingClientRect(), b = e.getBoundingClientRect(); return { e, l: b.left - a.left, t: b.top - a.top, r: b.right - a.left, b: b.bottom - a.top }; };
+    const holds = b => x >= b.l && x <= b.r && y >= b.t && y < b.b;
+    function travel(tx, ty) {
+      const x0 = x, y0 = y, far = Math.hypot(tx - x0, ty - y0), ms = Math.min(1000, 380 + far * 1.5), bow = Math.min(16, far * .06), t0 = performance.now();
+      const lines = rows.map(boxIn).filter(b => b.b - b.t > 12 && (b.e.matches('.pj-p > .pl') || b.e.closest('.unfolded'))), cover = win.classList.contains('open') && boxIn(win);
+      cancelAnimationFrame(raf);
+      const frame = now => {
+        const t = Math.min(1, Math.max(0, (now - t0) / ms)), e = t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+        x = x0 + (tx - x0) * e + Math.sin(Math.PI * e) * bow; y = y0 + (ty - y0) * e; put();
+        light(cover && holds(cover) ? null : lines.find(holds)?.e);
+        raf = t < 1 ? requestAnimationFrame(frame) : 0;
+      };
+      raf = requestAnimationFrame(frame);
+      return ms;
+    }
+    const toRow = (k, part) => { const b = boxIn(at(k)); return travel(b.l + (b.r - b.l) * part, (b.t + b.b) / 2); };
+    const redAt = () => { const b = boxIn(win); return [b.l + 18, b.t + 17]; };
+    const press = on => { arrow.classList.remove('tap'); void arrow.offsetWidth; arrow.classList.add('tap'); if (on) { const e = at(on); e.classList.add('press'); setTimeout(() => e.classList.remove('press'), 260); } };
+
+    // ----- The two windows: what happens in them and how long each picture stays
+    function* terminal() {
+      const s = host.sessions['payments-api']; let line;
+      body.innerHTML = `<div class="tl"></div><span class="ts" hidden>${SPIN}</span>`; add('me', `${s.path} $ claude`); yield 800;
+      add('hd gap', '✻ Claude Code'); yield 650;
+      line = add('me gap typing', '> '); yield 350;
+      for (const c of s.prompt) { line.textContent += c; yield 30; }
+      yield 300; line.classList.remove('typing'); status('Brewing…', 1); yield 900;
+      let t = 2; for (const f of s.feed.slice(0, 3)) { add('hl', f); status('Brewing…', t++); yield 1100; }
+      add('good', '  ⎿ 14 tests pass'); status('Brewing…', t); yield 900;
+      status(`Brewed for ${t + 1}s`); yield 2600;
+    }
+    // The app opens the project in the editor and nothing more: Claude Code does not start there by itself.
+    function* editor() {
+      const files = [['src/', 0], ['charts/', 1], ['Legend.tsx', 2], ['LineChart.tsx', 2], ['public/', 0], ['package.json', 0]];
+      const code = ['function Legend(p) {', '  return (', '    <ul id="legend">', '      {p.rows}', '    </ul>', '  );', '}'];
+      const ink = l => esc(l).replace(/(&quot;.*?&quot;)|\b(function|return)\b/g, (m, q) => `<i class="${q ? 's' : 'k'}">${m}</i>`);
+      body.innerHTML = `<div class="ed"><div class="ed-f">${files.map(([f, n]) => `<span style="--in:${n}">${f}</span>`).join('')}</div><pre class="ed-c"></pre></div>`; yield 1100;
+      body.querySelectorAll('.ed-f span')[2].classList.add('on'); body.querySelector('.ed-c').innerHTML = `<b>Legend.tsx</b>\n${code.map(ink).join('\n')}<u></u>`; yield 4200;
+    }
+    const SCENES = [['payments-api', 'Ghostty', 'payments-api — claude', 'Claude Code <i>is running </i>in payments-api', terminal], ['aurora-web', 'Cursor', 'aurora-web', 'aurora-web is open in Cursor', editor]];
+
+    function open([id, app, title, text]) {
+      body.className = 'pj-b'; part('.pj-t').textContent = title; part('.wa').textContent = front.textContent = app; step(3, text);
+      // Out of the pressed line. The window's place comes from offsets: closed, it is drawn a little smaller.
+      const a = boxIn(win.parentElement), b = boxIn(at(`${id}/${app}`));
+      win.style.transformOrigin = `${Math.round(b.l + 40 - a.l - win.offsetLeft)}px ${Math.round((b.t + b.b) / 2 - a.t - win.offsetTop)}px`;
+      win.classList.add('open');
+    }
+    const close = () => { win.classList.remove('open'); front.textContent = 'Finder'; };
+    function* film() {
+      yield 500;
+      for (;;) for (const s of SCENES) {
+        const [id, app, , , work] = s;
+        yield toRow(id, .6) + 200; press(id); yield 240; unfold(id); step(2); yield 650;
+        yield toRow(`${id}/${app}`, .62) + 200; press(`${id}/${app}`); yield 240;
+        open(s); yield* work();
+        yield travel(...redAt()) + 200; press(); yield 240; close(); yield 450; unfold(null); step(1); yield 550;
+      }
+    }
+
+    // ----- It plays while it is in view and the tab is in front, each time from step 1.
+    let timer = 0, reel = null, seen = false;
+    const rewind = () => { close(); unfold(null); light(null); step(1); [x, y] = redAt(); put(); };
+    const next = () => { timer = setTimeout(next, reel.next().value); };
+    function run() {
+      const go = seen && !document.hidden; if (go === !!reel) return;
+      clearTimeout(timer); cancelAnimationFrame(raf); shelf.classList.toggle('live', go); reel = null; rewind();
+      if (go) { reel = film(); next(); }
+    }
+    if (reduce) { unfold('payments-api'); light(at('payments-api/Ghostty')); open(SCENES[0]); for (const _ of terminal()); }   // the last picture of the first scene
+    else {
+      let wide = shelf.clientWidth; rewind();
+      new IntersectionObserver(([e]) => { if (!e.isIntersecting) seen = false; else if (e.intersectionRatio >= .5 || e.intersectionRect.height > innerHeight * .6) seen = true; run(); }, { threshold: [0, .25, .5] }).observe(shelf);
+      document.addEventListener('visibilitychange', run);
+      addEventListener('resize', () => { if (wide === shelf.clientWidth) return; wide = shelf.clientWidth; const s = seen; seen = false; run(); rewind(); seen = s; run(); });
+    }
   }
+
+  // "Stop switching windows" (home.css, .sw-): its film runs while it is in view.
+  const art = document.querySelector('.sw-art')?.parentElement;
+  if (art && !reduce) new IntersectionObserver(([e]) => art.classList.toggle('live', e.intersectionRatio >= .5), { threshold: [0, .5] }).observe(art);
 
   const settingsHTML = () => `<button type="button" class="mi mi-sub${st.open && st.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${st.open}" data-k="settings" tabindex="-1">${sym('gear')}Settings${ic('i-chevron', st.open && !st.beside ? 'pl-c open' : 'pl-c')}</button>`
     + (st.open && !st.beside ? `<div class="mi-set">${panelHTML()}</div>` : '');

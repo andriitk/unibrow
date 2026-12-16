@@ -255,8 +255,15 @@ html:not(.js) .story button { cursor: default; }
 @media (min-width: 561px) and (max-width: 900px) { .devs { flex-wrap: wrap; justify-content: center; } }
 
 /* Beside the iPhone the screen is narrower than the page: the open notch keeps clear of the eyebrow in the menu bar. */
+/* `--keep` is what the menu bar's right end needs with the longest day and time ("Wed May 30  23:58"): a card that opens never
+   covers the face or the clock, so nothing in the bar has to make way. Too narrow for the day beside a card of 340: the bar has
+   the time alone, at that width always. `.h12` (clock.js): twelve hours, with AM or PM. */
 @media (min-width: 641px) {
-  @container (max-width: 800px) { .island { --w: min(500px, 100cqw - 250px); --pw: min(380px, 100cqw - 270px); } }
+  .menubar { padding-right: 10px; } .menubar .r { gap: 4px; } .mb-btn { width: 34px; }
+  .island { --keep: 170px; --w: min(500px, 100cqw - 2 * var(--keep)); } .h12 .island { --keep: 190px; }
+  @container (max-width: 800px) { .island { --pw: min(380px, 100cqw - 2 * var(--keep)); } }
+  @container (max-width: 680px) { html:not(.h12) .island { --keep: 92px; } html:not(.h12) .menubar .ck-d { display: none; } }
+  @container (max-width: 720px) { .h12 .island { --keep: 112px; } .h12 .menubar .ck-d { display: none; } }
 }
 /* Without the script the demo is a picture: nothing that needs it is offered. */
 html:not(.js) #demo-pause, html:not(.js) #demo-replay, html:not(.js) #demo-status, html:not(.js) .hterm-live { display: none; }
@@ -401,3 +408,23 @@ html:not(.js) .ht-tabs { display: none; }
 /* A notice row on a narrow screen: the header gives way (second chip first) so the app link never lies over Dismiss. */
 .island .al-main .req-h { overflow: hidden; }
 @media (max-width: 640px) { .island .al-main .chip + .chip, .island .fin-row .age { display: none; } }
+
+/* The menu bar's clock (clock.js): the day, a wider gap, the time. What it shows depends on the width alone, never on the notch
+   (see `--keep`). On a phone the time stands alone, on top of the open list like the face beside it. */
+.clock { display: inline-flex; white-space: pre; font-variant-numeric: tabular-nums; }
+.ck-d { margin-right: 8px; }
+@media (max-width: 640px) { .menubar .ck-d, .menubar .ck-h { display: none; } .menubar .r { gap: 0; } .menubar .mb-btn { width: 34px; } }
+@container (min-width: 285px) { @media (max-width: 640px) { .menubar .clock { display: inline-flex; } .island.open .wings, [data-cutout="island"] .island.open .wings { padding-right: 76px; } .wings .strip { padding-right: 76px; } } }
+
+/* The ring of the notch in focus. The button is as wide as the open card and is cut to the shape that is seen, so a ring around
+   the button showed as two stripes. This one lies just inside the seen shape and moves with it: the same insets and the same
+   transition as the clip. Around a notch it has no top: that is the edge of the screen. */
+.wings:focus-visible { outline: none; }
+.ring { position: absolute; z-index: 8; inset: 0 var(--rx) var(--rb); border: 2px solid var(--brand); border-top: 0; border-radius: 0 0 var(--rr) var(--rr); opacity: 0; pointer-events: none;
+  --rx: calc((var(--w) - var(--cw)) / 2); --rb: calc(100% - var(--ch)); --rr: 14px; transition: inset .5s .1s var(--ease-out), border-radius .5s .1s var(--ease-out); }
+.wings:focus-visible ~ .ring { opacity: 1; }
+.island.peeking .ring { --rx: calc((var(--w) - var(--pw)) / 2); --rb: calc(100% - var(--ch) - var(--ph)); --rr: 18px; transition-delay: 0s; }
+.island.open .ring { --rx: 0px; --rb: 0px; --rr: 22px; transition-delay: .1s; }
+[data-cutout="island"] .ring { border-top: 2px solid var(--brand); border-radius: var(--rr); --rr: calc(var(--ch) / 2); }
+[data-cutout="island"] .island.peeking .ring { --rr: 20px; } [data-cutout="island"] .island.open .ring { --rr: 22px; }
+@media (prefers-reduced-motion: reduce) { .ring { transition: none !important; } }

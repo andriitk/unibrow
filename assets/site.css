@@ -1653,7 +1653,10 @@ html:not(.js) .mascot use { animation: none; }
 .ag-task { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-row .sp { flex: 1 0 4px; }
 .ag-spin { color: var(--upd); font-weight: 600; }
-.ag-row .age { flex: none; font-size: 10px; color: rgba(255,255,255,.4); }
+.ag-wait { flex: none; font-size: 10px; white-space: nowrap; }
+/* A column as wide as the widest age, whatever the row says or if it says none: the marks before it stand one under the other. */
+.ag-row .age { display: inline-grid !important; justify-items: end; flex: none; min-width: 0; font-size: 10px; color: rgba(255,255,255,.4); }
+.ag-row .age::before { content: "59m"; height: 0; overflow: hidden; visibility: hidden; }
 .upd-hl + .ag-rows + .req-sub { margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1667,7 +1670,6 @@ html:not(.js) .mascot use { animation: none; }
 /* The title stays whole; the subagent's type gives way first. */
 .req-h b:has(+ .via) { flex: none; }
 .req-h .via { flex: 0 1 auto; }
-.island .fin-row .ag-row .age { display: inline; }
 /* On a narrow screen the open notch reaches under the eyebrow in the menu bar: the second word keeps clear of it. */
 @media (max-width: 640px) { .wings .strip { padding-right: 60px; } }
 /* Narrow: the app chip keeps only its arrow, so a subagent's type is read whole next to the title. */
@@ -1706,6 +1708,51 @@ html:not(.js) .try { display: none; }
 .askers .mascot:nth-child(2) use { animation-delay: -600ms; } .askers .mascot:nth-child(3) use { animation-delay: -1400ms; }
 .askers .mascot:nth-child(4) use { animation-delay: -300ms; } .askers .mascot:nth-child(5) use { animation-delay: -1900ms; }
 @media (max-width: 560px) { .askers { gap: 16px; height: 48px; } .askers .mascot { width: calc(var(--mw) * 2px); height: calc(var(--mh) * 2px); } }
+
+/* ---------- The app's icon, with a face (face.js), on every page ---------- */
+.final .face { display: block; width: 128px; height: 128px; margin: 0 auto 10px; filter: drop-shadow(0 18px 34px rgba(248,154,34,.3)); -webkit-tap-highlight-color: transparent; }
+.face .fc-open { transform-box: fill-box; transform-origin: center; }
+.face .fc-b { transform-box: view-box; transform-origin: 128px 114px; }
+.fc-lid { fill: none; stroke: #f7f7f7; stroke-width: 4.4; stroke-linecap: round; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .face.blink .fc-open { animation: fc-blink .24s ease-in-out; }
+  .face.wink .fc-el .fc-open { animation: fc-shut .76s ease-in-out; }
+  .face.wink .fc-el .fc-lid { animation: fc-lid .76s linear; }
+  .face.wink .fc-b { animation: fc-lift .76s cubic-bezier(.3, .1, .3, 1); }
+}
+@keyframes fc-blink { 45%, 60% { transform: scaleY(.1); } }
+@keyframes fc-shut { 13% { transform: scaleY(.2); opacity: 1; } 14%, 76% { transform: scaleY(.2); opacity: 0; } 77% { transform: scaleY(.2); opacity: 1; } 92% { transform: none; opacity: 1; } }
+@keyframes fc-lid { 0%, 13% { opacity: 0; } 14%, 76% { opacity: 1; } 77%, 100% { opacity: 0; } }
+@keyframes fc-lift { 30%, 68% { transform: translateY(var(--lift, -3.5px)) rotate(var(--tilt, -4deg)); } }
+/* The large icon's winter hat: a part of the drawing that stands out of its box. It tips a little with the lifted brow. */
+svg.face { overflow: visible; }
+.fc-hat { pointer-events: none; shape-rendering: crispEdges; transform-box: view-box; transform-origin: 84px 62px; }
+.no-snow .fc-hat { display: none; }
+@media (prefers-reduced-motion: no-preference) { .face.wink .fc-hat { animation: fc-tip .76s cubic-bezier(.3, .1, .3, 1); } }
+@media (prefers-reduced-motion: reduce) { .fc-hat { display: none; } }
+@keyframes fc-tip { 30%, 68% { transform: translateY(-4px) rotate(-5deg); } }
+/* A small icon is a picture. While it blinks or winks the same face lies over the picture's; then it is the picture again. */
+.face-o { position: absolute; pointer-events: none; max-width: none; margin: 0; --lift: -9px; --tilt: -6deg; }
+.face-o .fc-lid { stroke-width: 9; }
+
+/* ---------- Winter (snow.js) ----------
+   One canvas the size of the window, behind everything on the page; the script moves it along. */
+.snow-page { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; will-change: transform; }
+/* The snowdrift: over the large name at the end of the page, under every word and link. With it the footer gets some room. */
+footer.snowed { padding-bottom: clamp(40px, 4.6vw, 66px); }
+.drift { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; z-index: -1; overflow: hidden; pointer-events: none; }
+.drift > * { position: absolute; bottom: 0; }
+.drift canvas { left: 0; image-rendering: pixelated; }
+.drift svg { width: 100%; height: auto; }
+:is(#snow, .snow-bank, .snow-drift, .snow-hat, .snow-screen, .snow-sw, .snow-page, .drift)[hidden] { display: none; }
+/* The switch: on Home beside the glass, on every page in the footer. Shown by the script, as long as there is snow. */
+.snow-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.snow-sw input { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #5c5248; cursor: pointer; transition: background .15s; }
+.snow-sw input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .18s var(--ease-out); }
+.snow-sw input:checked { background: #c8740c; }
+.snow-sw input:checked::after { transform: translateX(16px); }
+.foot-bar .snow-sw { margin: -12px 0 -12px auto; } .foot-bar .snow-sw + .built { margin-left: 10px; }
+@media (max-width: 640px) { .foot-bar .snow-sw { margin: 0; } .foot-bar .snow-sw + .built { margin-left: 0; } }
 
 /* Geezers in motion: generated by geezers.py, do not edit by hand */
 .mascot use[href="#m-ask"] { animation: m-ask 2400ms step-end infinite; }

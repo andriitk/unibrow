@@ -21,6 +21,6 @@ window.UNIBROW = {
   appStoreUrl: 'https://apps.apple.com/app/unibrow-agent-remote/id6841695711',
   versions: { prelaunch: '0.5.0', launch: '1.0.0' },
   iphoneVersion: '1.0.0',
-  publicationDate: 'December 28, 2026',
+  publicationDate: 'December 18, 2026',
   prelaunchDate: 'December 9, 2026'
 };

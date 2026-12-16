@@ -17,7 +17,6 @@
 .snow-drift { z-index: 1; }
 .snow-hat { z-index: 2; left: -19px; top: -23px; height: auto; }
 .snow-screen { inset: 0; width: 100%; height: 100%; }
-:is(#snow, .snow-bank, .snow-drift, .snow-hat, .snow-screen, .snow-sw)[hidden] { display: none; }
 
 /* ---------- The marks ---------- */
 ub-mark { display: inline-block; flex: none; line-height: 0; }
@@ -88,6 +87,41 @@ html:not(.js) ub-mark { width: 8px; height: 8px; border-radius: 50%; background:
 .host-cards .show-art { position: relative; isolation: isolate; }
 .host-cards .show-art > .wall { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .host-cards .ex-island { position: relative; }
+
+/* ---------- "Stop switching windows": the third card ----------
+   Many windows, one card in front, its button pressed, and the window that asks comes forward. What is written here is the last
+   picture; the film is on top of it, ten seconds, only in view (`.live`, notch.js) and never with Reduce Motion. */
+@media (min-width: 1100px) { .host-cards { grid-template-columns: 1fr 1fr 1.42fr; } }
+.host-cards .show p.small { margin-top: -16px; font-size: 14px; }
+.sw-art { position: absolute; inset: 0; z-index: 0; }
+.sw-art .sw-w { display: block; padding: 34px 14px 0; overflow: hidden; cursor: default; color: rgba(255,255,255,.4); }
+.sw-art .sw-w:hover { border-color: rgba(255,255,255,.1); }
+.sw-art .sw-w .t { top: 7px; left: 58px; right: 72px; } .sw-art .sw-w .wa { top: 7px; right: 12px; }
+.sw-b span { display: block; min-height: 1.6em; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.sw-1 { left: -7%; top: 84px; width: 62%; height: 196px; } .sw-2 { right: -8%; top: 118px; width: 60%; height: 190px; }
+.sw-3 { left: 5%; top: 292px; width: 54%; height: 124px; } .sw-4 { right: 4%; top: 318px; width: 56%; height: 120px; }
+.sw-art .sw-5 { left: 14%; top: 254px; width: 72%; height: 158px; overflow: visible; z-index: 4; font-size: 12px; } .sw-5::after { opacity: 1; }
+.host-cards .sw-c { z-index: 6; width: min(100% - 28px, 400px); }
+.host-cards .show .sw-c .req .req-h .sw-go { color: #1c0e00; background: var(--brand); }
+.sw-cur { position: absolute; left: 62%; top: 55%; z-index: 2; }
+@container (max-width: 420px) { .sw-art .sw-5 { left: 7%; width: 86%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .sw-5, .js .sw-5 > *, .js .sw-5::after, .js .sw-go, .js .sw-cur { animation: 10s var(--ease-out) infinite paused; }
+  .js .live .sw-5, .js .live .sw-5 > *, .js .live .sw-5::after, .js .live .sw-go, .js .live .sw-cur { animation-play-state: running; }
+  .js .sw-art .sw-5 { animation-name: sw-win; } .js .sw-art .sw-5 > * { animation-name: sw-text; } .js .sw-art .sw-5::after { animation-name: sw-glow; }
+  .js .sw-go { animation-name: sw-go; } .js .sw-cur { animation-name: sw-cur; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .sw-cur { display: none; } }
+html:not(.js) .sw-cur { display: none; }
+@keyframes sw-cur { 0%, 9% { transform: translate(-70px, 190px); } 24%, 84% { transform: none; } 98%, 100% { transform: translate(-70px, 190px); } }
+@keyframes sw-go { 0%, 22% { color: rgba(255,255,255,.8); background: rgba(255,255,255,.1); transform: none; } 24.500%, 27% { color: #1c0e00; background: var(--brand); transform: none; } 28.500% { transform: scale(.9); } 30.500%, 86% { color: #1c0e00; background: var(--brand); transform: none; } 91%, 100% { color: rgba(255,255,255,.8); background: rgba(255,255,255,.1); } }
+/* It goes back by fading: a window that slid under the others would be one more thing to follow. */
+@keyframes sw-win { 0%, 29.900% { z-index: 0; opacity: 1; transform: translateY(10px) scale(.94); } 30% { z-index: 4; transform: translateY(10px) scale(.94); } 36%, 88% { z-index: 4; opacity: 1; transform: none; } 92% { z-index: 4; opacity: 0; transform: none; } 92.100% { z-index: 0; opacity: 0; transform: translateY(10px) scale(.94); } 97%, 100% { z-index: 0; opacity: 1; transform: translateY(10px) scale(.94); } }
+@keyframes sw-text { 0%, 29% { opacity: .5; } 35%, 92% { opacity: 1; } 92.100%, 100% { opacity: .5; } }
+@keyframes sw-glow { 0%, 30% { opacity: 0; } 37%, 86% { opacity: 1; } 91%, 100% { opacity: 0; } }
+
+/* The line under the last heading: a step larger than the other lines under a heading. */
+.final .sub { font-size: clamp(19px, 1.8vw, 23px); color: var(--text); }
 .duo > .look-row { grid-column: 1 / -1; order: 1; margin-top: 0; }
 @media (max-width: 900px) { .duo > .look-row { order: 0; margin: -14px 0 6px; } }
 .look-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; margin-top: 18px; font-size: 15px; color: var(--text-2); }
@@ -99,11 +133,6 @@ html:not(.js) ub-mark { width: 8px; height: 8px; border-radius: 50%; background:
 .look input:checked + span { background: var(--text); color: #1a120a; }
 .look input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
 .look-note { margin: 0; }
-.snow-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.snow-sw input { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #5c5248; cursor: pointer; transition: background .15s; }
-.snow-sw input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .18s var(--ease-out); }
-.snow-sw input:checked { background: #c8740c; }
-.snow-sw input:checked::after { transform: translateX(16px); }
 [data-device="headless"] .look-row { visibility: hidden; }
 html:not(.js) .look-row { display: none; }
 
@@ -245,26 +274,70 @@ html:not(.js) :is(.pickbox, .pjbox) { display: none; }
 [data-cutout="island"] .pick-n::before, [data-cutout="island"] .pick-n::after { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pick-n, .pick-n::before, .pick-n::after { transition: none; } }
 
-/* The projects: the menu runs off the top right corner as in a close-up, its list stands to the left of it, level with the
-   lit line. The list's room is kept, so nothing moves when a project folds. */
-.pjbox { container-type: inline-size; }
+/* The projects: a small desktop. The menu bar, the list under Unibrow's glyph, the app's window to the left of it and, in a
+   place of their own at the bottom, the three steps with the one that is happening lit. A film: nothing in it can be pressed. The list's room is kept, so nothing moves when a project folds. */
+.pjbox { container-type: inline-size; --list: 240px; display: flex; flex-direction: column; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.pj-room { position: relative; z-index: 1; flex: 1; }
 .pjbox > .wall { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pjbox :is(.pj-menu, .pj-list) { animation: none; transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 14px; }
-.pjbox .pj-menu { top: -8px; right: -8px; width: 262px; max-width: none; height: 400px; max-height: none; overflow: hidden; padding: 5px; background: rgba(38,36,36,.95); border-radius: 12px; -webkit-mask-image: linear-gradient(#000 310px, transparent 396px); mask-image: linear-gradient(#000 310px, transparent 396px); }
-.pjbox .pj-menu .mi { min-height: 28px; } .pjbox .pj-menu .mi.dim { color: rgba(255,255,255,.56); }
-.pjbox .pj-menu .mi-h { font-size: 12px; }
-.pj-col { position: relative; display: grid; width: 270px; margin: 54px 260px 18px auto; }
-.pj-say { display: flex; align-items: flex-end; min-height: 68px; padding-bottom: 8px; }
-.pjbox .pj-tip { position: static; max-width: 100%; padding: 5px 10px 6px; font-size: 13px; }
-.pjbox .pj-list { position: static; width: auto; max-width: none; max-height: none; overflow: visible; background: rgba(34,34,36,.97); border-radius: 12px; }
-.pj-list .pl { min-height: 28px; cursor: pointer; }
-.pj-list .pl:hover:not(.on) { background: rgba(255,255,255,.1); }
-/* No room beside a menu: the list alone, as it unfolds inside the menu there, under the menu's line. */
-@container (max-width: 539px) {
-  .pjbox .pj-menu { display: none; }
-  .pj-col { width: auto; max-width: 380px; margin: 24px auto 16px; padding-inline: 16px; }
-  .pjbox .pj-list::before { content: "Claude Code Projects"; display: block; padding: 7px 10px 6px; font-weight: 600; }
+.pj-bar { position: relative; display: flex; align-items: center; gap: 14px; height: 30px; padding: 0 22px; font-size: 12.5px; color: rgba(255,255,255,.78); background: rgba(0,0,0,.34); }
+.pj-bar b { font-weight: 650; color: #fff; }
+.pj-bar .clock { margin-left: -4px; }
+.pj-bar i { display: grid; place-items: center; width: 38px; height: 24px; margin-left: auto; border-radius: 6px; background: rgba(255,255,255,.22); color: #fff; }
+.pjbox .pj-list { position: relative; z-index: 1; width: var(--list); min-width: 0; max-width: none; max-height: none; margin: 8px 16px 14px auto; overflow: visible; animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(34,34,36,.97); border-radius: 12px; font-size: 14px; }
+.pjbox .pj-list::before { content: "Claude Code Projects"; display: block; padding: 6px 9px 5px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.66); }
+.pjbox .pj-list .pl { min-height: 28px; }
+.pj-list .pl.press { animation: pj-press .26s ease-out; }
+@keyframes pj-press { 35% { background: #16398a; } }
+.pj-a { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .36s var(--ease-out), visibility 0s .36s; }
+.pj-a > div { min-height: 0; overflow: hidden; }
+.unfolded .pj-a { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; } .unfolded .pl-c { transform: none; opacity: .85; }
+.pj-side { position: absolute; z-index: 2; left: 16px; right: calc(var(--list) + 30px); top: 38px; bottom: 58px; display: flex; flex-direction: column; justify-content: center; }
+.pjbox .pj-win { position: relative; flex: 0 1 300px; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding: 36px 14px 12px; font-size: 12px; overflow: hidden; visibility: hidden; opacity: 0; transform: scale(.94); transition: opacity .3s, transform .3s ease-in, visibility 0s .3s; }
+.pjbox .pj-win.open { visibility: visible; opacity: 1; transform: none; transition: none; animation: pj-grow .5s var(--ease-out); }
+@keyframes pj-grow { from { opacity: 0; transform: scale(.06); } 30% { opacity: 1; } }
+.pjbox .pj-win .pj-t { top: 8px; left: 64px; right: 76px; font-size: 12px; } .pjbox .pj-win .wa { top: 9px; font-size: 11px; }
+.pj-b { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pj-b .tl { flex: none; height: auto; justify-content: flex-start; }
+.pj-b .hd { color: var(--brand); } .pj-b .gap { margin-top: .5em; } .pj-b .ts { margin-top: .5em; }
+
+.pjbox.live .spin i { animation-play-state: running; }
+/* The caret: in the prompt while it is typed, and at the end of the open file. */
+.pj-b .typing::after, .ed-c u { content: ""; display: inline-block; width: 1.5px; height: 1.15em; margin-left: 2px; vertical-align: -.2em; background: #fff; }
+.pjbox.live .typing::after, .pjbox.live .ed-c u { animation: pj-blink 1s steps(1) infinite; }
+@keyframes pj-blink { 50% { opacity: 0; } }
+.pj-steps { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; height: 44px; margin: auto 0 0; padding: 0 18px; list-style: none; overflow: hidden; background: rgba(10,6,4,.86); border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; color: var(--text-3); white-space: nowrap; }
+.pj-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; transition: color .2s; }
+.pj-steps li:last-child { flex: 1; } .pj-steps span { overflow: hidden; text-overflow: ellipsis; }
+.pj-steps b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12.5px; font-weight: 650; box-shadow: inset 0 0 0 1px rgba(255,236,214,.24); transition: background .2s; }
+.pj-steps i { font-style: normal; white-space: pre; }
+.pj-steps .on { color: var(--text); } .pj-steps .on b { background: var(--brand); color: #1c0e00; box-shadow: none; }
+.pj-win:has(.ed) { padding: 30px 0 0 !important; }
+.ed { flex: 1; min-height: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); border-top: 1px solid rgba(255,255,255,.08); }
+.ed-f { padding: 8px 6px; background: rgba(255,255,255,.035); border-right: 1px solid rgba(255,255,255,.08); font: 11.5px/1.75 var(--sans); color: rgba(255,255,255,.66); }
+.ed-f span { display: block; padding-left: calc(6px + var(--in) * 9px); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-f .on { background: rgba(255,255,255,.12); color: #fff; }
+.ed-c { margin: 0; padding: 9px 12px; overflow: hidden; font: 11.5px/1.7 var(--mono); color: rgba(255,255,255,.82); }
+.ed-c b { display: block; margin: -2px 0 6px; font: 600 11.5px/1.7 var(--sans); color: #fff; } .ed-c i { font-style: normal; } .ed-c .k { color: #ffb765; } .ed-c .s { color: #9fd6ae; }
+.pj-cur { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; will-change: transform; }
+/* A press: the pointer dips and a ring leaves its tip. */
+.pj-cur::before { content: ""; position: absolute; left: -12px; top: -12px; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.9); opacity: 0; }
+.pj-cur.tap::before { animation: pj-ring .5s var(--ease-out); }
+@keyframes pj-ring { from { opacity: 1; transform: scale(.25); } to { opacity: 0; transform: scale(1.25); } }
+:is(.pj-cur, .sw-cur) svg { width: 18px; height: 26px; fill: #000; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); transform-origin: 2px 2px; }
+.pj-cur.tap svg { animation: pj-tap .3s ease-out; }
+@keyframes pj-tap { 45% { transform: scale(.78); } }
+/* No room beside the list: the window opens under the lines that were pressed, over the lower ones. */
+@container (max-width: 599px) {
+  .pjbox .pj-list { width: auto; max-width: 372px; margin-inline: max(14px, calc((100cqw - 372px) / 2)); }
+  .pj-bar { padding-inline: 16px; } .pj-bar > span:not(.clock) { display: none; }
+  .pj-room { min-height: 470px; }
+  .pj-side { left: 12px; right: 12px; bottom: 54px; justify-content: flex-end; } .pjbox .pj-win { flex-basis: 236px; }
+  .pj-steps { gap: 10px; padding: 0 14px; } .pj-steps li { flex: none; } .pj-steps li:last-child { flex: none; } .pj-steps .on, .pj-steps .on:last-child { flex: 0 1 auto; } .pj-steps li:not(.on) span, .pj-steps i { display: none; }
 }
+/* The longest caption in full down to a page of 320: smaller, and on the narrowest without the other two numbers. */
+@container (max-width: 345px) { .pj-steps { gap: 8px; padding: 0 12px; font-size: 13px; } }
+@container (max-width: 305px) { .pj-steps li:not(.on) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pj-cur { display: none; } .pjbox .pj-win, .pjbox .pj-win.open, .pj-a, .pl-c, .pj-steps * { animation: none; transition: none; } }
 
 /* ---------- Activity, large ---------- */
 .act-big { margin-top: 44px; container-type: inline-size; }
@@ -322,22 +395,3 @@ html:not(.js) :is(.act-big, .act-note) { display: none; }
   .pair > article + article { margin-top: 64px; }
   #marks .pair .sub { padding-right: 0; }
 }
-@media (max-width: 640px), (pointer: coarse) { .pj-list .pl { min-height: 44px; } }
-/* Ten lines of 44 px, the title and the tip: kept when a project folds, so the page under it stays where it is. */
-@media (max-width: 640px) { .pjbox { min-height: 592px; } }
-
-/* ---------- The app's icon, with a face (face.js) ---------- */
-.final .face { display: block; width: 128px; height: 128px; margin: 0 auto 10px; filter: drop-shadow(0 18px 34px rgba(248,154,34,.3)); -webkit-tap-highlight-color: transparent; }
-.face .fc-open { transform-box: fill-box; transform-origin: center; }
-.face .fc-b { transform-box: view-box; transform-origin: 128px 114px; }
-.fc-lid { fill: none; stroke: #f7f7f7; stroke-width: 4.4; stroke-linecap: round; opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .face.blink .fc-open { animation: fc-blink .24s ease-in-out; }
-  .face.wink .fc-el .fc-open { animation: fc-shut .76s ease-in-out; }
-  .face.wink .fc-el .fc-lid { animation: fc-lid .76s linear; }
-  .face.wink .fc-b { animation: fc-lift .76s cubic-bezier(.3, .1, .3, 1); }
-}
-@keyframes fc-blink { 45%, 60% { transform: scaleY(.1); } }
-@keyframes fc-shut { 13% { transform: scaleY(.2); opacity: 1; } 14%, 76% { transform: scaleY(.2); opacity: 0; } 77% { transform: scaleY(.2); opacity: 1; } 92% { transform: none; opacity: 1; } }
-@keyframes fc-lid { 0%, 13% { opacity: 0; } 14%, 76% { opacity: 1; } 77%, 100% { opacity: 0; } }
-@keyframes fc-lift { 30%, 68% { transform: translateY(-3.5px) rotate(-4deg); } }

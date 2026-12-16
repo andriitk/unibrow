@@ -210,7 +210,7 @@ window.UnibrowDemo = (() => {
           yes: '  ⎿ Updated with 1 addition and 1 removal', done: 'Edited InvoiceForm.tsx' }
       },
       // In the first half minute: a plan, a diff and a question waiting together, three agents at work in blue.
-      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { add: 'i-q' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working', agents: [['general-purpose', 'Type the accounts package', 150], ['general-purpose #2', 'Type the invoices package', 140], ['general-purpose #3', 'Type the reports package', 130]] }, { phone: 'i-q', pick: 1 },
+      script: [{ add: 'i-plan', step: 1 }, { phone: 'i-plan', step: 2 }, { add: 'i-edit' }, { add: 'i-q' }, { host: 'i-edit', how: 'always', step: 3 }, { update: 'ledger-core', text: 'The money package is typed. Three agents take the other packages, one each.', phrase: '3 agents still working', agents: [['general-purpose', 'Type the accounts package', 150], ['general-purpose #2', 'Type the invoices package', 140, 'waiting on 1 shell'], ['general-purpose #3', 'Type the reports package', 130]] }, { phone: 'i-q', pick: 1 },
         { fresh: 1, step: 4 }, { takeover: 1, step: 5 }, { open: 1, step: 6 },
         { add: 'i-fetch' }, { host: 'i-fetch' }, { add: 'i-mv' }, { add: 'i-edit2' }, { phone: 'i-mv' }, { host: 'i-edit2' },
         { finish: 'ledger-core', text: 'ledger-core compiles in strict mode: 214 errors fixed, 0 left.' },
@@ -274,6 +274,8 @@ window.UnibrowDemo = (() => {
         { finish: 'backups', text: 'The backup disk is at 76 %: the build caches are gone, the snapshots stay.' },
         { fail: 'nightly-etl', headline: 'Session stopped: Rate limit reached', text: 'Wait for the limit to reset, then continue.', details: 'rate_limit_error\nThis request would exceed your rate limit.' }] }
   ];
+  // The days above were written on 7 December 2026; they keep their distance from the day on the page's clock.
+  if (window.UnibrowClock) HOSTS.forEach(h => { h.paired = UnibrowClock.past(h.paired); Object.values(h.earlier).forEach(e => { e[2] = UnibrowClock.past(e[2]); }); });
 
   // Everything by id, across the hosts: session ids and request keys are unique.
   const sessions = {}, requests = {}, byId = {};

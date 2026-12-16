@@ -2,9 +2,9 @@
    under them the total or the card of what is pointed at. By day a square's colour follows the day's prompts (1 to 4, in
    equal steps up to the busiest day); by week and added up a column is a bar that fills from the bottom.
    UnibrowActivity(role) makes one: 'menu' for the drawn menu, anything else for the page, where the arrow keys work too.
-   The days are made up, and the same on every load. "Today" is the Thursday on the menu bar's clock. */
+   The counts are made up, and the same on every load of a day. "Today" is the day on the menu bar's clock (clock.js). */
 window.UnibrowActivity = (() => {
-  const DAY = 864e5, WEEKS = 26, TODAY = Date.UTC(2026, 11, 17), FIRST = TODAY - 3 * DAY - 7 * (WEEKS - 1) * DAY;
+  const DAY = 864e5, WEEKS = 26, TODAY = window.UnibrowClock ? UnibrowClock.today : Date.UTC(2026, 11, 17), FIRST = TODAY - (new Date(TODAY).getUTCDay() + 6) % 7 * DAY - 7 * (WEEKS - 1) * DAY;
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let seed = 20261119;
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
