@@ -35,8 +35,9 @@ separate and counts visits and clicks: see [This website](#this-website).
   to show how many are running. **Background work** when a turn ends: the
   list of the session's background tasks that Claude Code passes to the
   `Stop` hook (type, status, description and, for a shell, its command).
-  The app only counts the running ones for the "update" line and keeps
-  nothing else of it.
+  The app shows the running ones under the "update" line and keeps nothing
+  else of it. For one that started before the app did, it reads the date of
+  the file Claude Code keeps for it, to show its age, never the task's output.
 - **Process IDs and window titles**, used only to find and raise the window a
   session runs in. Window titles are read only if you turn on *Exact Window
   Focus* and grant Accessibility access.
@@ -45,7 +46,7 @@ separate and counts visits and clicks: see [This website](#this-website).
   `~/.claude-work`), for the **Activity** grid in the menu. The app reads these
   files on this Mac and takes four numbers per day from them: prompts you
   typed, tool calls, sessions, tokens. No text of a prompt, a reply or a command is kept or shown.
-- **The projects of your sessions**, for **Projects** in the menu. The app
+- **The projects of your sessions**, for **Claude Code Projects** in the menu. The app
   takes the folder, the date and whether there was a git branch from Claude
   Code’s session files. It does not search your folders. Of a project outside
   Documents, Desktop and similar places it checks whether the folder is still

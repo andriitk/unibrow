@@ -93,13 +93,19 @@ final class NotchInbox {
 
     @ObservationIgnored private let server: ApprovalServer
     @ObservationIgnored private let arrivalTime: () -> Date
+    @ObservationIgnored private let taskOutputs: URL
     @ObservationIgnored private var mirror: (any NotchMirror)?
     /// Requests the mirror showed: no hook connection behind them; the mirror decides how they end.
     @ObservationIgnored private var shownByMirror: Set<UUID> = []
 
-    /// An inbox answering on `server`. `arrivalTime` stamps new requests (tests backdate it to reach a deadline).
-    init(server: ApprovalServer, arrivalTime: @escaping () -> Date = Date.init) {
+    /// An inbox answering on `server`. `arrivalTime` stamps new requests (tests backdate it to reach a deadline);
+    /// `taskOutputs` is where Claude Code keeps its background tasks' output.
+    init(
+        server: ApprovalServer, arrivalTime: @escaping () -> Date = Date.init,
+        taskOutputs: URL = BackgroundTaskOutput.folder
+    ) {
         self.server = server
+        self.taskOutputs = taskOutputs
         self.arrivalTime = arrivalTime
     }
 
@@ -201,6 +207,7 @@ final class NotchInbox {
             origins.handle(message.event, payload: payload)
             subagents.handle(message.event, payload: payload)
             learnSubagentTasks(payload)
+            learnTaskStarts(payload)
             // A subagent that ended for good leaves its session's update at once. The phone hears only of the
             // last one, when the update turns into a finished notice: one write, not one per agent.
             if message.event == .subagentStop, let sessionID = payload.sessionID,
@@ -255,7 +262,7 @@ final class NotchInbox {
 
     // MARK: - Private
 
-    /// Subagents whose task file was already looked for, so each is read at most once.
+    /// Subagents and background tasks whose file was already looked for, so each is read at most once.
     private var taskLookups: Set<String> = []
     private static let maxTaskLookups = 1_000
 
@@ -268,13 +275,35 @@ final class NotchInbox {
             if let id = task["id"]?.stringValue { ids.append(id) }
         }
         for id in ids where subagents.description(sessionID: sessionID, agentID: id) == nil {
-            let key = "\(sessionID)/\(id)"
-            guard !taskLookups.contains(key) else { continue }
-            if taskLookups.count >= Self.maxTaskLookups { taskLookups.removeAll() }
-            taskLookups.insert(key)
-            guard let meta = SubagentMeta.read(transcriptPath: transcript, agentID: id) else { continue }
+            guard isFirstLookup("\(sessionID)/\(id)"),
+                  let meta = SubagentMeta.read(transcriptPath: transcript, agentID: id)
+            else { continue }
             subagents.learn(sessionID: sessionID, agentID: id, type: meta.type, description: meta.description)
         }
+    }
+
+    /// Since when the listed agents and background tasks run that started before the app did: the dates of Claude
+    /// Code's own files (`SubagentMeta`, `BackgroundTaskOutput`). Without it their rows would have no time.
+    private func learnTaskStarts(_ payload: HookPayload) {
+        guard let sessionID = payload.sessionID, let transcript = payload.transcriptPath else { return }
+        let seen = Set(subagents.agents(sessionID: sessionID).map(\.id))
+        for task in payload.raw["background_tasks"]?.arrayValue ?? [] {
+            guard let id = task["id"]?.stringValue, !seen.contains(id),
+                  subagents.taskStart(sessionID: sessionID, taskID: id) == nil,
+                  isFirstLookup("\(sessionID)/\(id)/start")
+            else { continue }
+            let date = task["type"]?.stringValue == "subagent"
+                ? SubagentMeta.startedAt(transcriptPath: transcript, agentID: id)
+                : BackgroundTaskOutput.startedAt(transcriptPath: transcript, taskID: id, in: taskOutputs)
+            if let date, date <= .now { subagents.learnStart(sessionID: sessionID, id: id, at: date) }
+        }
+    }
+
+    private func isFirstLookup(_ key: String) -> Bool {
+        guard !taskLookups.contains(key) else { return false }
+        if taskLookups.count >= Self.maxTaskLookups { taskLookups.removeAll() }
+        taskLookups.insert(key)
+        return true
     }
 
     /// The notch answered a request the mirror showed: the card goes now; the mirror decides what the answer does.

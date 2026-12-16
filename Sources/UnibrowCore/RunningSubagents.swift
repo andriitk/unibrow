@@ -124,7 +124,7 @@ public struct RunningSubagents: Sendable, Equatable {
         public let description: String?
         /// A shell's command, for its hover label.
         public let command: String?
-        /// When this app saw it start; `nil` when it started before the app or is known only from an update's list.
+        /// When this app saw it start, else what Claude Code's files say (`learnStart`); `nil` when neither knows.
         public let startedAt: Date?
         /// `waiting on 1 shell`, or `nil` while it runs.
         public let waitingNote: String?
@@ -172,7 +172,7 @@ public struct RunningSubagents: Sendable, Equatable {
             rows.append(Row(
                 id: agent.id ?? "listed-\(index)", name: name ?? "agent",
                 description: agent.description ?? description(sessionID: notice.sessionID, agentID: agent.id),
-                startedAt: nil, waitingNote: nil))
+                startedAt: taskStart(sessionID: notice.sessionID, taskID: agent.id), waitingNote: nil))
         }
         let unnamed = min(work.agents, BackgroundWork.maxNames) - rows.count
         if unnamed > 0 {
@@ -209,7 +209,8 @@ public struct RunningSubagents: Sendable, Equatable {
         var descriptions: [String: String] = [:]
         /// Agent IDs in `descriptions`, oldest first.
         var described: [String] = []
-        /// Background task ID → when its `PostToolUse` arrived (it started then).
+        /// Background task ID → when its `PostToolUse` arrived (it started then); also of tasks and agents the app
+        /// never saw start, from Claude Code's files.
         var shellStarts: [String: Date] = [:]
         /// Task IDs in `shellStarts`, oldest first.
         var shellOrder: [String] = []
@@ -363,10 +364,7 @@ public struct RunningSubagents: Sendable, Equatable {
         return changed
     }
 
-    /// What a `PostToolUse` says about subagents: the task of the agent an
-    /// `Agent` call started, and the background shell a subagent's call
-    /// started.
-    /// When a background task started, as far as the app saw it; `nil` when it started before the app.
+    /// When a background task started, or an agent the app never saw start; `nil` when nothing told it.
     public func taskStart(sessionID: String, taskID: String?) -> Date? {
         taskID.flatMap { started[sessionID]?.shellStarts[$0] }
     }
@@ -385,6 +383,14 @@ public struct RunningSubagents: Sendable, Equatable {
         }
     }
 
+    /// Claude Code's files say when a task or an agent started that the app never saw start. Changes nothing it knows.
+    public mutating func learnStart(sessionID: String, id: String, at date: Date) {
+        noteShellStart(id, sessionID: sessionID, now: date)
+    }
+
+    /// What a `PostToolUse` says about subagents: the task of the agent an
+    /// `Agent` call started, and the background shell a subagent's call
+    /// started.
     private mutating func noteToolResult(_ payload: HookPayload, sessionID: String, now: Date) -> Bool {
         guard let response = payload.raw["tool_response"] else { return false }
         var changed = false

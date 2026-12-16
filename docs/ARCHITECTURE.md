@@ -446,7 +446,10 @@ working: New promo video · Site 2.0 designer, round 4 (waiting on 1 shell)").
 - Nothing runs, or the payload has no `background_tasks` (an older Claude
   Code): `.finished`, as before.
 
-No file is read and nothing polls, so the decision adds no delay. The
+No file is read for this decision and nothing polls, so it adds no delay.
+Only a row's age may need one: for a task or an agent that started before the
+app did, `NotchInbox.learnTaskStarts` takes the date of Claude Code's own file
+for it (`BackgroundTaskOutput`, `SubagentMeta`), once per task. The
 transcript is not read either: the payload is the documented source, and the
 transcript format is not.
 
