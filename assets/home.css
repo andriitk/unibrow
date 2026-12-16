@@ -30,32 +30,32 @@ html:not(.js) ub-mark { width: 8px; height: 8px; border-radius: 50%; background:
 
 /* ---------- The open notch in glass (IslandLook) ----------
    Only while the list is open: closed, and while something peeks, it is the camera's black. Solid beside the camera, then
-   thinner over a fixed way down. Words lie on dark plates; the lighter the glass, the darker the plate. */
+   thinner over a fixed way down. The three cards under the demo (`.ex-island`) take the same choice. Words lie on dark plates; the lighter the glass, the darker the plate. */
 .island { isolation: isolate; }
 .island::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #000; border-radius: inherit; pointer-events: none; }
-.island.open:is([data-look="smoke"], [data-look="clear"]) {
+:is(.island.open, .ex-island):is([data-look="smoke"], [data-look="clear"]) {
   --ink: 9,7,6; --band: 34px;
   /* The ink as IslandLook has it: black to the end of the camera band, then at 12, 50 and 100 % of the rest. */
   background: linear-gradient(#000 var(--band), rgba(var(--ink), var(--top)) calc(12% + .88 * var(--band)), rgba(var(--ink), var(--mid)) calc(50% + .5 * var(--band)), rgba(var(--ink), var(--low)));
 }
-.island[data-look="smoke"] { --top: .84; --mid: .62; --low: .48; --plate: .34; }
-.island[data-look="clear"] { --top: .66; --mid: .4; --low: .18; --plate: .58; }
+:is(.island, .ex-island)[data-look="smoke"] { --top: .84; --mid: .62; --low: .48; --plate: .34; }
+:is(.island, .ex-island)[data-look="clear"] { --top: .66; --mid: .4; --low: .18; --plate: .58; }
 /* Smoke blurs behind the whole list. Clear blurs nothing between the cards: each card is the glass. */
-.island.open[data-look="smoke"] { -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
-.island.open[data-look="clear"] :is(.req, .alert.fail, .fin-row, .proj, .fin-h .hd, .a-clear) { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+:is(.island.open, .ex-island)[data-look="smoke"] { -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+:is(.island.open, .ex-island)[data-look="clear"] :is(.req, .alert.fail, .fin-row, .proj, .fin-h .hd, .a-clear) { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
 /* A clip or a mask around the cards would cut them off from the page behind (see setOpen in notch.js). */
 .island.open.still[data-look="clear"] { clip-path: none; border-radius: 0 0 22px 22px; box-shadow: none; transition: none; }
 [data-cutout="island"] .island.open.still[data-look="clear"] { border-radius: 22px; }
 .island.open[data-look="clear"] .panel.over { -webkit-mask-image: none; mask-image: none; }
 .island.open:is([data-look="smoke"], [data-look="clear"])::before { opacity: 0; transition: opacity .35s .08s; }
 /* The light on the edge, 1 px: none beside the camera, then brighter down to the bottom. */
-.island.open:is([data-look="smoke"], [data-look="clear"])::after {
+:is(.island.open, .ex-island):is([data-look="smoke"], [data-look="clear"])::after {
   content: ""; position: absolute; inset: 0; padding: 1px; border-radius: 0 0 22px 22px; pointer-events: none;
   background: linear-gradient(transparent var(--band), rgba(255,255,255,.14) calc(40% + .6 * var(--band)), rgba(255,255,255,.34));
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-[data-cutout="island"] .island.open::after { border-radius: 22px !important; }
-.island.open:is([data-look="smoke"], [data-look="clear"]) {
+[data-cutout="island"] :is(.island.open, .ex-island)::after { border-radius: 22px !important; }
+:is(.island.open, .ex-island):is([data-look="smoke"], [data-look="clear"]) {
   & .req { background: linear-gradient(rgba(255,255,255,.05) 0 0), rgba(var(--ink), var(--plate)); border-color: rgba(255,255,255,.13); }
   & .alert.fail { background: linear-gradient(rgba(255,90,82,.13) 0 0), rgba(var(--ink), var(--plate)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
   & .fin-row { background: linear-gradient(rgba(255,255,255,.03) 0 0), rgba(var(--ink), var(--plate)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
@@ -70,13 +70,17 @@ html:not(.js) ub-mark { width: 8px; height: 8px; border-radius: 50%; background:
   & .aw { background: rgba(0,0,0,.42); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .island.open, .island.open * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  .island.open { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #000 !important; }
+  :is(.island.open, .ex-island), :is(.island.open, .ex-island) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :is(.island.open, .ex-island) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #000 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .island.open::before { transition: none !important; } }
 
 /* Under the screen: what the open notch is made of, what that needs, and the snow's switch. */
 /* Wide: a row of its own under both devices. Narrow: right under the screen it changes, before the iPhone. */
+/* The cards have the demo's wallpaper, so that the glass has something to show. */
+.host-cards .show-art { position: relative; isolation: isolate; }
+.host-cards .show-art > .wall { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.host-cards .ex-island { position: relative; }
 .duo > .look-row { grid-column: 1 / -1; order: 1; margin-top: 0; }
 @media (max-width: 900px) { .duo > .look-row { order: 0; margin: -14px 0 6px; } }
 .look-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; margin-top: 18px; font-size: 15px; color: var(--text-2); }
@@ -222,6 +226,12 @@ html:not(.js) .look-row { display: none; }
 .pk input:checked + .pk-c { box-shadow: inset 0 0 0 2px currentColor; }
 .pk input:focus-visible + .pk-c { outline: 2px solid var(--text); outline-offset: 2px; }
 html:not(.js) .pickbox { display: none; }
+/* The host chosen at the top has an island: so has this one. The notch lets go of the edge and shrinks into it. */
+.pick-n { transition: top .35s var(--ease-pick), width .35s var(--ease-pick), height .35s var(--ease-pick), border-radius .35s var(--ease-pick); --ease-pick: cubic-bezier(.3, 1.2, .4, 1); }
+.pick-n::before, .pick-n::after { transition: opacity .12s; }
+[data-cutout="island"] .pick-n { top: 18px; width: min(600px, 66%); height: 84px; padding: 0 30px; border-radius: 42px; }
+[data-cutout="island"] .pick-n::before, [data-cutout="island"] .pick-n::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pick-n, .pick-n::before, .pick-n::after { transition: none; } }
 
 /* ---------- Activity, large ---------- */
 .act-big { margin-top: 44px; container-type: inline-size; }
@@ -255,6 +265,7 @@ html:not(.js) :is(.act-big, .act-note) { display: none; }
   .pickbox { height: auto; padding: 108px 12px 12px; }
   .pick-n { height: 64px; padding: 0 22px; border-radius: 0 0 26px 26px; }
   .pick-n .mascot { zoom: .6667; }
+  [data-cutout="island"] .pick-n { top: 14px; width: 70%; height: 58px; padding: 0 18px; border-radius: 29px; }
   .pick-c { gap: 9px; font-size: 24px; }
   .pick-rows { position: relative; left: auto; right: auto; bottom: auto; width: auto; padding: 14px; gap: 14px; }
   .pk { padding: 0; gap: 6px; }

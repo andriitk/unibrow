@@ -1007,6 +1007,7 @@
     LOOKS.map(([k, title]) => capsule('look:' + k, title, k === menu.look)).join('')}</div></div>`;
   function setLook(k) {
     menu.look = k; island.dataset.look = k;
+    document.querySelectorAll('.host-cards .ex-island').forEach(x => { x.dataset.look = k; });
     lookBox.querySelectorAll('input').forEach(i => { i.checked = (i.value === 'black') === (k === 'black'); });
     renderMenu();
   }
