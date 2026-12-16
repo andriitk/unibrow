@@ -4,10 +4,10 @@
 
 # Unibrow
 
-### Approve Claude Code from your MacBook notch.
+### Drive Claude Code from your notch.
 
-Every permission prompt, question, update and “done” from all your Claude Code sessions,
-in one list that grows out of the notch. Hover, read, click. Never switch windows.
+Sessions, approvals, plans and MCPs for Claude Code at the top of your screen.
+You follow all of it without leaving your editor. In the notch. On your iPhone.
 
 [![Release](https://img.shields.io/github/v/release/andriitk/unibrow?label=release&color=F28C28)](https://github.com/andriitk/unibrow/releases/latest)
 [![Download for macOS](https://img.shields.io/badge/Download-for%20macOS-F28C28?logo=apple&logoColor=white)](https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg)
@@ -39,11 +39,16 @@ what, and answer right there. The terminal keeps working exactly as before.
 |---|---|
 | **Answer from the notch** | Allow, Always or Deny a command, an edit, a URL or an MCP tool, with the exact command or a diff in front of you. |
 | **Every kind of prompt** | Permission requests, questions with options, plans, MCP forms and sign-in links. |
-| **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. One click jumps to that window. |
+| **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. |
+| **No switching windows** | **Ghostty ↗**, **Terminal ↗**, **Cursor ↗** on a card takes you straight to the app that session runs in. |
+| **On your iPhone too** | With [Unibrow: Agent Remote](#iphone-app) your sessions are chats: read replies, send messages, approve with Face ID. |
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
 | **Always, spelled out** | **Always** shows what it would allow, in words and as the rule, for this session or this project, before you allow it. |
 | **Your projects, one click away** | **Claude Code Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
 | **Only the notices you want** | Choose by colour what shows in the notch: needs input, failed, updates, finished. Requests always show. |
+| **See what still runs** | Background agents and tasks in one list, each with what it is for and its age. |
+| **Your look** | Five moving marks for each state, and an open list in black or, on macOS 26 and later, Liquid Glass. |
+| **Half a year at a glance** | **Activity** shows a square per day with prompts, tool calls, sessions and tokens, for all your Claude Code accounts. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
 | **Private by design** | No account, no analytics in the app. Requests travel over a local socket only your user can open. |
@@ -275,11 +280,23 @@ Click the eyebrow in the menu bar:
   and the app to the Trash and removes its settings.
 - **Check for Updates…** and **About Unibrow** (opens the website). Unibrow
   also checks by itself once a day; when a new version is out, an orange dot
-  appears on the menu bar icon and the item becomes **Update to 0.x.y ●**.
+  appears on the menu bar icon and the item becomes **Update to x.y.z ●**.
 - **Pair iPhone…**: pairs the iPhone app
   [Unibrow: Agent Remote](https://apps.apple.com/app/unibrow-agent-remote/id6841695711)
   with this macOS host. Only the released app has it; a build from source has
   no iPhone link and no such item.
+
+### iPhone app
+
+[Unibrow: Agent Remote](https://apps.apple.com/app/unibrow-agent-remote/id6841695711)
+shows your hosts and their Claude Code sessions as chats. Read replies, send
+messages, and approve or deny requests with Face ID. Choose **Pair iPhone…** in
+the menu, type the 6-digit code on the iPhone and compare the check value on
+both.
+
+It is free to download and pair; one $14.99 purchase opens sessions and
+answers, no subscription. The iPhone app and its link to the host are not in
+this repository, which holds the open core: the macOS app and the notch.
 
 ### From a terminal
 
@@ -343,8 +360,9 @@ gets its own card.
 
 No. The app has no analytics and no account.
 Requests stay in a private local socket that only your user can open. The
-only thing the app asks the network for is a newer version of itself, from
-GitHub: once a day, and when you choose **Check for Updates…**. See the
+app asks the network for a newer version of itself, from GitHub: once a day,
+and when you choose **Check for Updates…**. If you pair an iPhone, the two
+talk through your own private iCloud database, not a server of ours. See the
 [privacy policy](PRIVACY.md).
 
 </details>
