@@ -60,7 +60,7 @@ public struct ActivityDay: Hashable, Comparable, Sendable, Codable, CustomString
     }
 }
 
-/// One day's counts: prompts the person typed, tool calls Claude made, sessions active.
+/// One day's counts: prompts the person typed, tool calls Claude made, sessions active, tokens used.
 public struct ActivityTotals: Hashable, Sendable {
     /// User lines the person typed (not tool results, meta lines, compact summaries or Claude Code's wrappers).
     public var prompts: Int
@@ -68,16 +68,22 @@ public struct ActivityTotals: Hashable, Sendable {
     public var toolCalls: Int
     /// Distinct sessions with a prompt or a tool call that day.
     public var sessions: Int
+    /// Tokens of every answer that day, subagents included: what went in new, what was written to the cache and what
+    /// came out. Reading the cache again is left out: it is the same context over and over, some fifty times the rest.
+    /// 0 also for a day counted before Unibrow counted tokens, when its transcripts are gone.
+    public var tokens: Int
 
     /// Memberwise.
-    public init(prompts: Int = 0, toolCalls: Int = 0, sessions: Int = 0) {
+    public init(prompts: Int = 0, toolCalls: Int = 0, sessions: Int = 0, tokens: Int = 0) {
         self.prompts = prompts
         self.toolCalls = toolCalls
         self.sessions = sessions
+        self.tokens = tokens
     }
 }
 
-/// One counted transcript line: a prompt or an assistant line with tool calls, already reduced to keys.
+/// One counted transcript line: a prompt, an assistant line with tool calls or an answer's tokens, already reduced to
+/// keys.
 struct ActivityLine: Sendable, Equatable {
     /// The line's `uuid`, folded to 64 bits: the dedupe key (resumed and forked sessions repeat lines).
     let key: UInt64
@@ -86,6 +92,14 @@ struct ActivityLine: Sendable, Equatable {
     let day: ActivityDay
     let prompts: Int
     let toolCalls: Int
+    /// The answer the line belongs to and the tokens it used. Claude Code writes an answer as several lines, a block
+    /// each, and repeats the answer's whole usage on every one: it counts once, by the answer's id.
+    var answer: Answer? = nil
+
+    struct Answer: Sendable, Equatable {
+        let key: UInt64
+        let tokens: Int
+    }
 
     /// 64 bits of a UUID string (both halves folded), or FNV-1a of the bytes for anything else. Stable across launches,
     /// unlike `Hasher`.
@@ -108,13 +122,13 @@ struct ActivityLine: Sendable, Equatable {
 /// The per-day totals the Mac menu's activity grid shows, and the system of record for them: transcripts
 /// may be deleted, the totals stay.
 ///
-/// Idempotent by construction: a line counts once, by its `uuid`. Every transcript is read again at each
-/// launch, and resumed or forked sessions repeat lines; lines already seen are skipped.
+/// Idempotent by construction: a line counts once, by its `uuid`. A transcript may be read again (it was replaced, the
+/// app stopped before saving), and resumed or forked sessions repeat lines; lines already seen are skipped.
 /// The keys are kept only for the last ``Limits/openDays`` days; older days are *settled*: their totals are final and
 /// lines dated on them are ignored, so a rescan cannot count them twice and the keys stay bounded.
 ///
 /// Bounds: at most ``Limits/maxDays`` days of totals, ``Limits/maxKeysPerDay`` line keys and
-/// ``Limits/maxSessionsPerDay`` session keys per open day (beyond them a line is not counted: an undercount, never a
+/// ``Limits/maxSessionsPerDay`` session keys and ``Limits/maxAnswersPerDay`` answer keys per open day (beyond them a line is not counted: an undercount, never a
 /// count that grows with every rescan).
 public struct ActivityLedger: Sendable, Equatable {
     /// Bounds.
@@ -127,17 +141,22 @@ public struct ActivityLedger: Sendable, Equatable {
         public var maxKeysPerDay: Int
         /// Session keys per open day.
         public var maxSessionsPerDay: Int
+        /// Answer keys per open day (tokens).
+        public var maxAnswersPerDay: Int
 
-        /// 3 years of totals; the last 60 days open; 5 000 lines and 500 sessions a day (the owner's busiest
-        /// measured day: 47 prompts, 405 tool calls, 15 sessions).
+        /// 3 years of totals; the last 60 days open; 5 000 lines, 500 sessions and 10 000 answers a day (the busiest
+        /// days measured: 47 prompts, 405 tool calls, 15 sessions; 1 553 answers, subagents included).
         public static let standard = Limits(maxDays: 1_100, openDays: 60, maxKeysPerDay: 5_000, maxSessionsPerDay: 500)
 
         /// Memberwise.
-        public init(maxDays: Int, openDays: Int, maxKeysPerDay: Int, maxSessionsPerDay: Int) {
+        public init(
+            maxDays: Int, openDays: Int, maxKeysPerDay: Int, maxSessionsPerDay: Int, maxAnswersPerDay: Int = 10_000
+        ) {
             self.maxDays = max(1, maxDays)
             self.openDays = max(1, min(openDays, maxDays))
             self.maxKeysPerDay = max(1, maxKeysPerDay)
             self.maxSessionsPerDay = max(1, maxSessionsPerDay)
+            self.maxAnswersPerDay = max(1, maxAnswersPerDay)
         }
     }
 
@@ -145,16 +164,55 @@ public struct ActivityLedger: Sendable, Equatable {
         var prompts = 0
         var toolCalls = 0
         var sessionCount = 0
+        var tokens = 0
         /// `nil` once settled.
         var keys: Set<UInt64>? = []
         var sessions: Set<UInt64>? = []
+        var answers: Set<UInt64>? = []
 
-        var totals: ActivityTotals { ActivityTotals(prompts: prompts, toolCalls: toolCalls, sessions: sessionCount) }
+        var totals: ActivityTotals {
+            ActivityTotals(prompts: prompts, toolCalls: toolCalls, sessions: sessionCount, tokens: tokens)
+        }
+
+        /// The line's prompts and tool calls, once per line. `true` when a total changed.
+        mutating func recordEvents(of line: ActivityLine, limits: Limits) -> Bool {
+            guard line.prompts + line.toolCalls > 0, let known = keys, !known.contains(line.key),
+                known.count < limits.maxKeysPerDay
+            else { return false }
+            keys?.insert(line.key)
+            prompts += line.prompts
+            toolCalls += line.toolCalls
+            if (sessions?.count ?? 0) < limits.maxSessionsPerDay { sessions?.insert(line.session) }
+            sessionCount = sessions?.count ?? sessionCount
+            return true
+        }
+
+        /// The tokens of the line's answer, once per answer. `true` when the total changed.
+        mutating func recordTokens(of line: ActivityLine, limits: Limits) -> Bool {
+            guard let answer = line.answer, answer.tokens > 0, let known = answers, !known.contains(answer.key),
+                known.count < limits.maxAnswersPerDay
+            else { return false }
+            answers?.insert(answer.key)
+            // Both are far below the edge; a broken file must not stop the app.
+            tokens = tokens.addingReportingOverflow(answer.tokens).overflow ? .max : tokens + answer.tokens
+            return true
+        }
     }
 
     /// The bounds this ledger keeps.
     public let limits: Limits
     private(set) var days: [ActivityDay: Day] = [:]
+    /// How far each transcript was read, by its path folded to 64 bits. Saved with the totals, in one file: after a
+    /// crash both are from the same moment, and the lines read again are known by their keys.
+    var files: [UInt64: FileState] = [:]
+
+    /// Where one transcript was read up to.
+    struct FileState: Sendable, Equatable {
+        /// The file's inode: another one means the file was replaced.
+        var identity: UInt64
+        var offset: UInt64
+    }
+
     /// Days up to this one are final.
     private(set) var settledThrough: ActivityDay?
 
@@ -175,20 +233,9 @@ public struct ActivityLedger: Sendable, Equatable {
     mutating func record(_ line: ActivityLine, window: ClosedRange<ActivityDay>) -> Bool {
         if let settledThrough, line.day <= settledThrough { return false }
         guard window.contains(line.day) else { return false }
-        var day = days[line.day] ?? Day()
-        guard var keys = day.keys, var sessions = day.sessions else { return false }
-        guard !keys.contains(line.key), keys.count < limits.maxKeysPerDay else { return false }
-        keys.insert(line.key)
-        day.prompts += line.prompts
-        day.toolCalls += line.toolCalls
-        if !sessions.contains(line.session), sessions.count < limits.maxSessionsPerDay {
-            sessions.insert(line.session)
-            day.sessionCount = sessions.count
-        }
-        day.keys = keys
-        day.sessions = sessions
-        days[line.day] = day
-        return true
+        let events = days[line.day, default: Day()].recordEvents(of: line, limits: limits)
+        let tokens = days[line.day, default: Day()].recordTokens(of: line, limits: limits)
+        return events || tokens
     }
 
     /// Settles every day older than the open window and drops days older than the kept range. Run after a full
@@ -206,6 +253,7 @@ public struct ActivityLedger: Sendable, Equatable {
             } else if key <= lastSettled, day.keys != nil {
                 days[key]?.keys = nil
                 days[key]?.sessions = nil
+                days[key]?.answers = nil
                 changed = true
             }
         }
@@ -214,6 +262,11 @@ public struct ActivityLedger: Sendable, Equatable {
             changed = true
         }
         return changed
+    }
+
+    /// Forgets the transcripts that are gone.
+    mutating func keepFiles(_ present: Set<UInt64>) {
+        files = files.filter { present.contains($0.key) }
     }
 
     /// The totals of every day from `first` on.
@@ -230,13 +283,16 @@ public struct ActivityLedger: Sendable, Equatable {
 // MARK: - File
 
 extension ActivityLedger {
-    /// Larger files are not read: the bound is ~60 open days × 5 000 keys plus the totals, far below it.
+    /// Larger files are not read: the bound is ~60 open days × 15 500 keys plus the totals, about 10 MB.
     static let maxFileBytes = 16 * 1024 * 1024
 
     private struct File: Codable {
         var version: Int
         var settledThrough: ActivityDay?
         var days: [StoredDay]
+        /// Three packed numbers per transcript: path key, inode, offset. Absent in a file written before tokens were
+        /// counted: every transcript is read once more.
+        var files: Data?
     }
 
     private struct StoredDay: Codable {
@@ -247,6 +303,9 @@ extension ActivityLedger {
         /// Packed little-endian `UInt64`s, base64 (absent once settled).
         var keys: Data?
         var sessionKeys: Data?
+        /// Absent in a file written before tokens were counted: its open days get them from the transcripts.
+        var tokens: Int?
+        var answerKeys: Data?
     }
 
     /// The file's bytes (JSON; the keys packed).
@@ -254,9 +313,12 @@ extension ActivityLedger {
         let stored = days.sorted { $0.key < $1.key }.map { key, day in
             StoredDay(
                 day: key, prompts: day.prompts, toolCalls: day.toolCalls, sessions: day.sessionCount,
-                keys: day.keys.map(Self.pack), sessionKeys: day.sessions.map(Self.pack))
+                keys: day.keys.map(Self.pack), sessionKeys: day.sessions.map(Self.pack),
+                tokens: day.tokens, answerKeys: day.answers.map(Self.pack))
         }
-        return try JSONEncoder().encode(File(version: 1, settledThrough: settledThrough, days: stored))
+        let read = files.sorted { $0.key < $1.key }.flatMap { [$0.key, $0.value.identity, $0.value.offset] }
+        return try JSONEncoder().encode(
+            File(version: 1, settledThrough: settledThrough, days: stored, files: Self.pack(read)))
     }
 
     /// Reads a file written by ``encoded()``, within `limits`. Throws on anything else (the caller keeps the bad file
@@ -267,33 +329,49 @@ extension ActivityLedger {
         guard file.version == 1, file.days.count <= limits.maxDays else { throw CocoaError(.fileReadCorruptFile) }
         self.init(limits: limits)
         settledThrough = file.settledThrough
+        if let packed = file.files {
+            let numbers = try Self.numbers(packed)
+            guard numbers.count % 3 == 0 else { throw CocoaError(.fileReadCorruptFile) }
+            for start in stride(from: 0, to: numbers.count, by: 3) {
+                files[numbers[start]] = FileState(identity: numbers[start + 1], offset: numbers[start + 2])
+            }
+        }
         for stored in file.days {
-            guard stored.prompts >= 0, stored.toolCalls >= 0, stored.sessions >= 0 else {
+            guard stored.prompts >= 0, stored.toolCalls >= 0, stored.sessions >= 0, stored.tokens ?? 0 >= 0 else {
                 throw CocoaError(.fileReadCorruptFile)
             }
             let keys = try stored.keys.map { try Self.unpack($0, limit: limits.maxKeysPerDay) }
             let sessions = try stored.sessionKeys.map { try Self.unpack($0, limit: limits.maxSessionsPerDay) }
+            let answers = try stored.answerKeys.map { try Self.unpack($0, limit: limits.maxAnswersPerDay) }
             days[stored.day] = Day(
                 prompts: stored.prompts, toolCalls: stored.toolCalls, sessionCount: stored.sessions,
-                keys: keys, sessions: (keys == nil) ? nil : (sessions ?? []))
+                tokens: stored.tokens ?? 0, keys: keys, sessions: (keys == nil) ? nil : (sessions ?? []),
+                answers: (keys == nil) ? nil : (answers ?? []))
         }
     }
 
     private static func pack(_ keys: Set<UInt64>) -> Data {
-        var data = Data(capacity: keys.count * 8)
-        for key in keys.sorted() { withUnsafeBytes(of: key.littleEndian) { data.append(contentsOf: $0) } }
+        pack(keys.sorted())
+    }
+
+    private static func pack(_ numbers: [UInt64]) -> Data {
+        var data = Data(capacity: numbers.count * 8)
+        for number in numbers { withUnsafeBytes(of: number.littleEndian) { data.append(contentsOf: $0) } }
         return data
     }
 
     private static func unpack(_ data: Data, limit: Int) throws -> Set<UInt64> {
-        guard data.count % 8 == 0, data.count / 8 <= limit else { throw CocoaError(.fileReadCorruptFile) }
-        var keys = Set<UInt64>(minimumCapacity: data.count / 8)
-        let bytes = [UInt8](data)
-        for start in stride(from: 0, to: bytes.count, by: 8) {
-            let value = bytes[start..<(start + 8)].reversed().reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-            keys.insert(value)
+        guard data.count / 8 <= limit else { throw CocoaError(.fileReadCorruptFile) }
+        return Set(try numbers(data))
+    }
+
+    private static func numbers(_ data: Data) throws -> [UInt64] {
+        guard data.count % 8 == 0 else { throw CocoaError(.fileReadCorruptFile) }
+        return data.withUnsafeBytes { bytes in
+            stride(from: 0, to: bytes.count, by: 8).map {
+                UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: $0, as: UInt64.self))
+            }
         }
-        return keys
     }
 }
 

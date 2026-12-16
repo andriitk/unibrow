@@ -171,6 +171,97 @@ import Testing
         #expect(snapshot.days[Self.today]?.prompts == 2)
     }
 
+    /// One line of an answer, as Claude Code writes it: the whole answer's usage on every line.
+    static func answer(
+        _ id: Int, message: String, tokens: (input: Int, cacheWrite: Int, cacheRead: Int, output: Int),
+        tool: Bool = false, at time: String = "2026-01-10T09:00:05.000Z", extra: String = ""
+    ) -> String {
+        let block = tool ? #"{"type":"tool_use","id":"t","name":"Bash","input":{}}"# : #"{"type":"text","text":"ok"}"#
+        return #"{"type":"assistant","uuid":"\#(uuid(id))","sessionId":"s1","timestamp":"\#(time)"\#(extra),"#
+            + #""message":{"id":"\#(message)","role":"assistant","content":[\#(block)],"usage":{"#
+            + #""input_tokens":\#(tokens.input),"cache_creation_input_tokens":\#(tokens.cacheWrite),"#
+            + #""cache_read_input_tokens":\#(tokens.cacheRead),"output_tokens":\#(tokens.output)}}}"#
+    }
+
+    @Test func anAnswersTokensCountOnceWithoutTheCacheReadAgain() async throws {
+        let usage = (input: 3, cacheWrite: 1_000, cacheRead: 90_000, output: 200)
+        try append(
+            [
+                Self.answer(1, message: "msg_a", tokens: usage), Self.answer(2, message: "msg_a", tokens: usage, tool: true),
+                Self.answer(3, message: "msg_b", tokens: (1, 0, 0, 9)),
+            ], to: transcript())
+        // A fork repeats the lines under ids of its own.
+        try append([Self.answer(4, message: "msg_a", tokens: usage)], to: transcript("s2"))
+        let snapshot = try #require(await counter().refresh())
+        #expect(snapshot.days[Self.today] == ActivityTotals(toolCalls: 1, sessions: 1, tokens: 1_213))
+    }
+
+    @Test func aSubagentAddsItsTokensAndNothingElse() async throws {
+        let folder = projects.appending(path: "-shop/s1/subagents/deeper")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try append([Self.prompt(1)], to: transcript())
+        try append(
+            [
+                Self.prompt(2, "look into it"),
+                Self.answer(3, message: "msg_s", tokens: (0, 500, 7, 50), tool: true, extra: #","isSidechain":true"#),
+            ], to: folder.appending(path: "agent-1.jsonl"))
+        let snapshot = try #require(await counter().refresh())
+        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, sessions: 1, tokens: 550))
+    }
+
+    @Test func tokensSurviveARestartAndAreNotCountedAgain() async throws {
+        try append([Self.prompt(1), Self.answer(2, message: "msg_a", tokens: (1, 2, 3, 4))], to: transcript())
+        let first = try #require(await counter().refresh())
+        let second = try #require(await counter().refresh())
+        #expect(first.days[Self.today]?.tokens == 7)
+        #expect(second == first)
+        try FileManager.default.removeItem(at: transcript())
+        #expect(try #require(await counter().refresh()) == first, "the totals stay when the transcript is gone")
+    }
+
+    /// What was read stays read after a restart. The first line is replaced by another one of the same length: a counter
+    /// that read the file from the start again would count it.
+    @Test func aRestartReadsOnlyWhatWasAdded() async throws {
+        try append([Self.prompt(1)], to: transcript())
+        _ = await counter().refresh()
+        let handle = try FileHandle(forWritingTo: transcript())
+        try handle.write(contentsOf: Data(Self.prompt(7).utf8))
+        try handle.close()
+        try append([Self.prompt(2)], to: transcript())
+        #expect(try #require(await counter().refresh()).days[Self.today]?.prompts == 2)
+    }
+
+    @Test func aReplacedFileIsReadFromItsStartAfterARestart() async throws {
+        try append([Self.prompt(1), Self.prompt(2)], to: transcript())
+        _ = await counter().refresh()
+        try FileManager.default.removeItem(at: transcript())
+        try append([Self.prompt(3)], to: transcript())
+        #expect(try #require(await counter().refresh()).days[Self.today]?.prompts == 3)
+    }
+
+    /// The file of 0.5.0 has no tokens: its days get them from the transcripts, and keep their other totals.
+    @Test func anOlderFileGetsItsTokensFromTheTranscripts() async throws {
+        try append([Self.prompt(1), Self.answer(2, message: "msg_a", tokens: (1, 2, 3, 4), tool: true)], to: transcript())
+        _ = await counter().refresh()
+        var file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: store)) as? [String: Any])
+        var days = try #require(file["days"] as? [[String: Any]])
+        for index in days.indices {
+            days[index]["tokens"] = nil
+            days[index]["answerKeys"] = nil
+        }
+        file["days"] = days
+        file["files"] = nil
+        try JSONSerialization.data(withJSONObject: file).write(to: store)
+        let snapshot = try #require(await counter().refresh())
+        #expect(snapshot.days[Self.today] == ActivityTotals(prompts: 1, toolCalls: 1, sessions: 1, tokens: 7))
+    }
+
+    @Test func aBrokenUsageCountsAsNoTokens() async throws {
+        let broken = Self.answer(1, message: "msg_a", tokens: (-5, .max, 0, 4))
+        try append([broken], to: transcript())
+        #expect(try #require(await counter().refresh()).days[Self.today]?.tokens == 4)
+    }
+
     @Test func aMissingProjectsFolderIsAnEmptyGrid() async throws {
         try FileManager.default.removeItem(at: projects)
         let snapshot = try #require(await counter().refresh())
