@@ -789,37 +789,38 @@
     narrate(menu.kinds[k] ? `${title}: shown in the ${at} again.` : `${title}: hidden in the ${at}. The iPhone has its own choice.`);
   }
 
-  // Projects (ProjectsMenu, ProjectRows): the projects of this host's Claude Code sessions, the last used first. Where the
+  // Claude Code Projects (ProjectsMenu, ProjectRows): the projects of this host's Claude Code sessions, the last used first. Where the
   // screen has room it is a list beside the menu, as in the app; on a narrow or touch screen it unfolds inside the menu.
   const APPS = [['Ghostty', 'term'], ['Terminal', 'term'], ['Cursor', 'edit'], ['PyCharm', 'edit'], ['Visual Studio Code', 'edit']];
   const OTHER = 'Other App…';
   const proj = { open: false, beside: false, unfolded: null, lit: null, last: null };
   const flyEl = document.createElement('div'), tipEl = document.createElement('div');
   flyEl.className = 'mb-fly'; flyEl.id = 'mb-projects'; flyEl.hidden = true;
-  flyEl.setAttribute('role', 'menu'); flyEl.setAttribute('aria-label', 'Projects');
+  flyEl.setAttribute('role', 'menu'); flyEl.setAttribute('aria-label', 'Claude Code Projects');
   tipEl.className = 'mb-tip'; tipEl.hidden = true; tipEl.setAttribute('aria-hidden', 'true');
   mbMenu.after(flyEl, tipEl);
   const hovers = matchMedia('(hover: hover) and (pointer: fine)');
   // The app chosen last comes first the next time.
-  const apps = () => APPS.filter(a => a[0] === proj.last).concat(APPS.filter(a => a[0] !== proj.last));
+  const apps = v => APPS.filter(a => a[0] === v.last).concat(APPS.filter(a => a[0] !== v.last));
   const fullPath = p => p.path.replace(/^~/, '/Users/you');
-  const projectOf = id => D.host.projects.find(p => p.id === id);
+  const projectOf = (id, v = proj) => (v.host || D.host).projects.find(p => p.id === id);
   const APP_ICON = { term: '<path d="M4.600 6.200 7.400 8.500 4.600 10.800M9 11.200h3.400"/>', edit: '<path d="M6.800 5.600 3.900 8.500l2.900 2.900M10.200 5.600l2.900 2.900-2.900 2.900"/>' };
   const tile = kind => `<svg class="pl-app pl-${kind}" viewBox="0 0 17 17" aria-hidden="true"><rect x=".5" y=".5" width="16" height="16" rx="4"/>${APP_ICON[kind]}</svg>`;
-  const line = (k, icon, text, attrs, after = '') => `<button type="button" class="pl${k === proj.lit ? ' on' : ''}${k.startsWith('project:') ? '' : ' pl-in'}" role="menuitem" data-k="${k}" tabindex="-1" ${attrs}>${icon}<span>${esc(text)}</span>${after}</button>`;
-  const projectLines = () => D.host.projects.map(p => {
-    const open = p.id === proj.unfolded, hub = repoMark() === 'github';
+  // `v`: the list that is drawn, the menu's own or the large one further down the page, which is plain buttons and no menu.
+  const line = (v, k, icon, text, attrs, after = '') => `<button type="button" class="pl${k === v.lit ? ' on' : ''}${k.startsWith('project:') ? '' : ' pl-in'}"${v.host ? '' : ' role="menuitem" tabindex="-1"'} data-k="${k}" ${attrs}>${icon}<span>${esc(text)}</span>${after}</button>`;
+  const projectLines = (v = proj) => (v.host || D.host).projects.map(p => {
+    const open = p.id === v.unfolded, hub = repoMark() === 'github';
     const icon = p.forge ? `<svg class="icon ${hub ? 'pl-hub' : ''}" aria-hidden="true"><use href="#${hub ? 'i-github' : 'i-repo'}"/></svg>` : ic('i-folder');
-    return line('project:' + p.id, icon, p.id, `aria-expanded="${open}" aria-label="${esc(p.id)}, ${p.forge ? 'repository' : 'folder'}, ${esc(fullPath(p))}"`, ic('i-chevron', 'pl-c'))
+    return line(v, 'project:' + p.id, icon, p.id, `aria-expanded="${open}" aria-label="${esc(p.id)}, ${p.forge ? 'repository' : 'folder'}, ${esc(fullPath(p))}"`, ic('i-chevron', 'pl-c'))
       + (open ? `<div class="pl-apps" role="group" aria-label="Open ${esc(p.id)} in"><p class="pl-path" aria-hidden="true">${fullPath(p).split(/(?<=\/)/).map(x => `<span>${esc(x)}</span>`).join('<wbr>')}</p>${
-        apps().map(([name, kind]) => line('app:' + name, tile(kind), name, `aria-label="Open in ${name}"`)).join('')
-        + line('app:' + OTHER, '<svg class="pl-app pl-other" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.500"/><path d="M5.600 8.500h.01M8.500 8.500h.01M11.400 8.500h.01"/></svg>', OTHER, '')}</div>` : '');
+        apps(v).map(([name, kind]) => line(v, 'app:' + name, tile(kind), name, `aria-label="Open in ${name}"`)).join('')
+        + line(v, 'app:' + OTHER, '<svg class="pl-app pl-other" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.500"/><path d="M5.600 8.500h.01M8.500 8.500h.01M11.400 8.500h.01"/></svg>', OTHER, '')}</div>` : '');
   }).join('');
-  const projectsHTML = () => `<button type="button" class="mi mi-sub${proj.open && proj.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${proj.open}" data-k="projects" tabindex="-1">${sym('folder')}Projects${ic('i-chevron', proj.open && !proj.beside ? 'pl-c open' : 'pl-c')}</button>`
-    + (proj.open && !proj.beside ? `<div class="mi-p" role="group" aria-label="Projects">${projectLines()}</div>` : '');
+  const projectsHTML = () => `<button type="button" class="mi mi-sub${proj.open && proj.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${proj.open}" data-k="projects" tabindex="-1">${sym('folder')}Claude Code Projects${ic('i-chevron', proj.open && !proj.beside ? 'pl-c open' : 'pl-c')}</button>`
+    + (proj.open && !proj.beside ? `<div class="mi-p" role="group" aria-label="Claude Code Projects">${projectLines()}</div>` : '');
   // What the tip beside the list says about a line (ProjectChoice.help).
-  function tipFor(k) {
-    if (k.startsWith('project:')) return fullPath(projectOf(k.slice(8)));
+  function tipFor(k, v) {
+    if (k.startsWith('project:')) return fullPath(projectOf(k.slice(8), v));
     const app = k.slice(4), kind = (APPS.find(a => a[0] === app) || [])[1];
     return !kind ? 'Choose any app. It stays in the list.' : kind === 'term' ? `Starts Claude Code there in ${app}.` : `Opens the project in ${app}. Start Claude Code in its terminal.`;
   }
@@ -911,10 +912,11 @@
     const p = projectOf(proj.unfolded), kind = (APPS.find(a => a[0] === app) || [])[1];
     closeMenu(true);
     if (kind) proj.last = app;
-    narrate(!kind ? `In the app, you choose any app to open ${p.id} in. It stays in the list.`
-      : kind === 'term' ? `In the app, ${app} opens in ${fullPath(p)} with claude running.`
-      : `In the app, ${app} opens ${p.id}. Start Claude Code in its terminal.`);
+    narrate(opened(p, app, kind));
   }
+  const opened = (p, app, kind) => !kind ? `In the app, you choose any app to open ${p.id} in. It stays in the list.`
+    : kind === 'term' ? `In the app, ${app} opens in ${fullPath(p)} with claude running.`
+    : `In the app, ${app} opens ${p.id}. Start Claude Code in its terminal.`;
 
   // Settings (SettingsMenu, SettingsPanel): one panel with everything there is to choose, in five groups. Beside the menu where
   // there is room, inside it elsewhere. A click changes it at once, and the menu stays open.
@@ -954,6 +956,40 @@
     power: '<path d="M8 1.700v5.600M5 3.400a5.5 5.5 0 1 0 6 0"/>',
   };
   const sym = k => `<svg class="sym" viewBox="0 0 16 16" aria-hidden="true">${SYM[k]}</svg>`;
+
+  // The section "Your projects, one menu away": the same list, large, beside the menu's own lines. A click unfolds a project;
+  // the tip over the list says what the app's tip says about the line that is pointed at, and what a click on an app does.
+  const shelf = document.getElementById('shelf');
+  if (shelf) {
+    const v = { host: D.hosts[0], unfolded: 'payments-api', lit: 'app:Ghostty', last: null };
+    const list = shelf.querySelector('.pj-list'), tip = shelf.querySelector('.pj-tip'), said = shelf.querySelector('[aria-live]');
+    const row = (k, text, cls = '', after = '') => `<div class="mi${cls}">${sym(k)}${text}${after}</div>`;
+    const rest = () => { shelf.querySelector('.pj-menu').innerHTML = `<div class="mi-h">Remote</div>${row('phone', 'iPhone 18 Pro Max', ' dim', '<i class="mi-on"></i>')}${row('pause', 'Pause Remote')}${row('unphone', 'Disconnect iPhone…')}${row('redo', 'Rebuild Index')
+      }<div class="mi-sep"></div><div class="mi-h">${place()}</div>${row('bell', '1 pending approval', ' dim')}${row('plug', 'Disconnect from Claude Code')}${row('folder', 'Claude Code Projects', ' mi-sub lit', ic('i-chevron', 'pl-c'))}${row('gear', 'Settings', ' mi-sub', ic('i-chevron', 'pl-c'))
+      }<div class="mi-sep"></div><div class="mi-h">Activity</div>`; };
+    const draw = () => {
+      const key = list.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+      list.innerHTML = projectLines(v); tip.textContent = v.note || tipFor(v.lit, v);
+      if (key) list.querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true });
+    };
+    const point = e => {
+      const b = e.target.closest('.pl'); if (!b || b.dataset.k === v.lit) return;
+      v.lit = b.dataset.k; v.note = '';
+      list.querySelectorAll('.pl.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); tip.textContent = tipFor(v.lit, v);
+    };
+    list.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') point(e); });
+    list.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) point(e); });
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.pl'); if (!b) return;
+      const k = v.lit = b.dataset.k; v.note = '';
+      if (k.startsWith('project:')) v.unfolded = v.unfolded === k.slice(8) ? null : k.slice(8);
+      else { const app = k.slice(4); v.note = opened(projectOf(v.unfolded, v), app, (APPS.find(a => a[0] === app) || [])[1]); said.textContent = v.note; }
+      draw();
+    });
+    document.addEventListener('unibrow:device', rest);
+    rest(); draw();
+  }
+
   const settingsHTML = () => `<button type="button" class="mi mi-sub${st.open && st.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${st.open}" data-k="settings" tabindex="-1">${sym('gear')}Settings${ic('i-chevron', st.open && !st.beside ? 'pl-c open' : 'pl-c')}</button>`
     + (st.open && !st.beside ? `<div class="mi-set">${panelHTML()}</div>` : '');
   const fadeSet = () => { setEl.classList.toggle('above', setEl.scrollTop > 1); setEl.classList.toggle('below', setEl.scrollTop + setEl.clientHeight < setEl.scrollHeight - 1); };

@@ -105,7 +105,7 @@ window.UnibrowMarks = (() => {
       big.dataset.s = s;
       big.querySelectorAll('[data-for]').forEach(x => { x.hidden = x.dataset.for !== s; });
       const ear = big.querySelector('.pick-c'); ear.className = 'pick-c st-' + s;
-      ear.innerHTML = `<ub-mark s="${s}" size="${innerWidth > 640 ? 42 : 28}"></ub-mark>${COUNT[s]}`;
+      ear.innerHTML = `<ub-mark s="${s}" size="28"></ub-mark>${COUNT[s]}`;
     };
     pick.addEventListener('change', e => { const [s, k] = e.target.closest('[data-choice]').dataset.choice.split(':'); api.choose(s, k); turn(s); });
     pick.addEventListener('pointerover', e => { const r = e.target.closest('[data-state]'); if (r && e.pointerType === 'mouse') turn(r.dataset.state); });
