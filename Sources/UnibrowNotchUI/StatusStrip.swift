@@ -28,7 +28,7 @@ public enum NotchStatus: Int, CaseIterable, Comparable, Sendable {
 }
 
 /// One label of the strip: a kind and how many.
-public struct NotchStatusItem: Equatable, Sendable {
+public struct NotchStatusItem: Hashable, Sendable {
     public let status: NotchStatus
     public let count: Int
 
@@ -98,7 +98,7 @@ struct StatusStrip: View {
     let items: [NotchStatusItem]
     /// The camera housing's width, kept clear.
     let gap: CGFloat
-    /// Pulses and spinners run only while the strip is on screen.
+    /// Marks move only while the strip is on screen.
     let isActive: Bool
 
     /// From the strip's edge to a label.
@@ -136,10 +136,11 @@ struct StatusStrip: View {
     }
 }
 
-/// `● 3 need you`: the kind's mark, then the words, in its colour.
+/// `3 need you`: the kind's mark, then the words, in its colour.
 struct StatusLabel: View {
     let item: NotchStatusItem
     let isActive: Bool
+    @Environment(\.notchMarks) private var marks
 
     private static let spacing: CGFloat = 5
 
@@ -147,12 +148,12 @@ struct StatusLabel: View {
     static func width(_ item: NotchStatusItem) -> CGFloat {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
         let words = (item.text as NSString).size(withAttributes: [.font: font]).width
-        return StatusMark.width(item.status) + spacing + words.rounded(.up)
+        return NotchMark.side + spacing + words.rounded(.up)
     }
 
     var body: some View {
         HStack(spacing: Self.spacing) {
-            StatusMark(status: item.status, isActive: isActive)
+            MarkView(mark: marks[item.status], isActive: isActive, arrival: item)
             Text(item.text)
                 .font(.system(size: 12, weight: .semibold))
                 .monospacedDigit()
@@ -162,79 +163,6 @@ struct StatusLabel: View {
         .foregroundStyle(item.status.tint)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.text)
-    }
-}
-
-/// A pulsing dot, or the working spinner.
-struct StatusMark: View {
-    let status: NotchStatus
-    let isActive: Bool
-
-    static func width(_ status: NotchStatus) -> CGFloat {
-        status == .working ? ClaudeSpinner.width : PulsingDot.width
-    }
-
-    var body: some View {
-        if status == .working {
-            ClaudeSpinner(isActive: isActive)
-                .font(.system(size: 12, weight: .semibold))
-        } else {
-            PulsingDot(period: status == .finished ? 2.6 : 1.6, depth: status == .finished ? 0.3 : 0.55, isActive: isActive)
-        }
-    }
-}
-
-/// A 6 pt dot whose opacity breathes. Still under Reduce Motion or while hidden:
-/// the timeline pauses, so nothing runs that nobody sees.
-struct PulsingDot: View {
-    /// Seconds per breath.
-    let period: Double
-    /// How far the opacity falls, 0…1.
-    let depth: Double
-    let isActive: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    static let width: CGFloat = 8
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: !isActive || reduceMotion)) { timeline in
-            Circle()
-                .frame(width: 6, height: 6)
-                .opacity(opacity(at: timeline.date))
-        }
-        .frame(width: Self.width, height: Self.width)
-    }
-
-    private func opacity(at date: Date) -> Double {
-        guard isActive, !reduceMotion else { return 1 }
-        let phase = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
-        return 1 - depth * (1 - cos(phase * 2 * .pi)) / 2
-    }
-}
-
-/// Claude Code's working asterisk: `· ✢ ✳ ✶ ✻ ✽` and back, in the current
-/// colour. A still `✻` under Reduce Motion or while hidden.
-struct ClaudeSpinner: View {
-    let isActive: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    static let frames = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"]
-    static let still = "✻"
-    static let width: CGFloat = 10
-    /// Seconds per frame, near Claude Code's own pace.
-    static let step = 0.12
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: Self.step, paused: !isActive || reduceMotion)) { timeline in
-            Text(isActive && !reduceMotion ? Self.frame(at: timeline.date) : Self.still)
-                .frame(width: Self.width)
-        }
-        .accessibilityHidden(true)
-    }
-
-    static func frame(at date: Date) -> String {
-        let index = Int(date.timeIntervalSinceReferenceDate / step) % frames.count
-        return frames[max(0, index)]
     }
 }
 

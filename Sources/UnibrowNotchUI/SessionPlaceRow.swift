@@ -131,7 +131,7 @@ struct AgentsLine: View {
 /// An update's working agents, then its background tasks, one per row under its blue line:
 /// `↳ >_ Bash  Wait two minutes   ✻ 1m` for a task,
 /// `↳ 🤖 general-purpose  Notch states audit   ✻ 4m`. A running agent has
-/// the blue working spinner; one that waits on a shell says so instead.
+/// the working mark; one that waits on a shell says so instead.
 /// At most `maxShown` rows, then `+N more`; every agent is in the hover label.
 struct SubagentRows: View {
     let rows: [RunningSubagents.Row]
@@ -158,6 +158,7 @@ struct SubagentRows: View {
 
 private struct SubagentRow: View {
     let row: RunningSubagents.Row
+    @Environment(\.notchMarks) private var marks
 
     var body: some View {
         HStack(spacing: 4) {
@@ -188,9 +189,7 @@ private struct SubagentRow: View {
                     .lineLimit(1)
                     .fixedSize()
             } else {
-                ClaudeSpinner(isActive: true)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(NotchIndicator.updateTint)
+                MarkView(mark: marks[.working], isActive: true)
             }
             if let startedAt = row.startedAt {
                 TimelineView(.periodic(from: .now, by: 30)) { timeline in

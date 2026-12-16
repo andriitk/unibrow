@@ -20,6 +20,8 @@ public final class IslandState {
     public var cutout: ScreenCutout
     /// What the open list is made of.
     public var look: IslandLook = .black
+    /// The mark of every state.
+    public var marks = NotchMarks()
 
     public init(notchSize: CGSize, cutout: ScreenCutout = .notch) {
         self.notchSize = notchSize

@@ -259,6 +259,9 @@ The menu also has:
 
   The list is made on your host from your Claude Code sessions. Nothing is
   sent anywhere.
+- **Marks**: the small moving drawing of each state (needs you, failed,
+  working, finished), five to choose from. They stand still with Reduce Motion
+  on.
 - **Open Notch** (macOS 26 and later): the open list in black, **Smoke Glass**
   or **Clear Glass**. Closed, it is always black, like the camera's housing.
 - **Activity**: a square per day for the last half year, coloured by how many

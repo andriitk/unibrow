@@ -185,6 +185,7 @@ struct NoticeSection: View {
     let model: any NotchHost
     let kind: Kind
     var showsClear = true
+    @Environment(\.notchMarks) private var marks
 
     private var items: [FinishedSession] {
         kind == .update ? model.finished.updateItems : model.finished.finishedItems
@@ -194,6 +195,7 @@ struct NoticeSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 HStack(spacing: 6) {
+                    MarkView(mark: marks[kind == .update ? .working : .finished], isActive: true)
                     Text(kind == .update ? "Updates" : "Finished")
                         .font(.system(size: 11, weight: .semibold))
                     Text(kind == .update ? "still working" : "nothing to do")

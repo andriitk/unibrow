@@ -20,6 +20,8 @@ jobs:
       - name: Test
         timeout-minutes: 5
         run: swift test
+      - name: Check the marks are built from their drawings
+        run: python3 scripts/make-marks.py --check
       - name: Build app bundle
         run: scripts/build-app.sh
       # Merging a VERSION change releases it, so catch a broken release here,

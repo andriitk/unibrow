@@ -35,6 +35,11 @@ Unibrow comes to the iPhone.
   requests always show.
 - **Any curl command**: for `curl` and network lookups, **Always** can allow
   every call of the program, not only the exact line.
+- **A mark for each state** in the notch, in place of the dots and the badge:
+  a globe turns while agents work, a question waits for you, a world cracks
+  when a session fails, a flag goes up when one finishes. **Marks** in the menu
+  has five for each state. The closed notch now says how many, whatever the
+  state.
 - **Open Notch** in the menu, on macOS 26 and later: the open list in black,
   **Smoke Glass** or **Clear Glass**. Closed, the notch and the Island stay
   black. With Reduce Transparency on, so does the list.

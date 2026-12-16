@@ -59,6 +59,10 @@ final class AppModel: NotchHost {
     /// What briefly peeks out of the notch: a new request, an alert, or a
     /// session that just finished.
     private(set) var peek: NotchPeek?
+    /// The notch's mark of every state; kept between launches.
+    var marks: NotchMarks {
+        didSet { defaults.set(marks.stored, forKey: Keys.marks) }
+    }
     /// What the open list is made of; kept between launches.
     var islandLook: IslandLook {
         didSet { defaults.set(islandLook.rawValue, forKey: Keys.islandLook) }
@@ -185,6 +189,7 @@ final class AppModel: NotchHost {
         static let sound = "notchSound"
         static let activityMode = "activityMode"
         static let islandLook = "islandLook"
+        static let marks = "notchMarks"
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
@@ -220,6 +225,7 @@ final class AppModel: NotchHost {
         playsSound = defaults.bool(forKey: Keys.playsSound)
         sound = defaults.string(forKey: Keys.sound).flatMap(NotchSound.init(rawValue:)) ?? .system
         activityMode = defaults.string(forKey: Keys.activityMode).flatMap(ActivityGrid.Mode.init(rawValue:)) ?? .daily
+        marks = NotchMarks(stored: defaults.dictionary(forKey: Keys.marks) as? [String: String] ?? [:])
         islandLook = defaults.string(forKey: Keys.islandLook).flatMap(IslandLook.init(rawValue:)) ?? .black
         inbox.filter = NoticeFilter(defaults: defaults)
         inbox.acceptsRequests = { [weak self] in self?.isPaused == false }

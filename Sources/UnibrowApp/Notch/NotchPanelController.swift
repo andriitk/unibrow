@@ -30,10 +30,11 @@ final class NotchPanelController {
         followLook()
     }
 
-    /// The menu's choice, now and whenever it changes.
+    /// The menu's choices, now and whenever one changes.
     private func followLook() {
         withObservationTracking {
             state.look = model.islandLook
+            state.marks = model.marks
         } onChange: { [weak self] in
             Task { @MainActor in self?.followLook() }
         }

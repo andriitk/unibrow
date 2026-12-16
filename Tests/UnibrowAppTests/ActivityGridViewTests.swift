@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 @testable import UnibrowApp
 import UnibrowCore
+import UnibrowNotchUI
 
 /// The menu's activity grid, drawn. With `UNIBROW_DIALOG_SHOTS` set to a folder, the drawings are saved there.
 @MainActor

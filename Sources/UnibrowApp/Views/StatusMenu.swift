@@ -24,6 +24,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case notices(NoticeFilter, ScreenCutout)
         /// What the open list is made of (``IslandLookRow``).
         case look(IslandLook, ScreenCutout)
+        /// The submenu of the states' marks (``MarksMenu``).
+        case marks
         /// The activity grid (``ActivityGridView``).
         case activity
         /// "Update to <version>" with an orange dot: a newer release is known.
@@ -69,6 +71,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// Half a year: it fits the menu's width at 9 pt squares.
     static let weeks = 26
     private let projectsMenu: ProjectsMenu
+    private let marksMenu: MarksMenu
     /// Set when the menu is about to open and left alone while it is open, so no line appears under the pointer.
     private var hasProjects = false
     /// The glyph winks for a moment when the menu opens; this ends it.
@@ -79,6 +82,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     init(model: AppModel) {
         self.model = model
         projectsMenu = ProjectsMenu(list: model.projects)
+        marksMenu = MarksMenu(model: model)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         menu.delegate = self
@@ -294,6 +298,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         ]
         if state.playsSound { items.append(.sounds(state.sound)) }
         items.append(.notices(state.notices, state.cutout))
+        items.append(.marks)
         if let look = state.look { items.append(.look(look, state.cutout)) }
         items += [
             // The permission lives in System Settings, so both directions open it; the checkmark follows the system.
@@ -384,6 +389,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             return makeEntry(entry)
         case .projects:
             return projectsMenu.item
+        case .marks:
+            return marksMenu.item
         case .separator:
             return .separator()
         }

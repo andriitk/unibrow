@@ -57,7 +57,7 @@ struct IslandModeTests {
             return island.islandFrame.width
         }
         let finished = PeekFixtures.host(.finished(FinishedSession(sessionID: "d1", cwd: "/p/shop")))
-        #expect(width(finished, notch: 185) == 380)
+        #expect(width(finished, notch: 170) == 380)
         let request = PeekFixtures.host(.request(Requests.bash))
         #expect(width(request, notch: 59) == 380)
         for notch in [185.0, 190, 220] {
