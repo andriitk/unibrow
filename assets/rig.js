@@ -89,13 +89,19 @@
     if (title) title.textContent = 'ssh';
     // One tab per session of this host, each with its state: what the iPhone lists, the terminal has.
     if (tabsEl) {
-      const had2 = tabsEl.contains(document.activeElement);
-      tabsEl.innerHTML = Object.keys(mineHere).map(id => {
-        const n = D.noticesHere().find(x => x.session === id);
+      // The same buttons stay and only their state changes: a press must not fall on a button that was just replaced.
+      const ids = Object.keys(mineHere);
+      if ([...tabsEl.children].map(b => b.dataset.s).join() !== ids.join()) {
+        const had2 = tabsEl.contains(document.activeElement);
+        tabsEl.innerHTML = ids.map(id => '<button type="button" class="ht-tab" data-s="' + id + '"><i aria-hidden="true"></i>' + esc(id) + '<span class="sr"></span></button>').join('');
+        if (had2) { const b = tabsEl.querySelector('[data-s="' + shown + '"]'); if (b) b.focus({ preventScroll: true }); }
+      }
+      [...tabsEl.children].forEach(b => {
+        const id = b.dataset.s, n = D.noticesHere().find(x => x.session === id);
         const k = st.where[id] === 'phone' ? 'away' : D.pendingFor(id).length ? 'needs' : n ? (n.kind === 'failed' ? 'bad' : n.kind === 'update' ? 'bg' : 'done') : st.status[id] === 'running' ? 'run' : 'idle';
-        return '<button type="button" class="ht-tab" data-s="' + id + '" data-k="' + k + '" aria-pressed="' + (id === shown) + '"><i aria-hidden="true"></i>' + esc(id) + '<span class="sr">, ' + SAYS[k] + '</span></button>';
-      }).join('');
-      if (had2) { const b = tabsEl.querySelector('[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }
+        b.dataset.k = k; b.setAttribute('aria-pressed', String(id === shown));
+        b.lastChild.textContent = ', ' + SAYS[k];
+      });
     }
     if (had) { const b = out.querySelector('button.t-choice'); if (b) b.focus({ preventScroll: true }); }
   }

@@ -61,7 +61,7 @@
   const kinds = {
     up: '.problem .big, .sec h2, .sec .sub, .rest > div, .trust-list li, .faq details, .final h2, .final .sub, .final .cta, .steps li, .cta-row, .foot-brand, .foot-col, .plan, .spec, .sample, .rel, .pdemo-list, .cmds h3, .tbl-x, .num li, .prose > h2',
     soft: '.vcap, .final .facts, .foot-bar, .foot-legal, .fine, .limits, .plans-line, .more, .more-link, .name',
-    media: '.video, .final img, .pdemo-phone',
+    media: '.video, .pickbox, .act-big, .final img, .pdemo-phone',
     card: '.sig, .ex',
     mark: '.foot-mark'
   };

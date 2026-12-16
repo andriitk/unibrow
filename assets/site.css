@@ -1296,10 +1296,7 @@ main { overflow-x: clip; }
 @media (max-width: 900px) { .ip { grid-template-columns: minmax(0, 1fr); } .fan .phone { --ps: .44; } }
 @media (max-width: 560px) { .fan .phone { --ps: .25; } .fan-a { rotate: -4deg; margin-right: 4px; } .fan-c { rotate: 4deg; margin-left: 4px; } }
 
-/* On the host: the notch's four signals in a row, then three cards whose top half is the real card. */
-.sigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 44px 0 0; padding: 0; list-style: none; }
-.sigs li { border-radius: 24px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-.sigs .sig-screen { height: 104px; }
+/* On the host: three cards whose top half is the real card. */
 .shown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; text-align: left; }
 .show { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius); overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
 .show h3 { margin: 26px 26px 0; font: 700 22px/1.2 var(--sans); letter-spacing: -.015em; }
@@ -1443,7 +1440,6 @@ main { overflow-x: clip; }
 #video-block { margin-top: 16px; scroll-margin-top: 90px; }
 @media (max-width: 900px) {
   .shown { grid-template-columns: 1fr; }
-  .sigs { grid-template-columns: 1fr 1fr; }
   .two-up { grid-template-columns: 1fr; }
 }
 
@@ -1456,9 +1452,6 @@ main { overflow-x: clip; }
 .slot + .slot .req .mascot use { animation-delay: -1700ms; }
 .peek .mascot use { animation-delay: -1000ms; }
 .phone .p-card + .p-card .mascot use { animation-delay: -1900ms; }
-.sigs li:nth-child(2) .mascot use { animation-delay: -900ms; }
-.sigs li:nth-child(3) .mascot use { animation-delay: -1500ms; }
-.sigs li:nth-child(4) .mascot use { animation-delay: -300ms; }
 .shown .show:nth-child(2) .mascot use { animation-delay: -1100ms; }
 .shown .show:nth-child(3) .mascot use { animation-delay: -2000ms; }
 html:not(.js) .mascot use { animation: none; }
@@ -1614,20 +1607,10 @@ html:not(.js) .mascot use { animation: none; }
 @media (prefers-reduced-motion: reduce) { .qr-pop { transition: none; } }
 
 /* ---------- The notch of 1.0.0 (open core #81) ----------
-   Closed, as before: the drawing on the left ear, the coloured pill on the right. Open, both fade and the strip says in
-   words what the list holds, beside the camera: up to two of needs you (orange), failed (red), working (blue, Claude
-   Code's spinner) and finished (green), the most urgent first, left of the camera. Values from StatusStrip.swift. */
+   Closed: the drawing on the left ear, the state's mark and its number on the right. Open, both fade and the strip says in
+   words what the list holds, beside the camera: up to two of needs you (orange), failed (red), working (blue) and finished (green), the most urgent first, left of the camera, each with its mark. Values from StatusStrip.swift. */
 .st { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .st-need { color: #ff9f0a; } .st-fail { color: #ff5a52; } .st-work { color: var(--upd); } .st-fin { color: #4cd964; }
-.st-dot { flex: none; width: 6px; height: 6px; margin: 0 1px; border-radius: 50%; background: currentColor; animation: st-pulse 1.6s ease-in-out infinite; }
-.st-fin .st-dot { animation-duration: 2.6s; animation-name: st-pulse-soft; }
-@keyframes st-pulse { 50% { opacity: .45; } }
-@keyframes st-pulse-soft { 50% { opacity: .7; } }
-/* The working asterisk: · ✢ ✳ ✶ ✻ ✽ and back, one frame each 0.12 s; a still ✻ under reduced motion. */
-.cc-spin { display: inline-block; flex: none; width: 10px; height: 1.2em; overflow: hidden; line-height: 1.2em; text-align: center; vertical-align: -.2em; }
-.cc-spin i { display: block; font-style: normal; animation: cc-spin 1.2s steps(10) infinite; }
-@keyframes cc-spin { to { transform: translateY(-12em); } }
-
 /* The live demo: the strip lies over the ears inside the same band; the ears leave first, the words come after. */
 .wings .strip { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; opacity: 0; pointer-events: none; transition: opacity .1s; }
 .wings .strip .st + .st { margin-left: auto; }
@@ -1673,34 +1656,8 @@ html:not(.js) .mascot use { animation: none; }
 .ag-row .age { flex: none; font-size: 10px; color: rgba(255,255,255,.4); }
 .upd-hl + .ag-rows + .req-sub { margin-top: 4px; }
 
-/* The four signal tiles: each closed notch opens now and then (and on hover) to the word it shows for its state. */
-.sig-notch { --sig-cw: min(86%, 214px); }
-@media (max-width: 480px) { .sig-notch { --sig-cw: 132px; } }
-.sig-word { position: absolute; left: 16px; top: 50%; translate: 0 -50%; font-size: 15px; gap: 7px; opacity: 0; }
-.sig-word .st-dot { width: 8px; height: 8px; }
-.sig-word .cc-spin { width: 12px; }
-.sig-notch > .mascot, .sig-notch > .sig-badge { transition: opacity .2s; }
-@media (prefers-reduced-motion: no-preference) {
-  .sigs .sig-notch { animation: sig-open 9s var(--ease-out) infinite; }
-  .sigs .sig-notch > .mascot, .sigs .sig-notch > .sig-badge { animation: sig-ears 9s infinite; }
-  .sigs .sig-word { animation: sig-word 9s infinite; }
-  .sigs li:nth-child(2) :is(.sig-notch, .sig-notch > *) { animation-delay: .2s; }
-  .sigs li:nth-child(3) :is(.sig-notch, .sig-notch > *) { animation-delay: .4s; }
-  .sigs li:nth-child(4) :is(.sig-notch, .sig-notch > *) { animation-delay: .6s; }
-}
-@keyframes sig-open { 0%, 44% { width: var(--sig-cw); } 50%, 92% { width: calc(100% - 20px); } 98%, 100% { width: var(--sig-cw); } }
-@keyframes sig-ears { 0%, 44% { opacity: 1; } 46%, 94% { opacity: 0; } 97%, 100% { opacity: 1; } }
-@keyframes sig-word { 0%, 49% { opacity: 0; } 53%, 91% { opacity: 1; } 93%, 100% { opacity: 0; } }
-.sigs li:hover .sig-notch { animation: none; width: calc(100% - 20px); transition: width .45s var(--ease-out); }
-.sigs li:hover .sig-notch > :is(.mascot, .sig-badge) { animation: none; opacity: 0; }
-.sigs li:hover .sig-word { animation: none; opacity: 1; transition: opacity .2s .2s; }
-.sigs li:hover .sig-word .st-dot { animation-delay: 0s; }
-@media (max-width: 560px) { .sig-word { left: 11px; font-size: 13px; gap: 5px; } .sig-word .st-dot { width: 7px; height: 7px; } }
-
 @media (prefers-reduced-motion: reduce) {
-  .st-dot { animation: none; }
-  .cc-spin i { animation: none; transform: translateY(-4.8em); }
-  .wings .strip, .island.open .strip, .island.open :is(.wing-l, .count), .island:not(.open) .wing-l, .sig-notch > *, .sigs li:hover :is(.sig-notch, .sig-word) { transition: none; }
+  .wings .strip, .island.open .strip, .island.open :is(.wing-l, .count), .island:not(.open) .wing-l { transition: none; }
 }
 /* A row's line gives up the branch first when it runs short, as SessionPlaceRow does; the project's name stays whole. */
 .island .al-main { container-type: inline-size; }
