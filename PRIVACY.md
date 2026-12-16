@@ -77,7 +77,8 @@ you added with **Other App…**.
 When you choose **Connect** (or **Connect Claude Code** in the menu), the app
 adds its hooks to `~/.claude/settings.json` and keeps a copy of the file as it
 was (`settings.json.before-unibrow`). **Disconnect from Claude Code** removes
-them. Nothing else outside its own folder
+them. macOS keeps the app’s settings with those of your other apps (user
+defaults). Nothing else outside the app’s own folder
 (`~/Library/Application Support/Unibrow`) is written.
 
 ## Network
