@@ -14,12 +14,6 @@ struct IslandLookRow: View {
     /// What the choice does not cover, said where it is made.
     static let note = "Closed, it stays black"
 
-    /// Starts in the menu's title column, like the sound row (measured on macOS 27: 31 pt).
-    private static let leading: CGFloat = {
-        if #available(macOS 27, *) { return 31 }
-        return 14
-    }()
-
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -33,9 +27,6 @@ struct IslandLookRow: View {
             }
         }
         .fixedSize()
-        .padding(.leading, Self.leading)
-        .padding(.trailing, 14)
-        .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.title(cutout))
     }

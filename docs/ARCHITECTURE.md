@@ -472,7 +472,7 @@ sounds are on.
 
 ## Which notices show
 
-**Show in the Notch** in the menu turns each kind of notice on or off: needs
+**Show in the Notch** in Settings turns each kind of notice on or off: needs
 input, failed, updates, finished (`NoticeFilter`). It is a view, not a gate:
 `NotchInbox` keeps and retires every notice as before, and the notch, its
 peeks and its sound see only the kinds that are on. So:

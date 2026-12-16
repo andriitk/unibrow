@@ -5,7 +5,7 @@ import UnibrowCore
 import UnibrowNotchUI
 
 /// The menu bar item and its menu, in AppKit: SwiftUI's `MenuBarExtra` menu
-/// cannot hold a custom view, and the sound row and the activity grid are.
+/// cannot hold a custom view, and the settings and the activity grid are.
 ///
 /// The menu is described as a list of ``Item`` values and rebuilt only when
 /// that list changes; it is watched with Observation while it is open, so a
@@ -18,14 +18,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case text(String)
         case toggle(Action, title: String, isOn: Bool, help: String? = nil)
         case button(Action, title: String, help: String? = nil, isEnabled: Bool = true, key: String = "")
-        /// The sound choice under Play Sound (``SoundPickerRow``).
-        case sounds(NotchSound)
-        /// The kinds of notices the notch shows (``NoticeFilterRow``).
-        case notices(NoticeFilter, ScreenCutout)
-        /// What the open list is made of (``IslandLookRow``).
-        case look(IslandLook, ScreenCutout)
-        /// The submenu of the states' marks (``MarksMenu``).
-        case marks
+        /// The submenu with everything there is to choose (``SettingsMenu``).
+        case settings
         /// The activity grid (``ActivityGridView``).
         case activity
         /// "Update to <version>" with an orange dot: a newer release is known.
@@ -39,7 +33,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     /// What a clicked item does.
     enum Action: Hashable {
-        case pause, playSound, windowFocus, launchAtLogin
+        case pause
         case connectClaude, disconnectClaude
         case section(String)
         case uninstall, checkForUpdates, installUpdate, about, quit
@@ -52,15 +46,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var isOpen = false
     /// Counts menu openings: a watch started for an earlier opening stops instead of running beside the new one.
     private var opening = 0
-    /// The sound row: one long-lived hosting view, given the current choice at each rebuild.
-    private let soundItem = NSMenuItem()
-    private let soundView = NSHostingView(rootView: SoundPickerRow(selected: .system, onPick: { _ in }))
-    /// The notices row: one long-lived hosting view, like the sound row.
-    private let noticesItem = NSMenuItem()
-    private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, cutout: .none, onToggle: { _ in }))
-    /// The look row: one long-lived hosting view, like the sound row.
-    private let lookItem = NSMenuItem()
-    private let lookView = NSHostingView(rootView: IslandLookRow(selected: .black, cutout: .none, onPick: { _ in }))
     /// The grid: one long-lived hosting view that redraws when the totals or the day change.
     private let activityItem = NSMenuItem()
     private let activityView = NSHostingView(rootView: ActivityGridView(grids: [:], mode: .daily) { _ in })
@@ -71,7 +56,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// Half a year: it fits the menu's width at 9 pt squares.
     static let weeks = 26
     private let projectsMenu: ProjectsMenu
-    private let marksMenu: MarksMenu
+    private let settingsMenu: SettingsMenu
     /// Set when the menu is about to open and left alone while it is open, so no line appears under the pointer.
     private var hasProjects = false
     /// The glyph winks for a moment when the menu opens; this ends it.
@@ -82,15 +67,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     init(model: AppModel) {
         self.model = model
         projectsMenu = ProjectsMenu(list: model.projects)
-        marksMenu = MarksMenu(model: model)
+        settingsMenu = SettingsMenu(model: model)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
-        soundItem.view = soundView
-        noticesItem.view = noticesView
-        lookItem.view = lookView
         activityItem.view = activityView
         updateButton()
         observeActivity()
@@ -222,7 +204,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     // MARK: Items
 
     private func items() -> [Item] {
-        var state = MenuState(model: model, launchAtLogin: LoginItem.isEnabled, version: Self.appVersion)
+        var state = MenuState(model: model, version: Self.appVersion)
         state.hasProjects = hasProjects
         return Self.items(for: state)
     }
@@ -233,15 +215,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var pending: Int
         var problems: [String]
         var claude: Claude
-        var playsSound: Bool
-        var sound: NotchSound
-        var notices: NoticeFilter
         /// What the screen Unibrow lives on has at its top: the menu calls the place by its name.
         var cutout: ScreenCutout = .notch
-        /// `nil` where the system has no glass: then there is nothing to choose.
-        var look: IslandLook? = nil
-        var windowFocusEnabled: Bool
-        var launchAtLogin: Bool
         var version: String?
         var update: Update
         /// The newer release's version, once the daily check or the menu found one.
@@ -294,19 +269,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if state.hasProjects { items.append(.projects) }
         items += [
             .toggle(.pause, title: "Pause (ask in Terminal)", isOn: state.isPaused),
-            .toggle(.playSound, title: "Play Sound", isOn: state.playsSound),
-        ]
-        if state.playsSound { items.append(.sounds(state.sound)) }
-        items.append(.notices(state.notices, state.cutout))
-        items.append(.marks)
-        if let look = state.look { items.append(.look(look, state.cutout)) }
-        items += [
-            // The permission lives in System Settings, so both directions open it; the checkmark follows the system.
-            .toggle(
-                .windowFocus, title: "Exact Window Focus", isOn: state.windowFocusEnabled,
-                help: "Raise the session's own window, not just its app. Needs Accessibility access."),
-            .separator,
-            .toggle(.launchAtLogin, title: "Launch at Login", isOn: state.launchAtLogin),
+            .settings,
             .separator,
             .header("Activity"),
             .activity,
@@ -365,18 +328,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             entry.toolTip = help
             entry.isEnabled = isEnabled
             return entry
-        case .sounds(let selected):
-            soundView.rootView = SoundPickerRow(selected: selected) { [weak self] in self?.model.pick($0) }
-            soundView.frame = NSRect(origin: .zero, size: soundView.fittingSize)
-            return soundItem
-        case .notices(let filter, let cutout):
-            noticesView.rootView = NoticeFilterRow(filter: filter, cutout: cutout) { [weak self] in self?.model.toggleNotices($0) }
-            noticesView.frame = NSRect(origin: .zero, size: noticesView.fittingSize)
-            return noticesItem
-        case .look(let look, let cutout):
-            lookView.rootView = IslandLookRow(selected: look, cutout: cutout) { [weak self] in self?.model.islandLook = $0 }
-            lookView.frame = NSRect(origin: .zero, size: lookView.fittingSize)
-            return lookItem
         case .activity:
             return activityItem
         case .update(let version, let isEnabled):
@@ -389,8 +340,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             return makeEntry(entry)
         case .projects:
             return projectsMenu.item
-        case .marks:
-            return marksMenu.item
+        case .settings:
+            return settingsMenu.item
         case .separator:
             return .separator()
         }
@@ -438,11 +389,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         guard let action = (sender.representedObject as? ActionBox)?.action else { return }
         switch action {
         case .pause: model.isPaused.toggle()
-        case .playSound: model.playsSound.toggle()
-        case .windowFocus: model.toggleWindowFocus()
-        case .launchAtLogin:
-            LoginItem.setEnabled(!LoginItem.isEnabled)
-            built = [] // the checkmark follows the system's answer at the next open
         case .connectClaude: model.connectClaude()
         case .disconnectClaude: model.disconnectClaude()
         case .section(let id): model.appExtension?.perform(id)
@@ -529,7 +475,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
 extension StatusMenu.MenuState {
     @MainActor
-    init(model: AppModel, launchAtLogin: Bool, version: String?) {
+    init(model: AppModel, version: String?) {
         var problems: [String] = []
         if let error = model.serverError { problems.append(error) }
         switch model.hookStatus {
@@ -541,10 +487,7 @@ extension StatusMenu.MenuState {
         let claude = ClaudeSetup.menu(status: model.pluginStatus, hooksConnected: model.hooksConnected)
         self.init(
             isPaused: model.isPaused, pending: model.queue.count, problems: problems, claude: claude,
-            playsSound: model.playsSound, sound: model.sound,
-            notices: model.notices, cutout: NotchGeometry.preferredCutout(),
-            look: IslandLook.hasGlass ? model.islandLook : nil, windowFocusEnabled: model.windowFocusEnabled,
-            launchAtLogin: launchAtLogin, version: version,
+            cutout: NotchGeometry.preferredCutout(), version: version,
             update: model.isUpdating ? .updating : (model.isCheckingForUpdates ? .checking : .idle),
             availableVersion: model.availableUpdate?.version,
             section: model.appExtension.section, buildNote: model.appExtension?.buildNote)

@@ -120,15 +120,14 @@ struct NoticeFilterTests {
         }
     }
 
-    @Test("The menu has the choice under the notch's settings and no switch for finished sessions")
+    @Test("What there is to choose is one entry of the menu, before the activity")
     func menu() throws {
-        var state = MenuStates.plain
-        let filter = try #require(NoticeFilter.all.toggling(.update))
-        state.notices = filter
-        let items = StatusMenu.items(for: state)
-        #expect(items.filter { if case .notices = $0 { true } else { false } } == [.notices(filter, .notch)])
-        // Off and on give two menus, or an open one would not follow a click.
-        #expect(items != StatusMenu.items(for: MenuStates.plain))
+        let items = StatusMenu.items(for: MenuStates.plain)
+        let settings = try #require(items.firstIndex(of: .settings))
+        #expect(items.filter { $0 == .settings }.count == 1)
+        #expect(try #require(items.firstIndex(of: .activity)) > settings)
+        // Pausing is an action, so it stays one click away.
+        #expect(items.contains(.toggle(.pause, title: "Pause (ask in Terminal)", isOn: false)))
     }
 
     @Test("The menu calls the place what it is on this screen", arguments: [
@@ -139,7 +138,6 @@ struct NoticeFilterTests {
         state.cutout = cutout
         let items = StatusMenu.items(for: state)
         #expect(items.first == .header(name))
-        #expect(items.contains(.notices(.all, cutout)))
         #expect(NoticeFilterRow.title(cutout) == "Show in the \(name)")
     }
 

@@ -4,7 +4,5 @@
 @MainActor
 enum MenuStates {
     static let plain = StatusMenu.MenuState(
-        isPaused: false, pending: 0, problems: [], claude: .nothingToOffer, playsSound: false, sound: .system,
-        notices: .all, windowFocusEnabled: false, launchAtLogin: false, version: "0.4.8",
-        update: .idle)
+        isPaused: false, pending: 0, problems: [], claude: .nothingToOffer, version: "0.4.8", update: .idle)
 }

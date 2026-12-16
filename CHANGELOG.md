@@ -30,20 +30,23 @@ Unibrow comes to the iPhone.
   used first, with GitHub's mark for repositories. Click one and choose one of
   your terminals, which starts Claude Code there, one of your editors, or any
   other app.
-- **Show in the Notch** in the menu: choose which notices show, by colour:
+- **Settings** in the menu: one panel with everything there is to choose, in
+  place of a long list. Point at it, click, and it stays open.
+- **Show in the Notch** in Settings: choose which notices show, by colour:
   needs input, failed, updates, finished. One kind always stays on, and
   requests always show.
 - **Any curl command**: for `curl` and network lookups, **Always** can allow
   every call of the program, not only the exact line.
 - **A mark for each state** in the notch, in place of the dots and the badge:
   a globe turns while agents work, a question waits for you, a world cracks
-  when a session fails, a flag goes up when one finishes. **Marks** in the menu
-  has five for each state. The closed notch now says how many, whatever the
+  when a session fails, a flag goes up when one finishes. **Marks** in
+  Settings has five for each state. The closed notch now says how many, whatever the
   state.
-- **Open Notch** in the menu, on macOS 26 and later: the open list in black,
+- **Open Notch** in Settings, on macOS 26 and later: the open list in black,
   **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch and the
   Island stay black. With Reduce Transparency on, so does the list.
-- **Activity** counts tokens: the last half year's above the grid, a day's on
+- **Activity** counts every account on the host (`~/.claude`,
+  `~/.claude-work`, …) and tokens: the last half year's above the grid, a day's on
   the card under the grid, subagents included. **Weekly** and
   **Cumulative** show the same half year as a bar per week.
 
