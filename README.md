@@ -117,16 +117,24 @@ curl -fsSL https://raw.githubusercontent.com/andriitk/unibrow/main/install.sh | 
 
 ### Reading the notch
 
-The right side of the notch says what is going on. When several things are
-true at once, the first one in this table wins:
+The right side of the notch shows a small moving mark and how many. When
+several things are true at once, the first one in this table wins:
 
-| Right side | It means | Do |
+| Mark | It means | Do |
 |---|---|---|
-| 🔴 **!** | A session stopped on an API error | Hover the notch |
-| 🟠 a number | Claude (or an MCP server, or a background agent) waits for you in that many places | Hover the notch |
-| 🟢 **✓** | A session finished its turn and nothing runs in it any more | Hover to see which one, or ignore it |
-| 🔵 **•••** | Claude replied, but background agents or tasks in that session still run | Nothing yet; it turns into ✓ when the work is done |
-| A short slide-down for a few seconds | Something just arrived | Read it, or hover to act |
+| 🔴 A cracked world | A session stopped on an API error | Hover the notch |
+| 🟠 A question mark | Claude, an MCP server or a background agent waits for you | Hover the notch |
+| 🟢 A check | A session finished its turn and nothing runs in it any more | Hover to see which one, or ignore it |
+| 🔵 A turning globe | Claude replied, but background agents or tasks in that session still run | Nothing yet; it turns into a check when the work is done |
+
+When something arrives, the notch slides down for a few seconds. Read it, or
+hover to act.
+
+<p align="center">
+  <img src="https://getunibrow.app/assets/readme/marks.webp" width="612" alt="The closed notch with a blue globe and the number 2, and under it the five marks to choose from for each state: working, needs you, failed and finished">
+</p>
+
+These are the default marks. **Settings** has five for each state.
 
 Hover the notch and it opens into a list, grouped by project. Move the pointer
 away and it closes.
@@ -150,7 +158,7 @@ URL or use an MCP tool. You see the exact command or a diff of the edit.
 - **Details**: the full, exact input. Headlines shorten long paths (`~/…`);
   *Details* never does, so you always see what will really run.
 - **Impact**: for a few risky shell commands, up to three lines on what they
-  would touch, looked up on your Mac before the card appears.
+  would touch, looked up on your host before the card appears.
 
 <details>
 <summary>Which commands get an Impact line</summary>
@@ -214,10 +222,10 @@ turn is not the end of the work, so it shows as a blue row under
 **Updates**: *Claude Code replied · 2 agents still working* (or *1 background
 task still running*), with the first line of the reply. When the background
 work is done and Claude's follow-up turn ends with nothing left running, the
-same row turns into a **Finished** one. No sound, no number.
+same row turns into a **Finished** one. No sound.
 
 **Finished.** A quiet green row when a session completes its turn and nothing
-runs in it any more. No sound, no number. Click an update or finished row to
+runs in it any more. No sound. Click an update or finished row to
 jump to that session; it disappears by itself when you send your next
 message there, and **Clear** dismisses them all.
 
@@ -254,6 +262,9 @@ Click the eyebrow in the menu bar:
 
   The list is made on your host from your Claude Code sessions. Nothing is
   sent anywhere.
+
+  <img src="https://getunibrow.app/assets/readme/projects.webp" width="612" alt="Claude Code Projects: the project payments-api is open, Ghostty is picked, and a Ghostty window runs Claude Code in that project">
+
 - **Settings**: point at it for everything there is to choose. A click applies
   at once and the panel stays open.
 
@@ -265,7 +276,7 @@ Click the eyebrow in the menu bar:
   | Open Notch (macOS 26 and later) | Default | What the open list is made of: black, **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch is always black, like the camera's housing. |
   | Marks | the first of each | The small moving drawing of each state (needs you, failed, working, finished), five to choose from. They stand still with Reduce Motion on. |
   | Exact Window Focus | off | Jump to the session’s *own* window, not just its app. See below. |
-  | Launch at Login | off | Start Unibrow with your Mac. |
+  | Launch at Login | off | Start Unibrow when you log in. |
 
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its tokens, prompts, tool
@@ -274,7 +285,7 @@ Click the eyebrow in the menu bar:
   with what was written to the cache) and **Output** (what Claude wrote).
   The cache read again is left out.
   All your accounts together (`~/.claude`, `~/.claude-work`, …), counted on
-  this Mac from Claude Code's own history
+  this host from Claude Code's own history
   ([what is read and kept](PRIVACY.md)).
 - **Uninstall Unibrow…**: disconnects from Claude Code, moves the app's folder
   and the app to the Trash and removes its settings.
@@ -293,6 +304,10 @@ shows your hosts and their Claude Code sessions as chats. Read replies, send
 messages, and approve or deny requests with Face ID. Choose **Pair iPhone…** in
 the menu, type the 6-digit code on the iPhone and compare the check value on
 both.
+
+<p align="center">
+  <img src="https://getunibrow.app/assets/readme/iphone.webp" width="880" alt="Three screens of the iPhone app: the sessions of a project, a session as a chat with a command to approve, and the Inbox">
+</p>
 
 It is free to download and pair; one $14.99 purchase opens sessions and
 answers, no subscription. The iPhone app and its link to the host are not in
@@ -340,7 +355,7 @@ With ten Cursor windows open, **Cursor ↗** should open the right one.
 <details>
 <summary><b>Where does it work?</b></summary>
 
-Wherever Claude Code runs on your Mac: any terminal
+Wherever Claude Code runs on your macOS host: any terminal
 (Terminal, iTerm2, Ghostty, Warp, tmux…), the terminals inside Cursor, VS Code
 and JetBrains IDEs, and the Claude desktop app. Not in cloud sessions
 (claude.ai/code) or over SSH, where Claude Code runs on another machine.
@@ -444,7 +459,7 @@ run with your permissions, so install only ones you trust. Details in
 ## Update and uninstall
 
 **Update.** Unibrow looks for a new version once a day. When one is out, the
-menu bar icon gets an orange dot and the menu shows **Update to 0.x.y ●**: a
+menu bar icon gets an orange dot and the menu shows **Update to x.y.z ●**: a
 click downloads it, checks it and restarts Unibrow. **Check for Updates…**
 asks right away. To turn the daily check off:
 `defaults write dev.andriitk.unibrow checksForUpdatesAutomatically -bool false`. Before
