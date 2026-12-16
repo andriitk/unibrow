@@ -65,7 +65,7 @@ window.UnibrowDemo = (() => {
       requests: {
         bash: { kind: 'command', project: 'payments-api', tool: 'Bash', title: 'Run outside the sandbox?', live: 'Claude Code asks to run a command',
           body: 'npm run db:migrate -- --env staging && \\\n  npm run db:seed -- --only vat_rates && \\\n  npm test -- invoices && \\\n  git status --short',
-          caption: 'Apply the VAT migration on staging, then run the tests', rule: 'npm run db:migrate *', outside: true, age: 12,
+          caption: 'Apply the VAT migration on staging, then run the tests', rule: 'npm run db:migrate *', allow: ['npm run *', 'npm test -- invoices'], outside: true, age: 12,
           call: '● Bash(npm run db:migrate -- --env staging && …)', ask: 'Do you want to proceed?', choices: YES3,
           yes: '  ⎿ Migrated staging · 14 tests pass', done: 'Ran the migration on staging',
           out: 'Applying 0042_vat_fields… done\nSeeding vat_rates… 27 rows\n\nPASS src/invoices/totals.test.ts\nPASS src/invoices/model.test.ts\nTests: 14 passed, 14 total\n M src/invoices/model.ts\n?? db/migrations/0042_vat_fields.sql' },
@@ -193,7 +193,7 @@ window.UnibrowDemo = (() => {
           call: '● Update(src/money/amount.ts)', ask: 'Do you want to make this edit?', choices: EDIT3,
           yes: '  ⎿ Updated with 1 addition and 1 removal', done: 'Edited amount.ts' },
         'i-mv': { kind: 'command', project: 'ledger-core', tool: 'Bash', title: 'Run this command?', live: 'Claude Code asks to run a command',
-          body: 'git mv src/utils src/shared && \\\n  npm run typecheck', caption: 'Rename utils to shared, then check the types', rule: 'git mv *',
+          body: 'git mv src/utils src/shared && \\\n  npm run typecheck', caption: 'Rename utils to shared, then check the types', rule: 'git mv *', allow: ['git mv *', 'npm run *'],
           call: '● Bash(git mv src/utils src/shared && …)', ask: 'Do you want to proceed?', choices: YES3,
           yes: '  ⎿ 38 files renamed · 0 type errors', done: 'Renamed utils to shared', out: '> ledger-core@4.0.0 typecheck\n> tsc --noEmit\n\nFound 0 errors.' },
         'i-q': { kind: 'question', project: 'ledger-web', title: 'Claude Code asks', live: 'Claude Code has a question', header: 'Date picker',

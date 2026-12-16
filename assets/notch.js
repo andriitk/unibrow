@@ -60,6 +60,19 @@
   const json = obj => esc(JSON.stringify(obj, null, 2)).replace(/^( *)(&quot;[^&]+&quot;):/gm, '$1<span class="k">$2</span>:');
   const diff = (rm, add) => rm.map(l => `<span class="rm">− ${esc(l)}</span>`).join('') + add.map(l => `<span class="add">+ ${esc(l)}</span>`).join('');
 
+  // "Always" on a card (AlwaysAllowPanel): the button only opens what can be allowed for good, in words and as the rule.
+  // The buttons that grant are next to what they grant. A rule that covers far more than this call is orange.
+  const SCOPES = { session: ['This session', 'Until this Claude Code session ends. Nothing is saved.'],
+    project: ['This project', 'For you, in every session of this project. Claude Code saves it in .claude/settings.local.json.'] };
+  const spoken = a => a.gives.map(g => [g.title, g.detail, g.rule].filter(Boolean).join(', ')).join('; ');
+  const alwaysHTML = it => `<div class="aw" id="aw-${it.id}" role="group" aria-label="Allow now, and don’t ask again for" hidden>
+        <p class="aw-t" aria-hidden="true">Allow now, and don’t ask again for</p>
+        ${it.always.gives.map((g, i) => `<div class="aw-h"><b${g.broad ? ' class="broad"' : ''}>${esc(g.title)}</b>${i ? '' : `<span class="aw-b">${it.always.scopes.map(k =>
+    `<button type="button" class="a a-q" data-act="grant" data-scope="${k}" title="${esc(SCOPES[k][1])}" aria-label="${SCOPES[k][0]}: ${esc(spoken(it.always))}">${SCOPES[k][0]}</button>`).join('')}</span>`}</div>
+        ${g.detail ? `<p class="aw-d">${esc(g.detail)}</p>` : ''}
+        <code class="aw-r">${vis(g.rule)}</code>`).join('')}
+      </div>`;
+
   // ----- Card templates (mirror RequestCard, QuestionCard, ElicitationCard, AlertSection, FinishedSection)
   const tpl = {
     perm: it => `<div class="req">${head(it)}
@@ -71,9 +84,10 @@
         ${it.detail ? `<button type="button" class="a ${it.show ? 'a-q' : 'a-quiet'}" data-act="more" aria-expanded="false" aria-controls="d-${it.id}"><span>${it.show || 'Details'}</span>${ic('i-chevron')}</button>` : ''}
         <span class="sp"></span>
         <button type="button" class="a a-deny" data-act="deny">${it.plan ? 'Keep Planning' : 'Deny'}</button>
-        ${it.always ? '<button type="button" class="a a-q" data-act="always">Always</button>' : ''}
+        ${it.always ? `<button type="button" class="a a-q" data-act="always" aria-expanded="false" aria-controls="aw-${it.id}" aria-label="Always allow" title="Choose what Claude may do without asking again">Always${ic('i-chevron')}</button>` : ''}
         <button type="button" class="a a-ok" data-act="allow">${it.plan ? 'Approve' : 'Allow'}</button>
-      </div></div>`,
+      </div>
+      ${it.always ? alwaysHTML(it) : ''}</div>`,
 
     question: it => `<div class="req">${head({ ...it, icon: 'i-question', title: 'Claude Code asks' }, 'question')}
       <div>${chip(it.header)}</div>
@@ -124,11 +138,24 @@
   // A request of the scenario as the notch card shows it (the app's ToolSummary: title, headline, caption, detail).
   const ICON = { Bash: 'i-terminal', Edit: 'i-pencil', Write: 'i-docplus', WebFetch: 'i-globe', Plan: 'i-plan' };
   const count = text => text.split('\n').length;
+  // What Always offers for a request, in the app's words (AlwaysAllow.Permission): an edit offers what Claude Code proposes
+  // for it, accepting all edits for this session; a page, its site; a command, the rule, or the exact line without one.
+  function alwaysOf(r) {
+    if (r.kind === 'plan') return null;
+    if (r.kind === 'edit') return { scopes: ['session'], gives: [{ title: 'Accept all edits', detail: 'In the project and added folders, also with mkdir, touch, cp, mv, sed, rm and rmdir', rule: 'acceptEdits', broad: true }] };
+    const scopes = ['session', 'project'];
+    if (r.kind === 'fetch') { const site = new URL(r.body).host; return { scopes, gives: [{ title: `Fetch any page on ${site}`, rule: `WebFetch(domain:${site})` }] }; }
+    // A line of several commands gets a rule for each one that needs it (`allow`); one answer grants them together.
+    return { scopes, gives: (r.allow || [r.rule || r.body]).map(rule => {
+      const broad = rule.endsWith(' *');
+      return { title: broad ? `Any ${rule.slice(0, -2)} command` : 'This exact command', detail: r.outside ? 'Also outside the sandbox, where this one runs' : '', rule, broad };
+    }) };
+  }
   function itemOf(key) {
     const r = D.requests[key], se = D.sessions[r.project], t = terms[r.project];
     const it = { id: key, project: r.project, branch: se.branch, session: se.sid, app: t ? t.app : se.app, age: r.age || 0, agent: r.agent, task: r.task };
     if (r.kind === 'question') return Object.assign(it, { kind: 'question', header: r.header, question: r.q, options: r.options });
-    Object.assign(it, { kind: 'perm', icon: ICON[r.tool], title: r.tool, always: r.kind !== 'plan', caption: r.caption });
+    Object.assign(it, { kind: 'perm', icon: ICON[r.tool], title: r.tool, always: alwaysOf(r), caption: r.caption });
     if (r.kind === 'command') {
       const notes = [].concat(r.outside ? [['Runs outside the sandbox', 'i-shield-alert', true]] : [], r.hiddenChars ? [['non-ASCII characters', 'i-type', true], ['hidden characters shown escaped', 'i-alert', true]] : []);
       return Object.assign(it, { headline: vis(r.body.split('\n')[0]), noun: 'command', code: true, detail: vis(r.body), notes: notes.length ? notes : null,
@@ -272,7 +299,7 @@
     if (!island.classList.contains('open')) return;
     setOpen(false);
     tuckT = setTimeout(() => {
-      if (!queue.length && !(notice && menu.showFinished)) return;
+      if (!waiting().length && !notice) return;
       setOpen(true);
       if (refocus && from.isConnected) from.focus();
       else if (refocus) wings.focus();
@@ -289,7 +316,12 @@
   // `notice`: null, 'update' or 'finished' (one session's notice; the finish replaces the update in place).
   let queue = [], notice = null, started = false;
   // What the menu bar menu shows and changes (StatusMenu.MenuState).
-  const menu = { open: false, paused: false, playSound: true, sound: 'Tink', showFinished: true, windowFocus: true, launchAtLogin: true, checking: false };
+  const menu = { open: false, paused: false, playSound: true, sound: 'Tink', kinds: { needs: true, failed: true, update: true, finished: true }, windowFocus: true, launchAtLogin: true, checking: false };
+  // The kinds of notices the notch shows (NoticeFilter). Requests always show; the iPhone has its own choice.
+  const kindOf = it => it.kind !== 'alert' ? null : it.fail ? 'failed' : 'needs';
+  const shows = slot => menu.kinds[kindOf(slot._it)] !== false;
+  const waiting = () => queue.filter(shows);
+  const notesHere = () => D.noticesHere().filter(n => menu.kinds[n.kind]);
   let flowT = [], autoT = [];
   let hovered = false, focused = false, userPaused = false, engagedUntil = 0, inView = false;
   const later = (fn, ms) => flowT.push(setTimeout(fn, reduce ? Math.min(ms, 600) : ms));
@@ -319,13 +351,10 @@
   function checkOverflow() { requestAnimationFrame(() => panel.classList.toggle('over', panel.scrollHeight - panel.scrollTop > panel.clientHeight + 4)); }
 
   function update() {
-    const n = queue.length;
-    const failed = queue.some(sl => sl._it && sl._it.fail && !sl.dataset.gone);
-    // Show Finished Sessions off: no update or finished rows (alerts show either way).
-    const shown = menu.showFinished ? notice : null;
-    finEl.hidden = !menu.showFinished;
+    const n = waiting().length;
+    const failed = waiting().some(sl => sl._it.fail && !sl.dataset.gone);
     // NotchHost.indicator: a failure first, then what needs you, then done, then an update.
-    const state = failed ? 'fail' : n ? 'ask' : shown === 'finished' ? 'done' : shown === 'update' ? 'update' : 'idle';
+    const state = failed ? 'fail' : n ? 'ask' : notice === 'finished' ? 'done' : notice === 'update' ? 'update' : 'idle';
     const prev = Number(countEl.dataset.n || 0);
     if (state === 'ask' && n > prev) { countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump'); }
     countEl.dataset.n = n;
@@ -369,7 +398,7 @@
     slot.innerHTML = `<div class="inner">${tpl[it.kind](it)}</div>`;
     slot._it = it;
     slot.dataset.t0 = Date.now() - it.age * 1000;
-    if (it.kind === 'alert') mount(slot, alertsEl);
+    if (it.kind === 'alert') { if (shows(slot)) mount(slot, alertsEl); }
     else {
       let g = [...reqsEl.children].find(x => x.dataset.project === it.project);
       if (!g) {
@@ -387,7 +416,7 @@
     if (it.notice) slot.dataset.notice = it.notice;
     tick();
     update();
-    if (quiet) return;
+    if (quiet || !shows(slot)) return;
     const own = it.id && D.requests[it.id] ? D.artOf(it.id) : 'ask';   // the drawing its card has (RowMark)
     showPeek(it.kind === 'alert' ? { slot: it.fail ? (it.notice ? D.noticeArt({ kind: 'failed', session: it.project }) : 'error') : 'ask', title: it.project, body: it.headline }
       : it.kind === 'form' ? { slot: own, title: `${it.project} · ${it.server}`, body: it.message }
@@ -412,7 +441,7 @@
   // background tasks of the updates, so "3 working" matches the blue lines.
   const STRIP = [['need', n => n === 1 ? '1 needs you' : `${n} need you`], ['fail', n => `${n} failed`], ['work', n => `${n} working`], ['fin', n => `${n} finished`]];
   function renderStrip() {
-    const live = queue.filter(sl => !sl.dataset.gone), notes = menu.showFinished ? D.noticesHere() : [];
+    const live = waiting().filter(sl => !sl.dataset.gone), notes = notesHere();
     const c = { need: live.filter(sl => !(sl._it && sl._it.fail)).length, fail: live.filter(sl => sl._it && sl._it.fail).length,
       work: notes.filter(n => n.kind === 'update').reduce((a, n) => a + Math.max(1, (n.agents || []).length + (n.tasks || []).length), 0), fin: notes.filter(n => n.kind === 'finished').length };
     const items = STRIP.filter(([k]) => c[k] > 0).slice(0, 2);
@@ -425,7 +454,7 @@
 
   // Finished sessions of this host, as FinishedSection shows them. `fresh` is the one that has just finished.
   function showFinished(fresh) {
-    const all = D.noticesHere(), list = all.filter(n => n.kind === 'finished'), ups = all.filter(n => n.kind === 'update');
+    const all = notesHere(), list = all.filter(n => n.kind === 'finished'), ups = all.filter(n => n.kind === 'update');
     notice = list.length ? 'finished' : ups.length ? 'update' : null;
     const clearBtn = '<span class="sp"></span><button type="button" class="a a-quiet" data-act="clear">Clear</button>';
     // "Updates · still working": Claude Code replied, background agents or tasks go on. Blue, nothing to do.
@@ -440,7 +469,7 @@
         <div class="req-sub">${esc(n.text)}</div></div>
         <button type="button" class="x" data-act="dismiss" aria-label="Dismiss">${ic('i-x')}</button></div></div></div>`; }).join(''));
     update();
-    if (!fresh) return;
+    if (!fresh || !menu.kinds[fresh.kind]) return;
     showPeek(fresh.kind === 'update' ? { slot: D.noticeArt(fresh), title: `${fresh.project} · Update`, body: fresh.line } : { slot: D.noticeArt(fresh), title: `${fresh.project} · Done`, body: fresh.text });
     say(`Finished: ${fresh.project}. ${fresh.text}`);
     scheduleAuto();
@@ -477,7 +506,7 @@
     if (g && g.classList.contains('group') && !g.querySelector('.slot')) g.remove();
     update();
     if (hadFocus) (queue.find(sl => !sl.dataset.gone)?.querySelector('button:not([disabled])') || wings).focus();
-    if (!queue.length) {
+    if (!waiting().length) {
       if (!hovered && !focused && !reduce) setOpen(false);
     }
     scheduleAuto();
@@ -485,7 +514,7 @@
 
   function clearFinished() {
     const hadFocus = finEl.contains(document.activeElement);
-    D.noticesHere().filter(n => n.kind !== 'failed').forEach(n => D.dismiss(n.id, 'notch'));
+    notesHere().filter(n => n.kind !== 'failed').forEach(n => D.dismiss(n.id, 'notch'));
     if (hadFocus) wings.focus();
   }
 
@@ -517,7 +546,7 @@
     D.noticesHere().filter(n => n.kind === 'failed').forEach(n => arrive(n.id, true, alertOf(n)));
     showFinished();
     // Something waits on this host: the notch opens on it, as it does when it arrives.
-    if (queue.length && !headless()) tuckT = setTimeout(() => { if (queue.length && !island.classList.contains('open')) setOpen(true); }, 900);
+    if (waiting().length && !headless()) tuckT = setTimeout(() => { if (waiting().length && !island.classList.contains('open')) setOpen(true); }, 900);
   }
 
   let statusKeep = 0;
@@ -574,6 +603,17 @@
     resolve(slot, 'Submit: the form goes back to the MCP server.');
   }
 
+  function showAlways(b, open) {
+    const el = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded', String(open));
+    b.title = open ? 'Close without allowing anything' : 'Choose what Claude may do without asking again';
+    el.hidden = !open;
+    checkOverflow();
+    // The list scrolls just enough to show what opened (RevealInList).
+    const past = el.getBoundingClientRect().bottom + 30 - panel.getBoundingClientRect().bottom;
+    if (open && past > 0) panel.scrollBy({ top: past, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   // ----- Events
   panel.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -583,7 +623,7 @@
     const it = slot && slot._it;
     const term = it && terms[it.project], td = slot && termOf(slot.dataset.key);
     const fresh = slot && !slot.dataset.gone;
-    if (slot) slot._how = { allow: 'allow', always: 'always', deny: 'deny', submit: 'submit', term: 'allow', decline: 'deny', cancel: 'deny' }[b.dataset.act] || slot._how;
+    if (slot) slot._how = { allow: 'allow', grant: 'always', deny: 'deny', submit: 'submit', term: 'allow', decline: 'deny', cancel: 'deny' }[b.dataset.act] || slot._how;
     switch (b.dataset.act) {
       case 'jump':
         showTerminal(it ? it.project : slot.dataset.project, b);
@@ -606,8 +646,17 @@
       }
       case 'allow': if (fresh) tAnswer(term, td.yes);
         resolve(slot, it.plan ? 'Approve: Claude Code starts working on the plan.' : 'Allow: Claude Code runs it, this once.'); break;
-      case 'always': if (fresh) tAnswer(term, td.yes);
-        resolve(slot, 'Always: allowed, and Claude Code won’t ask again for this kind of action.'); break;
+      case 'always': {
+        // Opens or closes the choices; grants nothing. One card shows them at a time.
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        panel.querySelectorAll('[data-act=always][aria-expanded=true]').forEach(o => showAlways(o, false));
+        showAlways(b, open);
+        if (e.isTrusted) narrate(open ? 'Always shows what it would allow. Nothing is allowed until you choose.' : 'Closed without allowing anything.');
+        break;
+      }
+      case 'grant': if (fresh) tAnswer(term, td.yes);
+        resolve(slot, b.dataset.scope === 'session' ? `Allowed for this session: ${it.always.gives.map(g => `“${g.title}”`).join(' and ')}. Claude Code won’t ask again until it ends.`
+          : `Allowed for this project: ${it.always.gives.map(g => `“${g.title}”`).join(' and ')}. Claude Code won’t ask again in it.`); break;
       case 'deny': if (fresh) it.plan ? tAnswer(term, [['', '  ⎿ Plan rejected: keep planning']])
           : tAnswer(term, [['', '  ⎿ Denied'], ['', '  ⎿ Interrupted · What should Claude do instead?']], 'stop');
         resolve(slot, it.plan ? 'Keep Planning: the plan is rejected and Claude Code keeps planning.' : 'Deny: the request is refused and the turn stops, as in the terminal.'); break;
@@ -682,7 +731,7 @@
   island.addEventListener('mouseenter', () => { hovered = true; setOpen(true); scheduleAuto(); });
   island.addEventListener('mouseleave', () => {
     hovered = false;
-    if (!queue.length && !notice) setOpen(false);
+    if (!waiting().length && !notice) setOpen(false);
     scheduleAuto();
   });
   island.addEventListener('focusin', e => {
@@ -694,7 +743,7 @@
     focused = false; scheduleAuto();
   });
   // ---------- Menu bar: the eyebrow and its menu ----------
-  // Item for item as StatusMenu.items(for:). Toggles keep the menu open here so the checkmark is seen to flip.
+  // Item for item as StatusMenu.items(for:); Projects and Show in the Notch are further down. Toggles keep the menu open here so the checkmark is seen to flip.
   const mbBtn = $('#mb-btn'), mbMenu = $('#mb-menu');
   const SOUNDS = ['Tink', 'Pop', 'Chime', 'Drop', 'HUD', 'Power Up'];
   const ck = '<svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9.2 10 2.8"/></svg>';
@@ -751,6 +800,158 @@
     </div></div>`;
   })();
 
+  // The place by its name, as ScreenCutout.placeName: a drawn notch is a notch too.
+  const place = () => D.host.device === 'island' ? 'Island' : 'Notch';
+
+  // "Show in the Notch" (NoticeFilterRow): a capsule per kind in the notch's own colour and words. The last kind that is
+  // on stays on, and a click on it says so where the note about requests is.
+  const KINDS = [['needs', 'Needs input', 'A background agent waits for your input.'], ['failed', 'Failed', 'A session stopped on an error.'],
+    ['update', 'Updates', 'Claude Code replied, and its agents or tasks still work.'], ['finished', 'Finished', 'A session finished its turn. Nothing to do.']];
+  let lastKindT = 0;
+  const kindsHTML = () => `<div class="mi-n" role="group" aria-label="Show in the ${place()}"><div class="mi-nt"><span>Show in the ${place()}</span>${
+    lastKindT ? '<b>One kind stays on</b>' : '<small>Requests always show</small>'}</div><div class="mi-nc">${
+    KINDS.map(([k, title, help]) => `<button type="button" class="nc nc-${k}" role="menuitemcheckbox" aria-checked="${menu.kinds[k]}" data-k="kind:${k}" title="${esc(help)}" tabindex="-1"><i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M2.4 5.2 4.3 7.1 7.7 3.2"/></svg></i>${title}</button>`).join('')}</div></div>`;
+  function toggleKind(k) {
+    clearTimeout(lastKindT); lastKindT = 0;
+    if (menu.kinds[k] && Object.values(menu.kinds).filter(Boolean).length === 1) {
+      lastKindT = setTimeout(() => { lastKindT = 0; renderMenu(); }, 4000);
+      say('One kind stays on');
+      return renderMenu();
+    }
+    menu.kinds[k] = !menu.kinds[k];
+    // Alerts leave the list or come back to their place in it; updates and finished rows are drawn again.
+    queue.filter(sl => sl._it.kind === 'alert' && !sl.dataset.gone).forEach(sl => { if (shows(sl)) alertsEl.append(sl); else sl.remove(); });
+    showFinished();
+    const title = KINDS.find(x => x[0] === k)[1], at = place().toLowerCase();
+    narrate(menu.kinds[k] ? `${title}: shown in the ${at} again.` : `${title}: hidden in the ${at}. The iPhone has its own choice.`);
+  }
+
+  // Projects (ProjectsMenu, ProjectRows): the projects of this host's Claude Code sessions, the last used first. Where the
+  // screen has room it is a list beside the menu, as in the app; on a narrow or touch screen it unfolds inside the menu.
+  const APPS = [['Ghostty', 'term'], ['Terminal', 'term'], ['Cursor', 'edit'], ['PyCharm', 'edit'], ['Visual Studio Code', 'edit']];
+  const OTHER = 'Other App…';
+  const proj = { open: false, beside: false, unfolded: null, lit: null, last: null };
+  const flyEl = document.createElement('div'), tipEl = document.createElement('div');
+  flyEl.className = 'mb-fly'; flyEl.id = 'mb-projects'; flyEl.hidden = true;
+  flyEl.setAttribute('role', 'menu'); flyEl.setAttribute('aria-label', 'Projects');
+  tipEl.className = 'mb-tip'; tipEl.hidden = true; tipEl.setAttribute('aria-hidden', 'true');
+  mbMenu.after(flyEl, tipEl);
+  const hovers = matchMedia('(hover: hover) and (pointer: fine)');
+  // The app chosen last comes first the next time.
+  const apps = () => APPS.filter(a => a[0] === proj.last).concat(APPS.filter(a => a[0] !== proj.last));
+  const fullPath = p => p.path.replace(/^~/, '/Users/you');
+  const projectOf = id => D.host.projects.find(p => p.id === id);
+  const APP_ICON = { term: '<path d="M4.600 6.200 7.400 8.500 4.600 10.800M9 11.200h3.400"/>', edit: '<path d="M6.800 5.600 3.900 8.500l2.900 2.900M10.200 5.600l2.900 2.900-2.900 2.900"/>' };
+  const tile = kind => `<svg class="pl-app pl-${kind}" viewBox="0 0 17 17" aria-hidden="true"><rect x=".5" y=".5" width="16" height="16" rx="4"/>${APP_ICON[kind]}</svg>`;
+  const line = (k, icon, text, attrs, after = '') => `<button type="button" class="pl${k === proj.lit ? ' on' : ''}${k.startsWith('project:') ? '' : ' pl-in'}" role="menuitem" data-k="${k}" tabindex="-1" ${attrs}>${icon}<span>${esc(text)}</span>${after}</button>`;
+  const projectLines = () => D.host.projects.map(p => {
+    const open = p.id === proj.unfolded, hub = repoMark() === 'github';
+    const icon = p.forge ? `<svg class="icon ${hub ? 'pl-hub' : ''}" aria-hidden="true"><use href="#${hub ? 'i-github' : 'i-repo'}"/></svg>` : ic('i-folder');
+    return line('project:' + p.id, icon, p.id, `aria-expanded="${open}" aria-label="${esc(p.id)}, ${p.forge ? 'repository' : 'folder'}, ${esc(fullPath(p))}"`, ic('i-chevron', 'pl-c'))
+      + (open ? `<div class="pl-apps" role="group" aria-label="Open ${esc(p.id)} in"><p class="pl-path" aria-hidden="true">${fullPath(p).split(/(?<=\/)/).map(x => `<span>${esc(x)}</span>`).join('<wbr>')}</p>${
+        apps().map(([name, kind]) => line('app:' + name, tile(kind), name, `aria-label="Open in ${name}"`)).join('')
+        + line('app:' + OTHER, '<svg class="pl-app pl-other" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.500"/><path d="M5.600 8.500h.01M8.500 8.500h.01M11.400 8.500h.01"/></svg>', OTHER, '')}</div>` : '');
+  }).join('');
+  const projectsHTML = () => `<button type="button" class="mi mi-sub${proj.open && proj.beside ? ' lit' : ''}" role="menuitem" aria-haspopup="menu" aria-expanded="${proj.open}" data-k="projects" tabindex="-1">Projects${ic('i-chevron', proj.open && !proj.beside ? 'pl-c open' : 'pl-c')}</button>`
+    + (proj.open && !proj.beside ? `<div class="mi-p" role="group" aria-label="Projects">${projectLines()}</div>` : '');
+  // What the tip beside the list says about a line (ProjectChoice.help).
+  function tipFor(k) {
+    if (k.startsWith('project:')) return fullPath(projectOf(k.slice(8)));
+    const app = k.slice(4), kind = (APPS.find(a => a[0] === app) || [])[1];
+    return !kind ? 'Choose any app. It stays in the list.' : kind === 'term' ? `Starts Claude Code there in ${app}.` : `Opens the project in ${app}. Start Claude Code in its terminal.`;
+  }
+  const lineEl = k => k && (proj.beside ? flyEl : mbMenu).querySelector(`.pl[data-k="${k}"]`);
+  // Offsets, not client rects: the drawn screen may still be opening in perspective.
+  const topOf = el => { let y = 0; for (let n = el; n && n !== stage; n = n.offsetParent) y += n.offsetTop - n.scrollTop; return y + el.scrollTop; };
+  let tipT = 0;
+  function light(k) {
+    if (proj.lit === k) return;
+    proj.lit = k;
+    document.querySelectorAll('#stage .pl.on').forEach(x => x.classList.remove('on'));
+    lineEl(k)?.classList.add('on');
+    clearTimeout(tipT);
+    if (!k) { tipEl.hidden = true; return; }
+    // The pointer rests on the first line for a moment; from then on the tip follows it at once (MenuTip).
+    if (tipEl.hidden) tipT = setTimeout(placeTip, 450); else placeTip();
+  }
+  function placeTip() {
+    const el = lineEl(proj.lit), list = proj.beside ? flyEl : mbMenu, room = list.offsetLeft - 14;
+    // Inside the menu an unfolded project has its path on the line under it: no tip says it twice.
+    const said = !proj.beside && proj.lit === 'project:' + proj.unfolded;
+    if (!proj.open || !el || said || room < 130) { tipEl.hidden = true; return; }
+    tipEl.textContent = tipFor(proj.lit);
+    tipEl.style.width = ''; tipEl.style.maxWidth = room + 'px';
+    tipEl.hidden = false;
+    // Text that wraps leaves its box too wide: as wide as its longest line.
+    const text = document.createRange(); text.selectNodeContents(tipEl);
+    if (tipEl.offsetWidth >= room) tipEl.style.width = Math.ceil(Math.max(...[...text.getClientRects()].map(x => x.width))) + 17 + 'px';
+    const y = topOf(el) + el.offsetHeight / 2 - tipEl.offsetHeight / 2;
+    tipEl.style.left = list.offsetLeft - 8 - tipEl.offsetWidth + 'px';
+    tipEl.style.top = Math.min(Math.max(y, 4), stage.clientHeight - tipEl.offsetHeight - 4) + 'px';
+  }
+  // The edge past which the list goes on fades out.
+  const fadeFly = () => { flyEl.classList.toggle('above', flyEl.scrollTop > 1); flyEl.classList.toggle('below', flyEl.scrollTop + flyEl.clientHeight < flyEl.scrollHeight - 1); };
+  function placeFly() {
+    if (!proj.open || !proj.beside) return;
+    const row = mbMenu.querySelector('[data-k=projects]');
+    flyEl.style.left = mbMenu.offsetLeft - 4 - flyEl.offsetWidth + 'px';
+    // Level with the menu's line, and never past the bottom of the screen.
+    flyEl.style.top = Math.max(mbMenu.offsetTop, Math.min(topOf(row) - 5, stage.clientHeight - flyEl.offsetHeight - 8)) + 'px';
+    fadeFly();
+  }
+  function renderProjects() {
+    if (!proj.beside) return renderMenu();
+    const key = flyEl.contains(document.activeElement) ? document.activeElement.dataset.k : null, at = flyEl.scrollTop;
+    flyEl.innerHTML = projectLines();
+    flyEl.scrollTop = at;
+    if (key) lineEl(key)?.focus({ preventScroll: true });
+    placeFly();
+  }
+  // The menu is not built anew when the list beside it opens or closes: a click on another line may be under way.
+  function drawRow() {
+    if (!proj.beside) return renderMenu();
+    const row = mbMenu.querySelector('[data-k=projects]');
+    if (row) { row.setAttribute('aria-expanded', String(proj.open)); row.classList.toggle('lit', proj.open); }
+  }
+  function openProjects(focusFirst) {
+    if (!proj.open) {
+      proj.open = true; proj.unfolded = proj.lit = null;
+      proj.beside = hovers.matches && mbMenu.offsetLeft >= 380;
+      flyEl.hidden = !proj.beside;
+      drawRow();
+      if (proj.beside) renderProjects();
+    }
+    if (focusFirst) (proj.beside ? flyEl : mbMenu).querySelector('.pl')?.focus();
+  }
+  function closeProjects(refocus) {
+    clearTimeout(flyT); clearTimeout(tipT);
+    if (!proj.open) return;
+    const had = flyEl.contains(document.activeElement);
+    proj.open = false; proj.unfolded = proj.lit = null;
+    flyEl.hidden = tipEl.hidden = true;
+    drawRow();
+    if (refocus || had) mbMenu.querySelector('[data-k=projects]')?.focus();
+  }
+  // One project at a time. Its apps come into view, and the project stays on the screen with them.
+  function unfold(id) {
+    proj.unfolded = proj.unfolded === id ? null : id;
+    renderProjects();
+    if (!tipEl.hidden) placeTip();
+    if (!proj.unfolded) return;
+    const box = proj.beside ? flyEl : mbMenu, first = lineEl('project:' + id), last = lineEl('app:' + OTHER);
+    const top = topOf(first) - topOf(box), end = topOf(last) + last.offsetHeight - topOf(box);
+    const by = Math.min(Math.max(0, end - box.clientHeight + 8), top - 6);
+    if (by > 0) box.scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function openIn(app) {
+    const p = projectOf(proj.unfolded), kind = (APPS.find(a => a[0] === app) || [])[1];
+    closeMenu(true);
+    if (kind) proj.last = app;
+    narrate(!kind ? `In the app, you choose any app to open ${p.id} in. It stays in the list.`
+      : kind === 'term' ? `In the app, ${app} opens in ${fullPath(p)} with claude running.`
+      : `In the app, ${app} opens ${p.id}. Start Claude Code in its terminal.`);
+  }
+
   function menuItems() {
     const n = queue.filter(sl => sl._it.kind !== 'alert' && !sl.dataset.gone).length;
     const status = menu.paused ? 'Paused' : n === 0 ? 'No pending approvals' : n === 1 ? '1 pending approval' : `${n} pending approvals`;
@@ -759,10 +960,10 @@
       ['header', 'Remote'], ['phone', 'iPhone 18 Pro Max'],
       ...(forPhone ? [['text', forPhone === 1 ? '1 iPhone session running' : forPhone + ' iPhone sessions running']] : []),
       ['button', 'pauseRemote', 'Pause Remote'], ['button', 'unpair', 'Disconnect iPhone…'], ['button', 'rebuild', 'Rebuild Index'], ['sep'],
-      ['header', 'Notch'], ['text', status],
+      ['header', place()], ['text', status], ['projects'],
       ['toggle', 'paused', 'Pause (ask in Terminal)'], ['toggle', 'playSound', 'Play Sound'],
       ...(menu.playSound ? [['sounds']] : []),
-      ['toggle', 'showFinished', 'Show Finished Sessions'], ['toggle', 'windowFocus', 'Exact Window Focus'],
+      ['kinds'], ['toggle', 'windowFocus', 'Exact Window Focus'],
       ['sep'], ['toggle', 'launchAtLogin', 'Launch at Login'], ['sep'],
       ['header', 'Activity'], ['activity'], ['sep'],
       ['button', 'uninstall', 'Uninstall Unibrow…'], ['sep'],
@@ -784,18 +985,20 @@
         case 'sep': return '<div class="mi-sep" role="separator"></div>';
         case 'toggle': return `<button type="button" class="mi" role="menuitemcheckbox" aria-checked="${menu[a]}" data-k="${a}" tabindex="-1">${ck}${esc(b)}</button>`;
         case 'button': return `<button type="button" class="mi" role="menuitem" data-k="${a}" tabindex="-1"${o.off ? ' aria-disabled="true"' : ''}>${esc(b)}${o.key ? `<span class="kbd" aria-hidden="true">${o.key}</span>` : ''}</button>`;
+        case 'projects': return projectsHTML();
+        case 'kinds': return kindsHTML();
         case 'activity': return activityHTML;
         case 'sounds': return `<div class="mi-s" role="group" aria-label="Sound"><svg class="note" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 1.9 10 .8v7.1a1.9 1.6 0 1 1-1.1-1.45V3.1L5.3 3.8v5.3A1.9 1.6 0 1 1 4.2 7.65z"/></svg>${
           SOUNDS.map(t => `<button type="button" class="cap" role="menuitemradio" aria-checked="${t === menu.sound}" data-k="sound:${t}" tabindex="-1"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 5.4 4 7.8 8.4 2.4"/></svg>${t}</button>`).join('')}</div>`;
       }
     }).join('');
-    if (key) mbMenu.querySelector(`[data-k="${key}"]`)?.focus();
+    if (key) mbMenu.querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true });
     // On a narrow screen the grid scrolls sideways: start at the newest week.
     const a = mbMenu.querySelector('.ag-x');
     if (a) a.scrollLeft = a.scrollWidth;
   }
 
-  const menuTargets = () => [...mbMenu.querySelectorAll('button:not([aria-disabled="true"])')];
+  const menuTargets = (box = mbMenu) => [...box.querySelectorAll('button:not([aria-disabled="true"])')];
   const mood = () => { mbBtn.dataset.mood = menu.paused ? 'paused' : 'watching'; };
 
   function openMenu(focusFirst) {
@@ -816,6 +1019,8 @@
 
   function closeMenu(refocus) {
     if (!menu.open) return;
+    closeProjects();
+    clearTimeout(lastKindT); lastKindT = 0;
     menu.open = false;
     mbMenu.hidden = true;
     mbBtn.setAttribute('aria-expanded', 'false');
@@ -827,10 +1032,14 @@
   mbBtn.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(true); menuTargets()[0]?.focus(); }
   });
-  mbMenu.addEventListener('click', e => {
+  const onMenuClick = e => {
     const b = e.target.closest('button[data-k]');
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
-    const k = b.dataset.k;
+    const k = b.dataset.k, byKey = e.detail === 0;
+    if (k === 'projects') return proj.open && !proj.beside ? closeProjects() : openProjects(byKey);
+    if (k.startsWith('project:')) return unfold(k.slice(8));
+    if (k.startsWith('app:')) return openIn(k.slice(4));
+    if (k.startsWith('kind:')) return toggleKind(k.slice(5));
     if (k.startsWith('sound:')) { menu.sound = k.slice(6); narrate(`Sound: ${menu.sound}.`); return renderMenu(); }
     if (k in menu) {
       menu[k] = !menu[k];
@@ -851,7 +1060,31 @@
       pauseRemote: 'In the app, this stops syncing with the iPhone. Nothing is deleted; resume any time.',
       unpair: 'In the app, this disconnects the iPhone. Nothing is disconnected in this demo.',
       rebuild: 'In the app, this rebuilds the index of projects and sessions the iPhone reads.' }[k]);
+  };
+  mbMenu.addEventListener('click', onMenuClick);
+  flyEl.addEventListener('click', onMenuClick);
+  // The list beside the menu opens under the pointer and closes a moment after it left for another line.
+  let flyT = 0;
+  const overMenu = e => {
+    const on = e.target.closest('.pl');
+    if (hovers.matches) light(on ? on.dataset.k : null);
+    if (flyEl.contains(e.target)) return clearTimeout(flyT);
+    const row = e.target.closest('button, .mi');
+    if (!row || !hovers.matches) return;
+    clearTimeout(flyT);
+    if (row.dataset.k === 'projects') { if (!proj.open && mbMenu.offsetLeft >= 380) flyT = setTimeout(openProjects, 120); }
+    else if (proj.open && proj.beside) flyT = setTimeout(closeProjects, 260);
+  };
+  [mbMenu, flyEl].forEach(box => {
+    box.addEventListener('mouseover', overMenu);
+    box.addEventListener('mouseleave', e => { if (!e.relatedTarget?.closest?.('.pl') && !document.activeElement.matches('.pl:focus-visible')) light(null); });
+    // The line the keys are on is the lit one.
+    box.addEventListener('focusin', e => { if (e.target.matches('.pl:focus-visible')) light(e.target.dataset.k); else if (!e.target.matches('.pl')) light(null); });
+    box.addEventListener('scroll', () => { if (box === mbMenu) placeFly(); else fadeFly(); if (!tipEl.hidden) placeTip(); }, { passive: true });
   });
+  // A new width changes where the list stands. (A phone's address bar changes only the height.)
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; closeProjects(); } });
   // Pointing at a day shows it on the line under the grid, in place of the total.
   const showDay = e => {
     const line = mbMenu.querySelector('.ag-f .t');
@@ -861,18 +1094,28 @@
     else if (e.type === 'mouseout' || e.target.closest?.('.ag')) line.textContent = line.dataset.h;
   };
   ['mouseover', 'mouseout', 'click'].forEach(t => mbMenu.addEventListener(t, showDay));
-  mbMenu.addEventListener('keydown', e => {
-    const t = menuTargets(), i = t.indexOf(document.activeElement);
-    const go = j => { e.preventDefault(); t[(j + t.length) % t.length]?.focus(); };
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(i + 1);
+  const onMenuKey = e => {
+    const fly = flyEl.contains(e.target), t = menuTargets(fly ? flyEl : mbMenu), i = t.indexOf(document.activeElement), k = t[i]?.dataset.k || '';
+    const go = j => { e.preventDefault(); t[fly ? Math.min(Math.max(j, 0), t.length - 1) : (j + t.length) % t.length]?.focus(); };
+    // Into the projects and back, as in a menu: right opens or unfolds, left folds or returns to the menu's line.
+    if (e.key === 'ArrowRight' && (k === 'projects' || k.startsWith('project:'))) {
+      e.preventDefault();
+      if (k === 'projects') openProjects(true); else if (k.slice(8) !== proj.unfolded) unfold(k.slice(8));
+    } else if (e.key === 'ArrowLeft' && (/^(project|app):/.test(k) || k === 'projects' && proj.open)) {
+      e.preventDefault();
+      if (k.startsWith('app:') || k.slice(8) === proj.unfolded) { const id = proj.unfolded; unfold(id); lineEl('project:' + id)?.focus(); } else closeProjects(true);
+    } else if (fly && (e.key === 'End' || e.key === 'Home')) go(e.key === 'Home' ? 0 : t.length - 1);
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(i + 1);
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(i < 0 ? -1 : i - 1);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(-1);
     else if (e.key === 'Tab') closeMenu();
-  });
+  };
+  mbMenu.addEventListener('keydown', onMenuKey);
+  flyEl.addEventListener('keydown', onMenuKey);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { e.preventDefault(); closeMenu(true); } });
   document.addEventListener('pointerdown', e => {
-    if (menu.open && !mbMenu.contains(e.target) && !mbBtn.contains(e.target)) closeMenu();
+    if (menu.open && ![mbMenu, flyEl, mbBtn].some(x => x.contains(e.target))) closeMenu();
   });
 
   pauseBtn.addEventListener('click', () => { userPaused = !userPaused; scheduleAuto(); syncLive(); });
@@ -893,7 +1136,7 @@
     if (ev.host && ev.type !== 'host' && ev.host !== D.host.id) return;
     const term = ev.request && terms[ev.request.project];
     switch (ev.type) {
-      case 'reset': case 'host': sync(); break;
+      case 'reset': case 'host': closeProjects(); sync(); break;
       case 'notice': {
         const n = ev.notice;
         if (n.kind === 'failed') arrive(n.id, false, alertOf(n));
@@ -907,7 +1150,7 @@
         const slot = queue.find(sl => sl.dataset.notice === ev.id && !sl.dataset.gone);
         if (slot) { remote = true; resolve(slot); remote = false; }
         showFinished();
-        if (!queue.length && !notice && !hovered && !focused) setOpen(false);
+        if (!waiting().length && !notice && !hovered && !focused) setOpen(false);
         if (ev.source === 'phone') narrate('Dismissed on the iPhone: it is gone here too.');
         scheduleAuto();
         break;
@@ -937,6 +1180,8 @@
         ev.handled = true;
         setOpen(true);
         if (D.requests[ev.key].kind === 'question') autoT.push(setTimeout(() => press(q(`[data-act=opt][data-i="${ev.pick || 0}"]`, slot)), 700), setTimeout(() => act('submit')(slot), 2300));
+        // Always takes two presses: the first opens the choices, the second grants one, after a moment to read them.
+        else if (ev.how === 'always') autoT.push(setTimeout(() => more(slot), 500), setTimeout(() => press(q('[data-act=always][aria-expanded=false]', slot)), 2000), setTimeout(() => press(q('[data-act=grant]', slot)), 4600));
         else autoT.push(setTimeout(() => more(slot), 500), setTimeout(() => act(ev.how)(slot), 2300));
         break;
       }

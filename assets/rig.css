@@ -126,6 +126,101 @@ button.t-choice:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .mi-h { padding-left: 24px; }
 .mi .ph { position: static; flex: none; margin: 0 1px 0 0; }
 .mi-sep { margin-left: 24px; }
+/* Projects (ProjectRows): a list beside the menu, as the app's submenu; on a narrow or touch screen it unfolds inside it.
+   The lit line has the app's own selection blue, which white text reads well on. */
+.mi-sub .pl-c { margin-left: auto; }
+.mi-sub.lit:not(:hover, :focus-visible) { background: rgba(255,255,255,.14); }
+.mb-fly {
+  position: absolute; z-index: 9; width: max-content; min-width: 200px; max-width: 350px; max-height: min(262px, calc(100% - 40px)); padding: 5px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;
+  background: rgba(34,34,36,.94); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-radius: 9px; box-shadow: 0 0 0 .5px rgba(255,255,255,.22), 0 0 0 1px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
+  font: 13px/1.25 var(--sans); color: rgba(255,255,255,.92); text-align: left; animation: rise .14s var(--ease-out);
+}
+.mb-fly[hidden], .mb-tip[hidden] { display: none; }
+.mb-fly.above { -webkit-mask-image: linear-gradient(transparent, #000 20px); mask-image: linear-gradient(transparent, #000 20px); }
+.mb-fly.below { -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+.mb-fly.above.below { -webkit-mask-image: linear-gradient(transparent, #000 20px calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 20px calc(100% - 20px), transparent); }
+.pl {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 24px; padding: 2px 8px 2px 9px; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: default; touch-action: manipulation;
+}
+.pl > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pl > .icon { width: 14px; height: 14px; stroke-width: 1.8; margin-inline: 2px; }
+.pl > .pl-c { margin-inline: 14px 0; }
+.pl-c { flex: none; width: 11px !important; height: 11px !important; stroke-width: 2.6 !important; opacity: .45; transform: rotate(-90deg); transition: transform .15s var(--ease-out); }
+.pl[aria-expanded="true"] .pl-c, .pl-c.open { transform: none; opacity: .85; }
+.pl.on { background: #2559c9; color: #fff; }
+.pl.on .pl-c, .mi-sub:hover .pl-c { opacity: .9; }
+.pl:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; }
+.pl-in { padding-left: 35px; }
+.pl-app { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.pl-app rect { stroke: rgba(255,255,255,.22); stroke-width: 1; }
+.pl-term rect { fill: #101012; } .pl-edit rect { fill: #3a3a3f; }
+.pl-other { stroke-width: 1.2; } .pl-other path { stroke-width: 1.7; }
+/* Inside the menu there is no list to stand beside: the whole path is a line under the name. */
+.pl-path { display: none; margin: 0; padding: 3px 10px 6px 35px; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.62); white-space: normal; }
+.pl-path span { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.mi-p { padding-left: 15px; }
+.mi-p .pl-path { display: block; }
+.mb-tip {
+  position: absolute; z-index: 9; width: max-content; padding: 4px 8px 5px; border-radius: 6px; background: #454547; color: rgba(255,255,255,.95);
+  box-shadow: 0 0 0 .5px rgba(255,255,255,.2), 0 0 0 1px rgba(0,0,0,.45), 0 8px 22px rgba(0,0,0,.45);
+  font: 11px/1.35 var(--sans); text-align: left; overflow-wrap: anywhere; pointer-events: none;
+}
+/* Show in the Notch (NoticeFilterRow): the title, its note on the right, four capsules in the notch's own colours. */
+.mi-n { width: fit-content; max-width: 100%; padding: 4px 10px 5px 24px; }
+.mi-nt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-bottom: 5px; }
+.mi-nt small, .mi-nt b { font-size: 11px; font-weight: 400; color: rgba(255,255,255,.62); }
+.mi-nt b { font-weight: 600; color: rgba(255,255,255,.95); }
+.mi-nc { display: flex; flex-wrap: wrap; gap: 5px 4px; }
+.nc {
+  --t: #ff9f0a; position: relative; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px 0 4px; border: 0; border-radius: 999px;
+  background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: rgba(255,255,255,.66); font: 11.5px/1 var(--sans); white-space: nowrap; cursor: default; touch-action: manipulation;
+}
+.nc-failed { --t: #ff5a52; } .nc-update { --t: #5c9eff; } .nc-finished { --t: #4cd964; }
+.nc i { display: grid; place-items: center; flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.38); }
+.nc svg { display: none; width: 10px; height: 10px; fill: none; stroke: rgba(0,0,0,.82); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.nc:hover { background: rgba(255,255,255,.1); }
+.nc[aria-checked="true"] { background: color-mix(in srgb, var(--t) 22%, transparent); box-shadow: none; color: rgba(255,255,255,.95); }
+.nc[aria-checked="true"]:hover { background: color-mix(in srgb, var(--t) 34%, transparent); }
+.nc[aria-checked="true"] i { background: var(--t); box-shadow: none; }
+.nc[aria-checked="true"] svg { display: block; }
+.nc:focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 999px; }
+/* A finger gets 44 px on every new line; a capsule's room reaches past its drawn edge. */
+@media (pointer: coarse), (max-width: 640px) {
+  .mi-sub, .pl { min-height: 44px; }
+  .mi-p { padding-left: 11px; }
+  .pl-path { padding-top: 6px; }
+  .mi-n { padding-block: 8px 10px; }
+  .mi-nt { margin-bottom: 9px; }
+  .mi-nc { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; gap: 8px; }
+  .nc { height: 36px; gap: 6px; padding: 0 13px 0 9px; }
+  .nc::after { content: ""; position: absolute; inset: -4px 0; }
+}
+
+/* Always on a request card (AlwaysAllowPanel): what it would allow, in words and as the rule, under the buttons. */
+.a .icon { flex: none; }
+[data-act="always"] .icon { width: 9px; height: 9px; stroke-width: 3; opacity: .65; }
+.aw { display: grid; gap: 5px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.28); font-size: 12px; }
+.aw[hidden] { display: none; }
+.aw p { margin: 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.6); }
+.aw .aw-t { margin-bottom: 3px; }
+.aw-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.aw-h b { flex: 1 1 120px; min-width: 0; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.92); overflow-wrap: anywhere; }
+.aw-h b.broad { color: #ff9f0a; }
+.aw-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.aw-r + .aw-h { margin-top: 3px; }
+.aw-r { font: 11px/1.4 var(--mono); color: rgba(255,255,255,.78); overflow-wrap: anywhere; max-height: 76px; overflow-y: auto; }
+@media (pointer: coarse), (max-width: 640px) {
+  .aw-h { gap: 10px 8px; }
+  .aw .a { position: relative; min-height: 34px; }
+  .aw .a::after { content: ""; position: absolute; inset: -5px 0; }
+}
+/* `.over` is also a part of the page whose icons go on a narrow screen (base.css): a panel with more to scroll keeps its own. */
+.panel.over .icon { display: block; }
+/* The smallest phones: Deny, Always with its chevron and Allow stay on one line. */
+@media (max-width: 360px) { #panel .acts .a { padding-inline: 8px; } }
 /* An island is a pill of its own, clear of the top edge; a notch hangs from the edge. */
 
 /* The story: six captions, each plays its step. */
