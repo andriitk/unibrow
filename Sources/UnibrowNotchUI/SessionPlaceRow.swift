@@ -191,19 +191,33 @@ private struct SubagentRow: View {
             } else {
                 MarkView(mark: marks[.working], isActive: true)
             }
-            if let startedAt = row.startedAt {
-                TimelineView(.periodic(from: .now, by: 30)) { timeline in
-                    Text(CardHeader.age(from: startedAt, to: timeline.date))
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.ink(0.4))
-                        .fixedSize()
-                }
-            }
+            SubagentAge(startedAt: row.startedAt)
         }
         .hoverLabel(SubagentRows.label(row))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SubagentRows.label(row))
+    }
+}
+
+/// How long a row's work runs, at the right edge of a column as wide as the widest age, known or not: the marks
+/// before it stand one under the other.
+struct SubagentAge: View {
+    let startedAt: Date?
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            ForEach(["now", "59m", "23h"], id: \.self) { Text($0).hidden() }
+            if let startedAt {
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    Text(CardHeader.age(from: startedAt, to: timeline.date))
+                }
+            }
+        }
+        .font(.system(size: 10, weight: .medium, design: .rounded))
+        .monospacedDigit()
+        .foregroundStyle(.ink(0.4))
+        .lineLimit(1)
+        .fixedSize()
     }
 }
 

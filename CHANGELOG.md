@@ -96,7 +96,8 @@ Unibrow comes to the iPhone.
 - Each background task an update waits on (a shell Claude Code left
   running) has its own line too, after the agents: a small terminal, `Bash`,
   what it is for or its command, a spinner and its age, also when it started
-  before Unibrow did. Hover it for the whole command.
+  before Unibrow did. The spinners and ages stand in one column. Hover a row
+  for the whole command.
 - A card names its project by the folder the session started in, not the
   folder it moved to later.
 
