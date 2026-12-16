@@ -112,8 +112,9 @@ public protocol NotchMirror: AnyObject {
     /// A request the mirror was told about left the notch without the mirror's answer.
     func closed(_ id: UUID, _ how: MirrorClose)
 
-    /// A "finished" or "update" notice appeared; replaces the session's earlier one.
-    func recorded(_ notice: FinishedSession)
+    /// A "finished" or "update" notice appeared; replaces the session's earlier one. `rows` is what an update still
+    /// waits on, as the notch lists it; empty for a finished session.
+    func recorded(_ notice: FinishedSession, rows: [RunningSubagents.Row])
 
     /// An alert appeared; replaces the session's earlier one.
     func recorded(_ alert: SessionAlert)

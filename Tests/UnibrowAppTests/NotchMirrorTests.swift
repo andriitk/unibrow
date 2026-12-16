@@ -16,6 +16,8 @@ struct NotchMirrorTests {
         var opened: [(request: PendingRequest, deliver: @MainActor (Decision) -> Bool)] = []
         var closed: [(UUID, MirrorClose)] = []
         var notices: [FinishedSession] = []
+        /// The rows that came with each of `notices`.
+        var rows: [[RunningSubagents.Row]] = []
         var alerts: [SessionAlert] = []
         var retired: [(String, Set<NoticeKind>)] = []
         var retiredAllCount = 0
@@ -26,7 +28,10 @@ struct NotchMirrorTests {
             opened.append((request, deliver))
         }
         func closed(_ id: UUID, _ how: MirrorClose) { closed.append((id, how)) }
-        func recorded(_ notice: FinishedSession) { notices.append(notice) }
+        func recorded(_ notice: FinishedSession, rows: [RunningSubagents.Row]) {
+            notices.append(notice)
+            self.rows.append(rows)
+        }
         func recorded(_ alert: SessionAlert) { alerts.append(alert) }
         func retired(sessionID: String, kinds: Set<NoticeKind>) { retired.append((sessionID, kinds)) }
         func retiredAll() { retiredAllCount += 1 }
@@ -130,6 +135,32 @@ struct NotchMirrorTests {
 
         rig.inbox.stepAside()
         #expect(mirror.retiredAllCount == 1)
+    }
+
+    @Test("An update reaches the mirror with the notch's rows, once; a finished session has none")
+    func updateRows() async throws {
+        let (rig, mirror) = try Self.rig()
+        defer { rig.tearDown() }
+        try await rig.post(NotchInboxTests.event(
+            .subagentStart, extra: ["agent_id": .string("a1"), "agent_type": .string("Explore")]))
+        let running = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([
+                .object(["id": .string("a1"), "type": .string("subagent"), "agent_type": .string("Explore")]),
+                .object([
+                    "id": .string("b1"), "type": .string("shell"), "description": .string("Wait for CI"),
+                    "command": .string("gh run watch"),
+                ]),
+            ]),
+        ]))
+        let update = try #require(FinishedSession(stopPayload: running, subagents: rig.inbox.subagents))
+        rig.inbox.record(update)
+        #expect(mirror.rows == [rig.inbox.subagents.rows(for: update)])
+        #expect(mirror.rows.last?.map(\.kind) == [.agent, .task])
+
+        rig.inbox.record(try #require(
+            FinishedSession(stopPayload: HookPayload(raw: NotchInboxTests.event(.stop).payload))))
+        #expect(mirror.notices.count == 2 && mirror.rows.last?.isEmpty == true)
     }
 
     @Test("A dismissal in the mirror removes only the generation it saw")

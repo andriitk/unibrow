@@ -799,7 +799,9 @@ app running) and of `logs`, and whether `update` may install.
 
 A `NotchMirror` is told about every request (`opened`, with a `deliver`
 closure) and how it ended without the mirror (`closed`, with a
-`MirrorClose`), and about notices (`recorded`, `retired`, `retiredAll`). Its
+`MirrorClose`), and about notices (`recorded`, `retired`, `retiredAll`). An
+update comes with the rows the notch lists for it (`RunningSubagents.Row`); a
+mirror takes a task's `purpose`, which is never its command. The mirror's
 answer counts only when it is first: `NotchInbox` takes a request off the
 list in one place, so the notch, the hook going away, the tool ending and
 the mirror can never all answer. Through `NotchMirrorEndpoint` the mirror may

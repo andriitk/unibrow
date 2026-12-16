@@ -142,6 +142,16 @@ public struct RunningSubagents: Sendable, Equatable {
             self.waitingNote = waitingNote
         }
 
+        /// What Claude Code says the work is for; `nil` when all it says is the command (or its first line). For a
+        /// place that must not show what a task runs.
+        public var purpose: String? {
+            guard let description, let command else { return description }
+            // A command of several lines is cut after its first one: `make clean …`.
+            let said = description.hasSuffix("…")
+                ? description.dropLast().trimmingCharacters(in: .whitespaces) : description
+            return command.hasPrefix(said) ? nil : description
+        }
+
         /// Running now, not waiting on a shell it started.
         public var isRunning: Bool { waitingNote == nil }
     }

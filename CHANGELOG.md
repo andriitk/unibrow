@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - Unreleased
+
+### Changed
+
+- On the iPhone, an update names every background task, not only how many there
+  are, and says how long each agent and task has been running, as the notch
+  does. It needs Unibrow 1.0.1 on the host and on the iPhone.
+
 ## [1.0.0] - 2026-12-18
 
 Unibrow comes to the iPhone.

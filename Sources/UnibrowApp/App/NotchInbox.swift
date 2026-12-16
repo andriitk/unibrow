@@ -180,7 +180,7 @@ final class NotchInbox {
     @discardableResult
     func record(_ notice: FinishedSession) -> Bool {
         finished.record(notice)
-        mirror?.recorded(notice)
+        mirror?.recorded(notice, rows: notice.isUpdate ? subagents.rows(for: notice) : [])
         return filter.contains(NoticeKind(notice))
     }
 
@@ -213,7 +213,7 @@ final class NotchInbox {
             if message.event == .subagentStop, let sessionID = payload.sessionID,
                !subagents.agents(sessionID: sessionID).contains(where: { $0.id == payload.agentID }),
                let notice = finished.agentEnded(sessionID: sessionID, agentID: payload.agentID), !notice.isUpdate {
-                mirror?.recorded(notice)
+                mirror?.recorded(notice, rows: [])
                 // The update is over and the notch shows no finished ones: nothing takes its place there.
                 if !filter.contains(.finished) { arrival.retiredFinished = notice }
             }
