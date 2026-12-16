@@ -108,6 +108,7 @@ struct ProjectListTests {
         let submenu = try #require(menu.item.submenu)
         menu.menuNeedsUpdate(submenu)
         let view = try #require(submenu.items.first?.view as? ProjectRowsView)
+        #expect(menu.item.title == "Claude Code Projects")
         #expect(submenu.items.count == 1)
         #expect(view.choice.rows.map(\.title) == ["shop", "notes"])
         #expect(view.choice.rows.map(\.mark) == [.gitHub, .folder])

@@ -618,7 +618,7 @@ just below its timeout, as the elicitation relay has.
 
 ## Projects in the menu
 
-The **Projects** submenu lists the projects of the user's Claude Code sessions,
+The **Claude Code Projects** submenu lists the projects of the user's sessions,
 the last used first. A click unfolds the apps it can be opened in under it
 (`ProjectChoice`). A submenu grows to the whole
 screen (AppKit does not ask `confinementRect` for one), so the rows are one

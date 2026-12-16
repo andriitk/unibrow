@@ -26,7 +26,7 @@ Unibrow comes to the iPhone.
   `rebuild-index`, and `status` shows the iPhone link.
 - A dialog can show a picture under its message (drawn pixel for pixel when
   asked, for a code to scan) and a link that opens in the default browser.
-- **Projects** in the menu: the projects you worked on with Claude Code, last
+- **Claude Code Projects** in the menu: the projects you worked on, last
   used first, with GitHub's mark for repositories. Click one and choose one of
   your terminals, which starts Claude Code there, one of your editors, or any
   other app.

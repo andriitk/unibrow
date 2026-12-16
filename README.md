@@ -42,7 +42,7 @@ what, and answer right there. The terminal keeps working exactly as before.
 | **Many sessions, one list** | Grouped by project, with the git branch, a session tag and the app it runs in. One click jumps to that window. |
 | **Knows what is risky** | For `git push --force`, `git reset --hard`, `rm -rf` and a few `gh` commands, an *Impact* line says what would be touched. |
 | **Always, spelled out** | **Always** shows what it would allow, in words and as the rule, for this session or this project, before you allow it. |
-| **Your projects, one click away** | **Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
+| **Your projects, one click away** | **Claude Code Projects** in the menu lists the projects you worked on with Claude Code. Pick one and open it in your terminal, with Claude Code running, or in your editor. |
 | **Only the notices you want** | Choose by colour what shows in the notch: needs input, failed, updates, finished. Requests always show. |
 | **Quiet when it should be** | Alerts for failed turns, blue *update* rows while agents still run, a green ✓ when a session is done. No sound for any of them. |
 | **Your terminal still works** | Answer there and the card goes away. Pause or quit Unibrow and Claude Code asks in the terminal as always. |
@@ -237,7 +237,7 @@ the terminal as it always did.
 
 Click the eyebrow in the menu bar:
 
-- **Projects**: the projects you worked on with Claude Code, the last used
+- **Claude Code Projects**: the projects you worked on, the last used
   first; scroll for the older ones. GitHub's mark stands for a repository, a
   folder for anything else. Point at one to see its whole path. Click it and
   choose where to open it:
