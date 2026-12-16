@@ -2,6 +2,16 @@ import Foundation
 import Testing
 @testable import UnibrowCore
 
+private struct Words: Equatable {
+    let title: String
+    let tokens: String?
+    let counts: [String]
+}
+
+extension ActivityGrid.Detail {
+    fileprivate var words: Words { Words(title: title, tokens: tokens, counts: counts.map { "\($0.value) \($0.noun)" }) }
+}
+
 /// What the menu's grid says and how far it fills, by day, by week and added up.
 @Suite struct ActivityGridTests {
     static let calendar: Calendar = {
@@ -34,7 +44,7 @@ import Testing
     @Test func aDaySaysItsTokensAndEverythingElse() throws {
         let grid = grid(Self.days, .daily)
         let wednesday = try #require(grid.weeks[1][2])
-        #expect(wednesday.detail == .init(
+        #expect(wednesday.detail.words == .init(
             title: "Wed, Dec 31", tokens: "4.2M tokens", counts: ["70 prompts", "30 tool calls", "2 sessions"]))
         #expect(wednesday.level == 4)
         let saturday = try #require(grid.weeks[2][5])
@@ -42,7 +52,7 @@ import Testing
         #expect(grid.weeks[2][6] == nil, "tomorrow has no square")
         let thursday = try #require(grid.weeks[2][3])
         #expect(thursday.detail.tokens == nil, "no tokens known: none claimed")
-        #expect(grid.weeks[0][0]?.detail.counts == ["No activity"])
+        #expect(grid.weeks[0][0]?.detail.counts == [])
         #expect(grid.tokens == "270M tokens")
         #expect(grid.headline == "100 prompts in the last 3 weeks")
     }
@@ -54,7 +64,7 @@ import Testing
         let last = try #require(grid.weeks[2][0])
         #expect(last.detail.title == "Jan 5 – Jan 10", "the running week ends today")
         #expect(last.detail.tokens == "266M tokens")
-        #expect(last.detail.counts == ["20 prompts", "2 tool calls", "2 active days"])
+        #expect(last.detail.words.counts == ["20 prompts", "2 tool calls", "2 active days"])
         #expect(grid.weeks[2].allSatisfy { $0?.detail == last.detail }, "the whole bar says the same")
         #expect(grid.weekdays == Array(repeating: "", count: 7))
     }
@@ -62,7 +72,7 @@ import Testing
     @Test func addedUpTheLastBarIsEverything() throws {
         let grid = grid(Self.days, .cumulative)
         #expect(filled(grid) == [1, 6, 7])
-        #expect(grid.weeks[1][0]?.detail == .init(
+        #expect(grid.weeks[1][0]?.detail.words == .init(
             title: "Up to Jan 4", tokens: "4.2M tokens", counts: ["80 prompts", "34 tool calls", "2 active days"]))
         #expect(grid.weeks[2][0]?.detail.tokens == grid.tokens)
     }
@@ -71,7 +81,7 @@ import Testing
         let grid = grid([:], mode)
         #expect(filled(grid) == [0, 0, 0])
         #expect(grid.tokens == nil)
-        #expect(grid.weeks[0][0]?.detail.counts == ["No activity"])
+        #expect(grid.weeks[0][0]?.detail.counts == [])
     }
 
     @Test(arguments: [

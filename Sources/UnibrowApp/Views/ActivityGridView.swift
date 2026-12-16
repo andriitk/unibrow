@@ -2,7 +2,7 @@ import UnibrowCore
 import SwiftUI
 
 /// The activity grid in the menu: GitHub-style squares by day, or a bar a week, coloured by the prompts; pointing
-/// at one shows its tokens, prompts and tool calls on a card beside it. It draws `ActivityGrid`s; they are rebuilt only
+/// at one shows its tokens, prompts and tool calls on a card under the grid. It draws `ActivityGrid`s; they are rebuilt only
 /// when the totals or the day change, not on hover.
 struct ActivityGridView: View {
     /// One per way to show it; empty until the first count ends.
@@ -25,6 +25,7 @@ struct ActivityGridView: View {
     private static let labelWidth: CGFloat = 26
     private static let headerHeight: CGFloat = 20
     private static let monthsHeight: CGFloat = 11
+    private static let footerHeight: CGFloat = 42
     private static let spacing: CGFloat = 4
     private static var pitch: CGFloat { cell + gap }
     /// The weekday labels start in the menu's title column (measured on macOS 27: 31 pt, after the checkmark column;
@@ -76,26 +77,10 @@ struct ActivityGridView: View {
                         }
                     }
                 }
-                HStack(spacing: 6) {
-                    Text(grid.headline)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    // Hidden, not gone: the menu keeps its size whatever is picked.
-                    legend.opacity(mode == .daily ? 1 : 0)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                footer(grid)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(grid.accessibilitySummary)
-        }
-        .overlay(alignment: .topLeading) {
-            if let hovered, let detail = grid.weeks[hovered.column][hovered.row]?.detail {
-                card(detail, at: hovered, columns: grid.weeks.count)
-                    // The frame is what the card's guides move it in.
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
         }
     }
 
@@ -142,40 +127,61 @@ struct ActivityGridView: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    // MARK: Card
+    // MARK: Under the grid
 
-    /// Beside the square, on the side with room, so that it never covers what it speaks about; inside the grid's
-    /// bounds, because the menu cuts off the rest.
-    private func card(_ detail: ActivityGrid.Detail, at spot: Spot, columns: Int) -> some View {
-        let left = Self.labelWidth + Self.gap + CGFloat(spot.column) * Self.pitch
-        let width = Self.labelWidth + Self.gap + CGFloat(columns) * Self.pitch
-        let gridTop = Self.headerHeight + Self.monthsHeight + 2 * Self.spacing
-        let middle = gridTop + (mode == .daily ? CGFloat(spot.row) * Self.pitch + Self.cell / 2 : 3.5 * Self.pitch)
-        let height = gridTop + 7 * Self.pitch + Self.spacing + 13
-        return VStack(alignment: .leading, spacing: 1) {
-            Text(detail.title).font(.system(size: 10.5)).foregroundStyle(.secondary)
-            if let tokens = detail.tokens {
-                Text(tokens).font(.system(size: 14, weight: .semibold)).padding(.bottom, 2)
+    /// At rest what the squares count; pointing at one, its card. One height for both, so the menu keeps its size and
+    /// the card never covers a square.
+    private func footer(_ grid: ActivityGrid) -> some View {
+        ZStack(alignment: .top) {
+            if let hovered, let detail = grid.weeks[hovered.column][hovered.row]?.detail {
+                card(detail, arrow: Self.labelWidth + Self.gap + CGFloat(hovered.column) * Self.pitch + Self.cell / 2)
+            } else {
+                HStack(spacing: 6) {
+                    Text(grid.headline)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if mode == .daily { legend }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-            ForEach(detail.counts, id: \.self) { Text($0).font(.system(size: 11)) }
         }
+        .frame(height: Self.footerHeight, alignment: .top)
+    }
+
+    private func card(_ detail: ActivityGrid.Detail, arrow: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(detail.title).font(.system(size: 10)).foregroundStyle(.secondary)
+                Text(detail.tokens ?? (detail.counts.isEmpty ? "No activity" : "No token count"))
+                    .font(.system(size: detail.tokens == nil ? 11 : 14, weight: .semibold))
+                    .frame(height: 17)
+            }
+            Spacer(minLength: 8)
+            ForEach(Array(detail.counts.enumerated()), id: \.offset) { index, count in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(count.value).font(.system(size: 12, weight: .semibold))
+                    Text(count.noun).font(.system(size: 10)).foregroundStyle(.secondary)
+                }
+                .padding(.leading, index == 0 ? 0 : 12)
+            }
+        }
+        .lineLimit(1)
         .monospacedDigit()
-        .fixedSize()
         .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .frame(height: Self.footerHeight - 2)
         .background {
-            let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
-            shape.fill(colorScheme == .dark ? Color(white: 0.2) : .white)
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            let fill = colorScheme == .dark ? Color(white: 0.21) : .white
+            shape.fill(fill)
                 .overlay(shape.strokeBorder(.primary.opacity(0.14), lineWidth: 1))
-                .compositingGroup()
-                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                .overlay(alignment: .topLeading) {
+                    // Points at the column; its lower half sinks into the card and hides the edge there.
+                    Rectangle().fill(fill).frame(width: 7, height: 7).rotationEffect(.degrees(45))
+                        .offset(x: max(8, arrow - 3.5), y: -2.5)
+                }
         }
-        .alignmentGuide(.leading) { card in
-            let right = left + Self.cell + 6
-            return -(right + card.width <= width ? right : max(0, left - 6 - card.width))
-        }
-        .alignmentGuide(.top) { card in -min(max(0, middle - card.height / 2), max(0, height - card.height)) }
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 

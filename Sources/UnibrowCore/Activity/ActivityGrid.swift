@@ -15,15 +15,26 @@ public struct ActivityGrid: Equatable, Sendable {
         case cumulative
     }
 
+    /// A number and what it counts: "405", "tool calls".
+    public struct Count: Equatable, Sendable {
+        public let value: String
+        public let noun: String
+
+        init(_ value: Int, _ noun: String) {
+            self.value = value.formatted()
+            self.noun = value == 1 ? noun : noun + "s"
+        }
+    }
+
     /// What pointing at a square says, for a small card.
     public struct Detail: Equatable, Sendable {
         /// "Thu, Nov 19", "Nov 16 – Nov 22", "Up to Nov 22".
         public let title: String
         /// "4.2M tokens"; `nil` when none are known.
         public let tokens: String?
-        /// "47 prompts", "405 tool calls", "15 sessions"; more than a day says its active days in place of the sessions,
-        /// which would count a session once for every day it ran. Just "No activity" for an empty one.
-        public let counts: [String]
+        /// 47 prompts, 405 tool calls, 15 sessions; more than a day says its active days in place of the sessions,
+        /// which would count a session once for every day it ran. Empty when nothing happened.
+        public let counts: [Count]
     }
 
     /// One square.
@@ -165,9 +176,9 @@ public struct ActivityGrid: Equatable, Sendable {
             }
         }
 
-        var counts: [String] {
-            guard activeDays > 0 else { return ["No activity"] }
-            return [count(prompts, "prompt"), count(toolCalls, "tool call"), count(activeDays, "active day")]
+        var counts: [Count] {
+            guard activeDays > 0 else { return [] }
+            return [Count(prompts, "prompt"), Count(toolCalls, "tool call"), Count(activeDays, "active day")]
         }
     }
 
@@ -179,14 +190,14 @@ public struct ActivityGrid: Equatable, Sendable {
             week.map { slot in
                 slot.map { day, totals in
                     let counts = [
-                        count(totals.prompts, "prompt"), count(totals.toolCalls, "tool call"),
-                        count(totals.sessions, "session"),
+                        Count(totals.prompts, "prompt"), Count(totals.toolCalls, "tool call"),
+                        Count(totals.sessions, "session"),
                     ]
                     return Cell(
                         level: level(totals.prompts, busiest: busiest),
                         detail: Detail(
                             title: words.day(day), tokens: tokens(totals.tokens),
-                            counts: totals == ActivityTotals() ? ["No activity"] : counts),
+                            counts: totals == ActivityTotals() ? [] : counts),
                         isToday: day == today)
                 }
             }
