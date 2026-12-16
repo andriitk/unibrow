@@ -9,10 +9,10 @@ import base64, json, pathlib, sys, zlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = ROOT / "Sources/UnibrowNotchUI/MarkData.swift"
 ORDER = {
-    "needsYou": ("needs-you", ["question", "call", "bell", "hand", "dot"]),
-    "failed": ("failed", ["cracked", "meteor", "flatline", "skull", "stop"]),
+    "needsYou": ("needs-you", ["question", "message", "bell", "prompt", "beacon"]),
+    "failed": ("failed", ["cracked", "meteor", "flatline", "bug", "cross"]),
     "working": ("working", ["globe", "dot-globe", "orbits", "ring", "asterisk"]),
-    "finished": ("finished", ["flag", "trophy", "medal", "tree", "check"]),
+    "finished": ("finished", ["check", "flag", "laurel", "trophy", "tree"]),
 }
 CELLS = ".abcdefghijklmnopqrstuvwxyz"
 

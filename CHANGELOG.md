@@ -41,7 +41,7 @@ Unibrow comes to the iPhone.
   every call of the program, not only the exact line.
 - **A mark for each state** in the notch, in place of the dots and the badge:
   a globe turns while agents work, a question waits for you, a world cracks
-  when a session fails, a flag goes up when one finishes. **Marks** in
+  when a session fails, an orbit closes into a check when one finishes. **Marks** in
   Settings has five for each state. The closed notch now says how many, whatever the
   state.
 - **Open Notch** in Settings, on macOS 26 and later: the open list in black,

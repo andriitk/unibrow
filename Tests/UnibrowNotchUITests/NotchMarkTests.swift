@@ -35,11 +35,11 @@ struct NotchMarkTests {
     func stored() throws {
         var marks = NotchMarks()
         #expect(marks.stored.isEmpty && marks[.working].name == "globe")
-        marks.choose(try #require(NotchMark.all(.failed).first { $0.name == "skull" }))
+        marks.choose(try #require(NotchMark.all(.failed).first { $0.name == "bug" }))
         marks.choose(NotchMark.all(.working)[0])
-        #expect(marks.stored == ["failed": "skull"])
+        #expect(marks.stored == ["failed": "bug"])
         #expect(NotchMarks(stored: marks.stored) == marks)
-        #expect(NotchMarks(stored: ["failed": "unicorn", "asleep": "skull"]) == NotchMarks())
+        #expect(NotchMarks(stored: ["failed": "unicorn", "asleep": "bug"]) == NotchMarks())
     }
 
     @Test("A mark that plays once plays for a new arrival, not each time it shows; a working one whenever it shows")
