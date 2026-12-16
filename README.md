@@ -134,7 +134,7 @@ hover to act.
   <img src="https://getunibrow.app/assets/readme/marks.webp" width="612" alt="The closed notch with a blue globe and the number 2, and under it the five marks to choose from for each state: working, needs you, failed and finished">
 </p>
 
-These are the default marks. **Settings** has five for each state.
+The table names the default marks. **Settings** has five for each state.
 
 Hover the notch and it opens into a list, grouped by project. Move the pointer
 away and it closes.
