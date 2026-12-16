@@ -35,8 +35,11 @@ Unibrow comes to the iPhone.
   requests always show.
 - **Any curl command**: for `curl` and network lookups, **Always** can allow
   every call of the program, not only the exact line.
+- **Open Notch** in the menu, on macOS 26 and later: the open list in black,
+  **Smoke Glass** or **Clear Glass**. Closed, the notch and the Island stay
+  black. With Reduce Transparency on, so does the list.
 - **Activity** counts tokens: the last half year's above the grid, a day's on
-  the card beside the pointer, subagents included. **Weekly** and
+  the card under the grid, subagents included. **Weekly** and
   **Cumulative** show the same half year as a bar per week.
 
 ### Changed

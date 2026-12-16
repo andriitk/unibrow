@@ -259,6 +259,8 @@ The menu also has:
 
   The list is made on your host from your Claude Code sessions. Nothing is
   sent anywhere.
+- **Open Notch** (macOS 26 and later): the open list in black, **Smoke Glass**
+  or **Clear Glass**. Closed, it is always black, like the camera's housing.
 - **Activity**: a square per day for the last half year, coloured by how many
   prompts you typed that day. Point at a day for its tokens, prompts, tool
   calls and sessions. **Weekly** shows a bar per week, **Cumulative** adds the

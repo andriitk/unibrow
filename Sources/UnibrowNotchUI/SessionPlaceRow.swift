@@ -47,7 +47,7 @@ struct SessionPlaceRow: View {
                 Text(CardHeader.age(from: since, to: timeline.date))
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .fixedSize()
             }
             .hoverLabel("At \(CardHeader.clock(since))")
@@ -64,11 +64,11 @@ struct SessionPlaceRow: View {
         HStack(spacing: 6) {
             if !truncatesProject {
                 ProjectMark(projectRoot: projectRoot)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink(0.55))
             }
             Text(projectName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.ink(0.9))
                 .lineLimit(1)
                 .fixedSize(horizontal: !truncatesProject, vertical: false)
                 .hoverLabel(Self.projectLabel(name: projectName, root: projectRoot))
@@ -121,7 +121,7 @@ struct AgentsLine: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.ink(0.55))
         .hoverLabel(agents.help)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(agents.help)
@@ -146,7 +146,7 @@ struct SubagentRows: View {
             if rows.count > Self.maxShown {
                 Text(Self.more(rows.count))
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .padding(.leading, 12)
             }
         }
@@ -163,20 +163,20 @@ private struct SubagentRow: View {
         HStack(spacing: 4) {
             Image(systemName: "arrow.turn.down.right")
                 .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(.ink(0.45))
             Group {
                 if row.kind == .task { TerminalGlyph() } else { RobotGlyph() }
             }
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.ink(0.55))
             Text(row.name)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.ink(0.8))
                 .lineLimit(1)
                 .fixedSize()
             if let description = row.description {
                 Text(description)
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink(0.5))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -184,7 +184,7 @@ private struct SubagentRow: View {
             if let note = row.waitingNote {
                 Text(note)
                     .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.ink(0.4))
                     .lineLimit(1)
                     .fixedSize()
             } else {
@@ -197,7 +197,7 @@ private struct SubagentRow: View {
                     Text(CardHeader.age(from: startedAt, to: timeline.date))
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.ink(0.4))
                         .fixedSize()
                 }
             }

@@ -35,7 +35,7 @@ struct AlwaysAllowPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Allow now, and don’t ask again for")
                 .font(.system(size: 11))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.ink(0.55))
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
                 if index > 0 { Divider().overlay(.white.opacity(0.06)) }
@@ -75,7 +75,7 @@ private struct ChoiceRow: View {
                 if let detail = permission.detail {
                     Text(detail)
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 RuleText(rule: permission.rule)
@@ -86,7 +86,7 @@ private struct ChoiceRow: View {
     private func title(_ permission: AlwaysAllow.Permission) -> some View {
         Text(permission.title)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(permission.isBroad ? Color.orange : .white.opacity(0.9))
+            .foregroundStyle(permission.isBroad ? AnyShapeStyle(.orange) : AnyShapeStyle(.ink(0.9)))
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -119,7 +119,7 @@ private struct RuleText: View {
         ScrollView(.vertical) {
             Text(rule)
                 .font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(.ink(0.75))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

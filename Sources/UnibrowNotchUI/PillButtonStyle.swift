@@ -47,12 +47,12 @@ private struct PillButton: View {
             .onHover { isHovered = $0 }
     }
 
-    private var foreground: Color {
+    private var foreground: AnyShapeStyle {
         switch kind {
-        case .primary: .black
-        case .secondary: .white
-        case .destructive: Color(red: 1, green: 0.45, blue: 0.42)
-        case .quiet: .white.opacity(isHovered ? 0.85 : 0.55)
+        case .primary: AnyShapeStyle(.black)
+        case .secondary: AnyShapeStyle(.white)
+        case .destructive: AnyShapeStyle(Color(red: 1, green: 0.45, blue: 0.42))
+        case .quiet: AnyShapeStyle(.ink(isHovered ? 0.85 : 0.55))
         }
     }
 

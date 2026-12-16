@@ -75,7 +75,7 @@ private struct AlertRow: View {
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink(0.6))
                         .lineLimit(isShowingDetails ? nil : 2)
                 }
 
@@ -92,7 +92,7 @@ private struct AlertRow: View {
                         ScrollView(.vertical) {
                             Text(details)
                                 .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(.ink(0.8))
                                 .textSelection(.enabled)
                                 .padding(8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,6 +118,7 @@ private struct AlertRow: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(tint.opacity(isHovered ? 0.16 : 0.1))
         )
+        .glassPlate(10)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .onHover { isHovered = $0 }

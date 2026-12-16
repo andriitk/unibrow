@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 @testable import UnibrowApp
 import UnibrowCore
+import UnibrowNotchUI
 
 /// The menu's notices row, drawn. With `UNIBROW_DIALOG_SHOTS` set to a folder, the drawings are saved there as PNG
 /// files at 2x, between the rows that surround it in the menu.
@@ -28,6 +29,16 @@ struct NoticeFilterRowTests {
         let grid = ActivityGrid(
             snapshot: ActivitySnapshot(days: [:], firstDay: nil), now: .now, calendar: .current, weeks: StatusMenu.weeks)
         #expect(all.width <= size(ActivityGridView(grids: [.daily: grid], mode: .daily) { _ in }).width)
+    }
+
+    @Test("The look row makes the menu no wider")
+    func lookRowFits() {
+        for look in IslandLook.allCases {
+            for cutout in [ScreenCutout.notch, .island, .none] {
+                let width = size(IslandLookRow(selected: look, cutout: cutout, onPick: { _ in })).width
+                #expect(width <= size(row(.all)).width, "\(look), \(cutout)")
+            }
+        }
     }
 
     /// A stand-in for the menu: the rows around the real one, on the colours measured in a real menu.

@@ -28,6 +28,11 @@ public struct NotchRootView: View {
     private var mode: IslandMode { model.islandMode(isExpanded: island.isExpanded) }
 
     @Environment(\.notchArtwork) private var artwork
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private var look: IslandLook {
+        IslandLook.shown(island.look, mode: mode, reduceTransparency: reduceTransparency)
+    }
 
     /// A wing's width, set by the artwork.
     private var wing: CGFloat { artwork.wingWidth }
@@ -75,9 +80,11 @@ public struct NotchRootView: View {
             .hoverLabelHost()
             .frame(width: width - 2 * shoulder)
             .padding(.horizontal, shoulder)
-            .background(.black, in: shape)
+            .environment(\.islandLook, look)
+            .background { IslandGround(shape: shape, look: look, bandHeight: island.bandHeight) }
             .clipShape(shape)
-            .shadow(color: .black.opacity(mode == .expanded ? 0.45 : 0), radius: 18, y: 8)
+            // Glass brings its own; through it, this one would fall from every word.
+            .shadow(color: .black.opacity(mode == .expanded && look == .black ? 0.45 : 0), radius: 18, y: 8)
             .opacity(mode == .hidden ? 0 : 1)
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named(canvasSpace))
@@ -199,7 +206,7 @@ private struct ElicitationPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(request.projectName) · \(elicitation.serverName)")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                     .lineLimit(1)
                 Text(elicitation.message.isEmpty ? "An MCP server asks for input" : elicitation.message)
                     .font(.system(size: 12))
@@ -221,7 +228,7 @@ private struct FinishedPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(notice.projectName) · \(notice.isUpdate ? "Update" : "Done")")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(notice.updateLine ?? notice.summary ?? "Claude finished and is waiting for you")
                     .font(.system(size: 12))
                     .foregroundStyle(.white)
@@ -242,7 +249,7 @@ private struct AlertPeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(alert.projectName)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(alert.headline)
                     .font(.system(size: 12))
                     .foregroundStyle(.white)
@@ -273,7 +280,7 @@ private struct PeekRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(request.projectName) · \(summary.title)")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(0.6))
                 Text(summary.headline)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.white)

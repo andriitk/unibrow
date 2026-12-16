@@ -2,6 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 import UnibrowCore
+import UnibrowNotchUI
 
 /// The menu bar item and its menu, in AppKit: SwiftUI's `MenuBarExtra` menu
 /// cannot hold a custom view, and the sound row and the activity grid are.
@@ -21,6 +22,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case sounds(NotchSound)
         /// The kinds of notices the notch shows (``NoticeFilterRow``).
         case notices(NoticeFilter, ScreenCutout)
+        /// What the open list is made of (``IslandLookRow``).
+        case look(IslandLook, ScreenCutout)
         /// The activity grid (``ActivityGridView``).
         case activity
         /// "Update to <version>" with an orange dot: a newer release is known.
@@ -53,6 +56,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// The notices row: one long-lived hosting view, like the sound row.
     private let noticesItem = NSMenuItem()
     private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, cutout: .none, onToggle: { _ in }))
+    /// The look row: one long-lived hosting view, like the sound row.
+    private let lookItem = NSMenuItem()
+    private let lookView = NSHostingView(rootView: IslandLookRow(selected: .black, cutout: .none, onPick: { _ in }))
     /// The grid: one long-lived hosting view that redraws when the totals or the day change.
     private let activityItem = NSMenuItem()
     private let activityView = NSHostingView(rootView: ActivityGridView(grids: [:], mode: .daily) { _ in })
@@ -80,6 +86,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         statusItem.menu = menu
         soundItem.view = soundView
         noticesItem.view = noticesView
+        lookItem.view = lookView
         activityItem.view = activityView
         updateButton()
         observeActivity()
@@ -227,6 +234,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var notices: NoticeFilter
         /// What the screen Unibrow lives on has at its top: the menu calls the place by its name.
         var cutout: ScreenCutout = .notch
+        /// `nil` where the system has no glass: then there is nothing to choose.
+        var look: IslandLook? = nil
         var windowFocusEnabled: Bool
         var launchAtLogin: Bool
         var version: String?
@@ -284,8 +293,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             .toggle(.playSound, title: "Play Sound", isOn: state.playsSound),
         ]
         if state.playsSound { items.append(.sounds(state.sound)) }
+        items.append(.notices(state.notices, state.cutout))
+        if let look = state.look { items.append(.look(look, state.cutout)) }
         items += [
-            .notices(state.notices, state.cutout),
             // The permission lives in System Settings, so both directions open it; the checkmark follows the system.
             .toggle(
                 .windowFocus, title: "Exact Window Focus", isOn: state.windowFocusEnabled,
@@ -358,6 +368,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             noticesView.rootView = NoticeFilterRow(filter: filter, cutout: cutout) { [weak self] in self?.model.toggleNotices($0) }
             noticesView.frame = NSRect(origin: .zero, size: noticesView.fittingSize)
             return noticesItem
+        case .look(let look, let cutout):
+            lookView.rootView = IslandLookRow(selected: look, cutout: cutout) { [weak self] in self?.model.islandLook = $0 }
+            lookView.frame = NSRect(origin: .zero, size: lookView.fittingSize)
+            return lookItem
         case .activity:
             return activityItem
         case .update(let version, let isEnabled):
@@ -521,7 +535,8 @@ extension StatusMenu.MenuState {
         self.init(
             isPaused: model.isPaused, pending: model.queue.count, problems: problems, claude: claude,
             playsSound: model.playsSound, sound: model.sound,
-            notices: model.notices, cutout: NotchGeometry.preferredCutout(), windowFocusEnabled: model.windowFocusEnabled,
+            notices: model.notices, cutout: NotchGeometry.preferredCutout(),
+            look: IslandLook.hasGlass ? model.islandLook : nil, windowFocusEnabled: model.windowFocusEnabled,
             launchAtLogin: launchAtLogin, version: version,
             update: model.isUpdating ? .updating : (model.isCheckingForUpdates ? .checking : .idle),
             availableVersion: model.availableUpdate?.version,

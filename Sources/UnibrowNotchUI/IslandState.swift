@@ -18,6 +18,8 @@ public final class IslandState {
     /// `.island` on a Mac with a Dynamic Island: the island floats as a pill
     /// under the top edge instead of hanging from it.
     public var cutout: ScreenCutout
+    /// What the open list is made of.
+    public var look: IslandLook = .black
 
     public init(notchSize: CGSize, cutout: ScreenCutout = .notch) {
         self.notchSize = notchSize

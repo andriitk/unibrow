@@ -56,7 +56,7 @@ struct CardHeader: View {
     private var titleText: some View {
         Text(title)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(.ink(0.9))
             .lineLimit(1)
             .layoutPriority(1)
     }
@@ -92,7 +92,7 @@ struct CardHeader: View {
             Text(Self.age(from: context.request.receivedAt, to: timeline.date))
                 .font(.system(size: 10, weight: .medium, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(.ink(0.4))
         }
         .hoverLabel("Asked at \(Self.clock(context.request.receivedAt))")
     }
@@ -132,7 +132,7 @@ struct SubagentAttribution: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .foregroundStyle(.white.opacity(0.55))
+        .foregroundStyle(.ink(0.55))
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.task(label))
@@ -157,7 +157,8 @@ struct SubagentAttribution: View {
 struct Chip: View {
     let text: String
     let symbol: String?
-    var color: Color = .white.opacity(0.55)
+    /// `nil` is the quiet grey.
+    var color: Color? = nil
 
     var body: some View {
         HStack(spacing: 3) {
@@ -169,7 +170,7 @@ struct Chip: View {
                 .lineLimit(1)
         }
         .font(.system(size: 10, weight: .medium))
-        .foregroundStyle(color)
+        .foregroundStyle(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.ink(0.55)))
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(.white.opacity(0.08), in: Capsule())
@@ -214,6 +215,7 @@ struct CardBackground: ViewModifier {
         content
             .padding(12)
             .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .glassPlate(14)
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(.white.opacity(0.06))

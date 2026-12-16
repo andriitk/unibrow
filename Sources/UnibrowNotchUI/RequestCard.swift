@@ -45,7 +45,7 @@ struct RequestCard: View {
             if let caption = summary.caption, !caption.isEmpty {
                 Text(caption)
                     .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.ink(0.55))
                     .lineLimit(2)
             }
 
@@ -63,7 +63,7 @@ struct RequestCard: View {
                 ForEach(summary.footnotes, id: \.self) { footnote in
                     Text(footnote)
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.ink(0.55))
                 }
             }
 
@@ -212,7 +212,7 @@ private struct ImpactSection: View {
                 ForEach(Array(note.lines.enumerated()), id: \.offset) { _, line in
                     Text(line)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.ink(0.8))
                         .lineLimit(2)
                         .textSelection(.enabled)
                 }
@@ -244,7 +244,7 @@ private struct ReviewNotes: View {
         ForEach(review.notes, id: \.text) { note in
             Chip(
                 text: note.text, symbol: note.isWarning ? "exclamationmark.shield" : "info.circle",
-                color: note.isWarning ? .orange : .white.opacity(0.55))
+                color: note.isWarning ? .orange : nil)
         }
         // What it does not know, by name: a field of a newer Claude Code must not pass unseen.
         ForEach(review.flaggedKeys, id: \.self) { key in
@@ -287,7 +287,7 @@ private struct TooLongNote: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             Text("Too long to show here in full.")
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.ink(0.7))
             Spacer(minLength: 0)
             Button("Answer in \(hostAppName)", action: onSendToTerminal)
                 .buttonStyle(.pill(.quiet))
@@ -320,7 +320,7 @@ private struct DetailView: View {
         switch detail {
         case .code(let text), .text(let text):
             Text(text)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.ink(0.85))
         case .diff(let removed, let added):
             VStack(alignment: .leading, spacing: 0) {
                 DiffLines(text: removed, sign: "−", color: .red)

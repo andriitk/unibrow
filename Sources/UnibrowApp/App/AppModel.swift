@@ -59,6 +59,10 @@ final class AppModel: NotchHost {
     /// What briefly peeks out of the notch: a new request, an alert, or a
     /// session that just finished.
     private(set) var peek: NotchPeek?
+    /// What the open list is made of; kept between launches.
+    var islandLook: IslandLook {
+        didSet { defaults.set(islandLook.rawValue, forKey: Keys.islandLook) }
+    }
 
     /// While paused, Unibrow steps aside: every request and elicitation goes
     /// straight to the terminal prompt and nothing shows in the notch, alerts
@@ -180,6 +184,7 @@ final class AppModel: NotchHost {
         static let playsSound = "playsSound"
         static let sound = "notchSound"
         static let activityMode = "activityMode"
+        static let islandLook = "islandLook"
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
@@ -215,6 +220,7 @@ final class AppModel: NotchHost {
         playsSound = defaults.bool(forKey: Keys.playsSound)
         sound = defaults.string(forKey: Keys.sound).flatMap(NotchSound.init(rawValue:)) ?? .system
         activityMode = defaults.string(forKey: Keys.activityMode).flatMap(ActivityGrid.Mode.init(rawValue:)) ?? .daily
+        islandLook = defaults.string(forKey: Keys.islandLook).flatMap(IslandLook.init(rawValue:)) ?? .black
         inbox.filter = NoticeFilter(defaults: defaults)
         inbox.acceptsRequests = { [weak self] in self?.isPaused == false }
         inbox.onRequestClosed = { [weak self] in self?.clearPeek(ifShowing: $0) }
