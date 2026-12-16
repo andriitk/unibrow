@@ -28,7 +28,8 @@ public actor ActivityCounter {
 
     /// Counts the transcripts under `projects` with `configuration` (its file holds the totals between launches).
     public init(projects: URL, configuration: ActivityConfiguration) {
-        self.projects = projects
+        // The folder itself may be a link (accounts that share one history); listing a link finds nothing.
+        self.projects = projects.resolvingSymlinksInPath()
         self.configuration = configuration
         ledger =
             configuration.file.map { ActivityStore(url: $0).load(limits: configuration.limits) }

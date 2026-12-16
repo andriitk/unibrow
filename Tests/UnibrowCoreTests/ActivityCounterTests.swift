@@ -262,6 +262,18 @@ import Testing
         #expect(try #require(await counter().refresh()).days[Self.today]?.tokens == 4)
     }
 
+    /// Two accounts can share one history: the second one's `projects` is then a link to the first one's.
+    @Test func theProjectsFolderItselfMayBeALink() async throws {
+        try append([Self.prompt(1)], to: transcript())
+        let link = root.appending(path: "linked-projects")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: projects)
+        let linked = ActivityCounter(
+            projects: link, configuration: ActivityConfiguration(file: store, calendar: Self.kyiv, now: { Self.now }, saveDelay: .zero))
+        #expect(await linked.refresh()?.days[Self.today]?.prompts == 1)
+        // The same files by the other path count nothing twice.
+        #expect(await counter().refresh()?.days[Self.today]?.prompts == 1)
+    }
+
     @Test func aMissingProjectsFolderIsAnEmptyGrid() async throws {
         try FileManager.default.removeItem(at: projects)
         let snapshot = try #require(await counter().refresh())
