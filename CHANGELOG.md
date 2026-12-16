@@ -41,8 +41,8 @@ Unibrow comes to the iPhone.
   has five for each state. The closed notch now says how many, whatever the
   state.
 - **Open Notch** in the menu, on macOS 26 and later: the open list in black,
-  **Smoke Glass** or **Clear Glass**. Closed, the notch and the Island stay
-  black. With Reduce Transparency on, so does the list.
+  **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch and the
+  Island stay black. With Reduce Transparency on, so does the list.
 - **Activity** counts tokens: the last half year's above the grid, a day's on
   the card under the grid, subagents included. **Weekly** and
   **Cumulative** show the same half year as a bar per week.

@@ -27,8 +27,8 @@ public enum IslandLook: String, CaseIterable, Sendable {
     var tint: (top: Double, rest: Double) {
         switch self {
         case .black: (1, 1)
-        case .smoke: (0.86, 0.64)
-        case .clear: (0.70, 0.36)
+        case .smoke: (0.50, 0.30)
+        case .clear: (0.30, 0.06)
         }
     }
 
@@ -37,8 +37,8 @@ public enum IslandLook: String, CaseIterable, Sendable {
     var plate: Double {
         switch self {
         case .black: 0
-        case .smoke: 0.36
-        case .clear: 0.64
+        case .smoke: 0.38
+        case .clear: 0.72
         }
     }
 
@@ -56,6 +56,7 @@ struct IslandGround: View {
             if look != .black {
                 glass
                     .overlay { shade }
+                    .overlay { rim }
                     .clipShape(shape)
                     .transition(.opacity)
             }
@@ -71,6 +72,20 @@ struct IslandGround: View {
         #endif
     }
 
+    /// The light on a glass edge: over a dark page it is what tells glass from black. None beside the camera.
+    private var rim: some View {
+        GeometryReader { proxy in
+            let band = min(bandHeight / max(proxy.size.height, 1), 0.9)
+            // Clipped to the shape, so half of the line shows: 1 pt.
+            shape.stroke(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: band), .init(color: .white.opacity(0.14), location: band + (1 - band) * 0.4),
+                        .init(color: .white.opacity(0.34), location: 1),
+                    ], startPoint: .top, endPoint: .bottom), lineWidth: 2)
+        }
+    }
+
     /// Solid beside the camera, then thinner over a fixed way down, however long the list is.
     private var shade: some View {
         GeometryReader { proxy in
@@ -79,8 +94,8 @@ struct IslandGround: View {
             LinearGradient(
                 stops: [
                     .init(color: .black, location: min(bandHeight / height, 1)),
-                    .init(color: IslandLook.ink.opacity(tint.top), location: min((bandHeight + 34) / height, 1)),
-                    .init(color: IslandLook.ink.opacity(tint.rest), location: min((bandHeight + 92) / height, 1)),
+                    .init(color: IslandLook.ink.opacity(tint.top), location: min((bandHeight + 14) / height, 1)),
+                    .init(color: IslandLook.ink.opacity(tint.rest), location: min((bandHeight + 40) / height, 1)),
                 ], startPoint: .top, endPoint: .bottom)
         }
     }

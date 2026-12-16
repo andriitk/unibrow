@@ -45,13 +45,20 @@ struct IslandLookTests {
             panel.orderFrontRegardless()
             return panel
         }
-        let host = PeekFixtures.host(.request(Requests.bash))
-        host.alerts.record(PeekFixtures.failure)
-        host.finished.record(PeekFixtures.update)
-        host.finished.record(FinishedSession(sessionID: "d1", cwd: "/p/shop"))
-        host.peek = nil
+        let full = PeekFixtures.host(.request(Requests.bash))
+        full.alerts.record(PeekFixtures.failure)
+        full.finished.record(PeekFixtures.update)
+        full.finished.record(FinishedSession(sessionID: "d1", cwd: "/p/shop"))
+        full.peek = nil
+        // One failure over a terminal: short, dark behind, the hardest place to look like glass.
+        let short = PeekFixtures.host(.alert(PeekFixtures.failure))
+        short.peek = nil
         let island = IslandState(notchSize: CGSize(width: 185, height: 32))
-        for (name, page) in [("light", AnyView(Page(dark: false))), ("dark", AnyView(Page(dark: true)))] {
+        let pages = [
+            ("light", AnyView(Page(dark: false)), full), ("dark", AnyView(Page(dark: true)), full),
+            ("terminal", AnyView(Terminal()), short), ("white", AnyView(Page(dark: false)), short),
+        ]
+        for (name, page, host) in pages {
             let back = window(page, level: .statusBar + 1)
             let front = window(NotchRootView(model: host, island: island), level: .statusBar + 2)
             defer { back.close(); front.close() }
@@ -76,6 +83,23 @@ struct IslandLookTests {
                     }
                 }
             }
+        }
+    }
+
+    private struct Terminal: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(0..<26, id: \.self) { line in
+                    Text("› build step \(line) " + String(repeating: "compiling module ", count: 1 + line * 3 % 5))
+                        .foregroundStyle([Color.white, .green, .white, .cyan, .orange][line % 5])
+                }
+            }
+            .font(.system(size: 13, design: .monospaced))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(10)
+            .background(Color(white: 0.12))
+            .clipped()
         }
     }
 

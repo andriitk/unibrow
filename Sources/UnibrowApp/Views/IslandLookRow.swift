@@ -27,7 +27,8 @@ struct IslandLookRow: View {
                 Text(Self.note).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             .lineLimit(1)
-            HStack(spacing: 5) {
+            // The two long names just fit the menu's width.
+            HStack(spacing: 4) {
                 ForEach(IslandLook.allCases, id: \.self) { capsule($0) }
             }
         }
@@ -50,7 +51,7 @@ struct IslandLookRow: View {
             }
             .fixedSize()
             .font(.system(size: 11.5, weight: isSelected ? .semibold : .regular))
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 6.5)
             .frame(height: 20)
             .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
             .background(Capsule().fill(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.quaternary)))
@@ -66,8 +67,8 @@ extension IslandLook {
     var menuTitle: String {
         switch self {
         case .black: "Default"
-        case .smoke: "Smoke Glass"
-        case .clear: "Clear Glass"
+        case .smoke: "Smoke Liquid Glass"
+        case .clear: "Clear Liquid Glass"
         }
     }
 }
