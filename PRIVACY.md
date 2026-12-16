@@ -41,7 +41,8 @@ separate and counts visits and clicks: see [This website](#this-website).
   session runs in. Window titles are read only if you turn on *Exact Window
   Focus* and grant Accessibility access.
 - **Claude Code’s session history** (`~/.claude/projects`, with the files of
-  its subagents), for the **Activity** grid in the menu. The app reads these
+  its subagents, and the same folder of your other accounts, such as
+  `~/.claude-work`), for the **Activity** grid in the menu. The app reads these
   files on this Mac and takes four numbers per day from them: prompts you
   typed, tool calls, sessions, tokens. No text of a prompt, a reply or a command is kept or shown.
 - **The projects of your sessions**, for **Projects** in the menu. The app

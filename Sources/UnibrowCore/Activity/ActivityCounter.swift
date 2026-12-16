@@ -1,7 +1,7 @@
 public import Foundation
 
 /// Counts Claude Code's activity for the menu's grid by reading the
-/// transcripts under one `projects` folder (`~/.claude/projects`).
+/// transcripts under the `projects` folder of every account (`~/.claude/projects`, `~/.claude-work/projects`, …).
 ///
 /// What counts: a main-thread `user` line the person typed is a prompt (a
 /// slash command counts; tool results, `isMeta` lines, compact summaries and
@@ -20,35 +20,45 @@ public actor ActivityCounter {
     static let lineCap = 8 * 1024 * 1024
     static let chunkSize = 1024 * 1024
 
-    private let projects: URL
     private let configuration: ActivityConfiguration
     private var ledger: ActivityLedger
     private var isDirty = false
     private var lastSave: ContinuousClock.Instant?
 
-    /// Counts the transcripts under `projects` with `configuration` (its file holds the totals between launches).
-    public init(projects: URL, configuration: ActivityConfiguration) {
-        // The folder itself may be a link (accounts that share one history); listing a link finds nothing.
-        self.projects = projects.resolvingSymlinksInPath()
+    /// Counts with `configuration` (its file holds the totals between launches).
+    public init(configuration: ActivityConfiguration) {
         self.configuration = configuration
         ledger =
             configuration.file.map { ActivityStore(url: $0).load(limits: configuration.limits) }
             ?? ActivityLedger(limits: configuration.limits)
     }
 
-    /// Reads what is new and returns the totals the grid draws; `nil` when today has no calendar day.
-    public func refresh() -> ActivitySnapshot? {
+    /// Reads what is new under the `projects` folders and returns the totals the grid draws; `nil` when today has no
+    /// calendar day. A folder not counted before has old days too, which are settled: then everything is read again.
+    public func refresh(projects: [URL]) -> ActivitySnapshot? {
         let calendar = configuration.calendar
         guard let today = ActivityDay(configuration.now(), calendar: calendar),
               let window = ledger.window(today: today, calendar: calendar)
         else { return nil }
+        // Accounts may share one history through a link: the same folder is read once. (Listing a link finds nothing.)
+        let folders = Set(projects.map { $0.resolvingSymlinksInPath() }.filter(Self.isFolder))
+        let keys = Set(folders.map { ActivityLine.key($0.path(percentEncoded: false)) })
+        var earlier: ActivityLedger?
+        if !keys.isSubset(of: ledger.folders ?? []) {
+            earlier = ledger
+            ledger = ActivityLedger(limits: configuration.limits)
+            ledger.folders = keys
+            isDirty = true
+        }
         var present: Set<UInt64> = []
-        for file in transcripts() {
+        for file in folders.flatMap(Self.transcripts) {
             let path = file.path(percentEncoded: false)
             present.insert(ActivityLine.key(path))
             read(file, path: path, window: window, calendar: calendar)
         }
         ledger.keepFiles(present)
+        ledger.endPass()
+        if let earlier { ledger.merge(earlier) }
         // Only after a whole pass: settling closes old days, so the first launch must count all history first.
         if ledger.settle(today: today, calendar: calendar) { isDirty = true }
         saveIfDue()
@@ -63,9 +73,13 @@ public actor ActivityCounter {
 
     // MARK: Files
 
+    private static func isFolder(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+    }
+
     /// `<projects>/<project>/<session>.jsonl`. A linked project folder is skipped: it is another folder's content and
     /// would be read twice. The session's subagents are in `<project>/<session>/subagents`, at any depth.
-    private func transcripts() -> [URL] {
+    private static func transcripts(in projects: URL) -> [URL] {
         let manager = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
         guard let folders = try? manager.contentsOfDirectory(at: projects, includingPropertiesForKeys: keys) else {

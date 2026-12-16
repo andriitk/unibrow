@@ -268,7 +268,8 @@ The menu also has:
   prompts you typed that day. Point at a day for its tokens, prompts, tool
   calls and sessions. **Weekly** shows a bar per week, **Cumulative** adds the
   weeks up. Tokens include subagents and leave out the cache read again.
-  Counted on this Mac from Claude Code's own history
+  All your accounts together (`~/.claude`, `~/.claude-work`, …), counted on
+  this Mac from Claude Code's own history
   ([what is read and kept](PRIVACY.md)).
 - **Uninstall Unibrow…**: disconnects from Claude Code, moves the app's folder
   and the app to the Trash and removes its settings.

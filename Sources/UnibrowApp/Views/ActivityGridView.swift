@@ -154,12 +154,12 @@ struct ActivityGridView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(detail.title).font(.system(size: 10)).foregroundStyle(.secondary)
-                Text(detail.tokens ?? (detail.counts.isEmpty ? "No activity" : "No token count"))
-                    .font(.system(size: detail.tokens == nil ? 11 : 14, weight: .semibold))
+                Text(detail.headline)
+                    .font(.system(size: detail.counts.isEmpty ? 11 : 14, weight: .semibold))
                     .frame(height: 17)
             }
             Spacer(minLength: 8)
-            ForEach(Array(detail.counts.enumerated()), id: \.offset) { index, count in
+            ForEach(Array(detail.rest.enumerated()), id: \.offset) { index, count in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(count.value).font(.system(size: 12, weight: .semibold))
                     Text(count.noun).font(.system(size: 10)).foregroundStyle(.secondary)

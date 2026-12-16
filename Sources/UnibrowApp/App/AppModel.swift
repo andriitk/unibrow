@@ -96,18 +96,19 @@ final class AppModel: NotchHost {
         didSet { defaults.set(activityMode.rawValue, forKey: Keys.activityMode) }
     }
 
-    /// Counts Claude Code's activity from its transcripts (`ActivityCounter`): the projects folder next to the
-    /// settings file, the totals in the app's own folder.
+    /// Counts Claude Code's activity from the transcripts of every account on this host (`ActivityCounter`); the totals
+    /// are in the app's own folder.
     @ObservationIgnored private let activityCounter = ActivityCounter(
-        projects: AppModel.claudeSettings.deletingLastPathComponent().appending(path: "projects"),
         configuration: ActivityConfiguration(file: Paths.supportDirectory().appending(path: "activity.json")))
     @ObservationIgnored private var activityTask: Task<Void, Never>?
 
     /// Counts what is new, off the main thread and at low priority; a count already running covers the request.
     func refreshActivity() {
         guard activityTask == nil else { return }
-        activityTask = Task(priority: .utility) { [activityCounter] in
-            let snapshot = await activityCounter.refresh()
+        // The accounts found by their folders' names, and those a session came from (they may be anywhere).
+        activityTask = Task(priority: .utility) { [activityCounter, seen = projects.configs, home = Self.home] in
+            let folders = await Task.detached(priority: .utility) { ClaudeConfigFolder.accounts(home: home) + seen }.value
+            let snapshot = await activityCounter.refresh(projects: folders.map(\.projects))
             if let snapshot, snapshot != activity { activity = snapshot }
             activityTask = nil
         }

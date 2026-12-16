@@ -30,11 +30,19 @@ public struct ActivityGrid: Equatable, Sendable {
     public struct Detail: Equatable, Sendable {
         /// "Thu, Nov 19", "Nov 16 – Nov 22", "Up to Nov 22".
         public let title: String
-        /// "4.2M tokens"; `nil` when none are known.
+        /// "4.2M tokens"; `nil` when none were used, or the transcripts were deleted before they were counted.
         public let tokens: String?
         /// 47 prompts, 405 tool calls, 15 sessions; more than a day says its active days in place of the sessions,
         /// which would count a session once for every day it ran. Empty when nothing happened.
         public let counts: [Count]
+
+        /// The large line of the card: the tokens, or the prompts of a day without any.
+        public var headline: String {
+            tokens ?? counts.first.map { "\($0.value) \($0.noun)" } ?? "No activity"
+        }
+
+        /// What stands beside ``headline``.
+        public var rest: [Count] { tokens == nil ? Array(counts.dropFirst()) : counts }
     }
 
     /// One square.

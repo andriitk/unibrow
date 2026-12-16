@@ -187,15 +187,15 @@ public struct ActivityLedger: Sendable, Equatable {
             return true
         }
 
-        /// The tokens of the line's answer, once per answer. `true` when the total changed.
-        mutating func recordTokens(of line: ActivityLine, limits: Limits) -> Bool {
-            guard let answer = line.answer, answer.tokens > 0, let known = answers, !known.contains(answer.key),
-                known.count < limits.maxAnswersPerDay
-            else { return false }
-            answers?.insert(answer.key)
+        /// Takes an answer not seen on this day yet; `false` for a known one and on a full day.
+        mutating func open(answer: UInt64, limits: Limits) -> Bool {
+            guard let known = answers, known.count < limits.maxAnswersPerDay else { return false }
+            return answers?.insert(answer).inserted ?? false
+        }
+
+        mutating func add(tokens more: Int) {
             // Both are far below the edge; a broken file must not stop the app.
-            tokens = tokens.addingReportingOverflow(answer.tokens).overflow ? .max : tokens + answer.tokens
-            return true
+            tokens = tokens.addingReportingOverflow(more).overflow ? .max : tokens + more
         }
     }
 
@@ -205,6 +205,14 @@ public struct ActivityLedger: Sendable, Equatable {
     /// How far each transcript was read, by its path folded to 64 bits. Saved with the totals, in one file: after a
     /// crash both are from the same moment, and the lines read again are known by their keys.
     var files: [UInt64: FileState] = [:]
+
+    /// The `projects` folders whose whole history these totals hold, by path folded to 64 bits; `nil` in a file written
+    /// before that was kept. With a folder that is not among them everything is counted afresh (``ActivityCounter``):
+    /// settled days take no lines, so reading on would leave its old days out.
+    var folders: Set<UInt64>?
+    /// The tokens of the answers counted since the last ``endPass()``, so that a later line of the same answer, which
+    /// may say more, adds only the difference. Not saved.
+    private var answering: [UInt64: Int] = [:]
 
     /// Where one transcript was read up to.
     struct FileState: Sendable, Equatable {
@@ -234,8 +242,52 @@ public struct ActivityLedger: Sendable, Equatable {
         if let settledThrough, line.day <= settledThrough { return false }
         guard window.contains(line.day) else { return false }
         let events = days[line.day, default: Day()].recordEvents(of: line, limits: limits)
-        let tokens = days[line.day, default: Day()].recordTokens(of: line, limits: limits)
+        let tokens = recordTokens(of: line)
         return events || tokens
+    }
+
+    /// The tokens of the line's answer, once per answer. `true` when the total changed.
+    private mutating func recordTokens(of line: ActivityLine) -> Bool {
+        guard let answer = line.answer, answer.tokens > 0 else { return false }
+        if let counted = answering[answer.key] {
+            guard answer.tokens > counted else { return false }
+            answering[answer.key] = answer.tokens
+            days[line.day, default: Day()].add(tokens: answer.tokens - counted)
+            return true
+        }
+        guard days[line.day, default: Day()].open(answer: answer.key, limits: limits) else { return false }
+        answering[answer.key] = answer.tokens
+        days[line.day, default: Day()].add(tokens: answer.tokens)
+        return true
+    }
+
+    /// All transcripts were read once.
+    mutating func endPass() { answering = [:] }
+
+    /// Takes over what only `other`, an earlier count of the same history, still knows: transcripts may be gone since.
+    /// Both counts are at most the truth, so the larger number of each kind is the better one and nothing counts twice.
+    mutating func merge(_ other: ActivityLedger) {
+        for (key, old) in other.days {
+            guard var day = days[key] else {
+                days[key] = old
+                continue
+            }
+            day.prompts = max(day.prompts, old.prompts)
+            day.toolCalls = max(day.toolCalls, old.toolCalls)
+            day.sessionCount = max(day.sessionCount, old.sessionCount)
+            day.tokens = max(day.tokens, old.tokens)
+            day.keys = Self.union(day.keys, old.keys, limit: limits.maxKeysPerDay)
+            day.sessions = Self.union(day.sessions, old.sessions, limit: limits.maxSessionsPerDay)
+            day.answers = Self.union(day.answers, old.answers, limit: limits.maxAnswersPerDay)
+            days[key] = day
+        }
+        folders = (folders ?? []).union(other.folders ?? [])
+    }
+
+    private static func union(_ new: Set<UInt64>?, _ old: Set<UInt64>?, limit: Int) -> Set<UInt64>? {
+        guard let new, let old else { return new }
+        let both = new.union(old)
+        return both.count <= limit ? both : new
     }
 
     /// Settles every day older than the open window and drops days older than the kept range. Run after a full
@@ -293,6 +345,8 @@ extension ActivityLedger {
         /// Three packed numbers per transcript: path key, inode, offset. Absent in a file written before tokens were
         /// counted: every transcript is read once more.
         var files: Data?
+        /// Packed path keys of the `projects` folders counted in full.
+        var folders: Data?
     }
 
     private struct StoredDay: Codable {
@@ -318,7 +372,7 @@ extension ActivityLedger {
         }
         let read = files.sorted { $0.key < $1.key }.flatMap { [$0.key, $0.value.identity, $0.value.offset] }
         return try JSONEncoder().encode(
-            File(version: 1, settledThrough: settledThrough, days: stored, files: Self.pack(read)))
+            File(version: 1, settledThrough: settledThrough, days: stored, files: Self.pack(read), folders: folders.map(Self.pack)))
     }
 
     /// Reads a file written by ``encoded()``, within `limits`. Throws on anything else (the caller keeps the bad file
@@ -329,6 +383,7 @@ extension ActivityLedger {
         guard file.version == 1, file.days.count <= limits.maxDays else { throw CocoaError(.fileReadCorruptFile) }
         self.init(limits: limits)
         settledThrough = file.settledThrough
+        folders = try file.folders.map { Set(try Self.numbers($0)) }
         if let packed = file.files {
             let numbers = try Self.numbers(packed)
             guard numbers.count % 3 == 0 else { throw CocoaError(.fileReadCorruptFile) }
