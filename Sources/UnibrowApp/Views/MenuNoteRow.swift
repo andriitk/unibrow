@@ -8,9 +8,9 @@ struct MenuNoteRow: View {
     var symbol: String? = nil
     let badge: String
 
-    /// Starts in the menu's title column, like the sound row and the activity grid (measured on macOS 27: 31 pt).
+    /// Starts in the menu's title column, like the lines with a symbol (measured on macOS 27: 41 pt).
     private static let leading: CGFloat = {
-        if #available(macOS 27, *) { return 31 }
+        if #available(macOS 27, *) { return 41 }
         return 14
     }()
 
@@ -23,7 +23,7 @@ struct MenuNoteRow: View {
     }()
 
     /// The middle of the column before the titles on macOS 27.
-    private static let gutterCenter: CGFloat = 18
+    private static let gutterCenter: CGFloat = 24
 
     @Environment(\.colorScheme) private var colorScheme
 

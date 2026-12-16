@@ -15,7 +15,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// One menu entry, as plain data (two builds compare equal when nothing changed).
     enum Item: Equatable {
         case header(String)
-        case text(String)
+        case text(String, symbol: String? = nil)
         case toggle(Action, title: String, isOn: Bool, help: String? = nil)
         case button(Action, title: String, help: String? = nil, isEnabled: Bool = true, key: String = "")
         /// The submenu with everything there is to choose (``SettingsMenu``).
@@ -36,6 +36,19 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case connectClaude, disconnectClaude
         case section(String)
         case uninstall, checkForUpdates, installUpdate, about, quit
+
+        /// The SF Symbol before the title; an extension gives its own (``MenuEntry``).
+        var symbol: String? {
+            switch self {
+            case .connectClaude, .disconnectClaude: "powerplug"
+            case .section: nil
+            case .uninstall: "trash"
+            case .checkForUpdates: "arrow.triangle.2.circlepath"
+            case .installUpdate: "arrow.down.circle"
+            case .about: "info.circle"
+            case .quit: "power"
+            }
+        }
     }
 
     private let model: AppModel
@@ -251,7 +264,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         }
         items += [
             .header(state.cutout.placeName),
-            .text(notchStatus(state)),
+            notchStatus(state),
         ]
         items += state.problems.map { .text("⚠︎ \($0)") }
         switch state.claude {
@@ -278,7 +291,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             .separator,
         ]
         // Which build is running, so you can tell whether an update arrived.
-        if let version = state.version { items.append(.text("Unibrow \(version)")) }
+        if let version = state.version { items.append(.text("Unibrow \(version)", symbol: "tag")) }
         if let note = state.buildNote { items.append(.text(note)) }
         if let available = state.availableVersion, state.update != .updating {
             // Replaces Check for Updates: there is nothing left to check.
@@ -299,12 +312,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         return items
     }
 
-    private static func notchStatus(_ state: MenuState) -> String {
-        if state.isPaused { return "Paused" }
+    private static func notchStatus(_ state: MenuState) -> Item {
+        if state.isPaused { return .text("Paused", symbol: "pause.circle") }
         switch state.pending {
-        case 0: return "No pending approvals"
-        case 1: return "1 pending approval"
-        case let count: return "\(count) pending approvals"
+        case 0: return .text("No pending approvals", symbol: "checkmark.circle")
+        case 1: return .text("1 pending approval", symbol: "bell.badge")
+        case let count: return .text("\(count) pending approvals", symbol: "bell.badge")
         }
     }
 
@@ -312,9 +325,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         switch item {
         case .header(let title):
             return NSMenuItem.sectionHeader(title: title)
-        case .text(let title):
+        case .text(let title, let symbol):
             let entry = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             entry.isEnabled = false
+            Self.show(symbol, on: entry)
             return entry
         case .toggle(let action, let title, let isOn, let help):
             let entry = actionItem(action, title: title)
@@ -347,8 +361,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private func makeEntry(_ entry: MenuEntry) -> NSMenuItem {
         switch entry {
-        case .text(let title):
-            return makeItem(.text(title))
+        case .text(let title, let symbol):
+            return makeItem(.text(title, symbol: symbol))
         case .note(let title, let symbol, let badge):
             let item = NSMenuItem(title: "\(title) (\(badge))", action: nil, keyEquivalent: "")
             item.isEnabled = false
@@ -359,12 +373,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             return item
         case .status(let title, let symbol, let isOn):
             return Self.statusItem(title: title, symbol: symbol, isOn: isOn)
-        case .button(let id, let title, let help, let isEnabled):
-            return makeItem(.button(.section(id), title: title, help: help, isEnabled: isEnabled))
+        case .button(let id, let title, let help, let isEnabled, let symbol):
+            let item = makeItem(.button(.section(id), title: title, help: help, isEnabled: isEnabled))
+            Self.show(symbol, on: item)
+            return item
         case .toggle(let id, let title, let isOn, let help):
             return makeItem(.toggle(.section(id), title: title, isOn: isOn, help: help))
-        case .submenu(let title, let entries):
+        case .submenu(let title, let entries, let symbol):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            Self.show(symbol, on: item)
             let submenu = NSMenu(title: title)
             submenu.autoenablesItems = false
             for entry in entries { submenu.addItem(makeEntry(entry)) }
@@ -379,6 +396,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let entry = NSMenuItem(title: title, action: #selector(runAction(_:)), keyEquivalent: key)
         entry.target = self
         entry.representedObject = ActionBox(action)
+        Self.show(action.symbol, on: entry)
         if !key.isEmpty { entry.keyEquivalentModifierMask = .command }
         return entry
     }
@@ -431,11 +449,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         return title
     }
 
-    /// The item of ``MenuEntry/status(title:symbol:isOn:)``: a line that is not a command, with its symbol always
-    /// shown and, while on, a green dot after the title.
-    static func statusItem(title: String, symbol: String, isOn: Bool) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.isEnabled = false
+    /// The SF Symbol `symbol` before the item's title; the titles say everything, so VoiceOver does not read it.
+    static func show(_ symbol: String?, on item: NSMenuItem) {
+        guard let symbol else { return }
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         // macOS 27 hides a menu item's image unless asked (`.automatic` typically hides): the symbol is the line's
         // point, so it always shows. The property is in the macOS 27 SDK, which comes with Swift 6.4; an older
@@ -443,6 +459,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         #if compiler(>=6.4)
             if #available(macOS 27, *) { item.preferredImageVisibility = .visible }
         #endif
+    }
+
+    /// The item of ``MenuEntry/status(title:symbol:isOn:)``: a line that is not a command, with its symbol always
+    /// shown and, while on, a green dot after the title.
+    static func statusItem(title: String, symbol: String, isOn: Bool) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.isEnabled = false
+        show(symbol, on: item)
         guard isOn else { return item }
         let font = NSFont.menuFont(ofSize: 0)
         let dotted = NSMutableAttributedString(

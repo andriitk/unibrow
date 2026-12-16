@@ -85,16 +85,17 @@ public struct MenuSection: Equatable, Sendable {
 
 /// One entry of ``MenuSection``. `id` comes back in ``AppExtension/perform(_:)``.
 public indirect enum MenuEntry: Equatable, Sendable {
-    case text(String)
+    /// `symbol`, here and below: an SF Symbol before the title, as every line of the app's own menu has.
+    case text(String, symbol: String? = nil)
     /// A line that is not a command, with a small label after it that is meant to be noticed, and the SF Symbol
     /// `symbol` before the title when one is given.
     case note(title: String, symbol: String? = nil, badge: String)
     /// A line that is not a command and says a state: the SF Symbol `symbol` before the title, and a green dot after
     /// it while `isOn` (the dot stands for the word, e.g. "connected").
     case status(title: String, symbol: String, isOn: Bool)
-    case button(id: String, title: String, help: String? = nil, isEnabled: Bool = true)
+    case button(id: String, title: String, help: String? = nil, isEnabled: Bool = true, symbol: String? = nil)
     case toggle(id: String, title: String, isOn: Bool, help: String? = nil)
-    case submenu(title: String, entries: [MenuEntry])
+    case submenu(title: String, entries: [MenuEntry], symbol: String? = nil)
     case separator
 }
 

@@ -23,11 +23,7 @@ final class SettingsMenu: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         menu.delegate = self
         item.submenu = menu
-        item.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
-        // As in ``StatusMenu/statusItem(title:symbol:isOn:)``: macOS 27 hides it unless asked.
-        #if compiler(>=6.4)
-            if #available(macOS 27, *) { item.preferredImageVisibility = .visible }
-        #endif
+        StatusMenu.show("gearshape", on: item)
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) { render() }

@@ -28,10 +28,10 @@ struct ActivityGridView: View {
     private static let footerHeight: CGFloat = 62
     private static let spacing: CGFloat = 4
     private static var pitch: CGFloat { cell + gap }
-    /// The weekday labels start in the menu's title column (measured on macOS 27: 31 pt, after the checkmark column;
-    /// the section headers sit there too), not at the menu's edge.
-    private static let leading: CGFloat = {
-        if #available(macOS 27, *) { return 31 }
+    /// The grid runs from under the section headers and the symbols to where the menu's lines end (measured on macOS
+    /// 27: 16 pt from both edges, in a menu without ticks).
+    private static let margin: CGFloat = {
+        if #available(macOS 27, *) { return 16 }
         return 14
     }()
 
@@ -54,8 +54,7 @@ struct ActivityGridView: View {
                 Text("Counting activity…").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(.leading, Self.leading)
-        .padding(.trailing, 14)
+        .padding(.horizontal, Self.margin)
         .padding(.vertical, 4)
         // The menu keeps this view between openings: no card may wait there for the next one.
         .onDisappear {

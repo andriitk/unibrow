@@ -30,6 +30,8 @@ Unibrow comes to the iPhone.
   used first, with GitHub's mark for repositories. Click one and choose one of
   your terminals, which starts Claude Code there, one of your editors, or any
   other app.
+- A symbol before every line of the menu, and the Activity grid in line with
+  them.
 - **Settings** in the menu: one panel with everything there is to choose, in
   place of a long list. Point at it, click, and it stays open.
 - **Show in the Notch** in Settings: choose which notices show, by colour:

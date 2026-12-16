@@ -33,6 +33,7 @@ final class ProjectsMenu: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         item.submenu = menu
+        StatusMenu.show("folder", on: item)
         item.toolTip = "The projects of your Claude Code sessions. Choose one, then the app to open it in."
     }
 
