@@ -56,7 +56,7 @@ struct IslandLookTests {
         let island = IslandState(notchSize: CGSize(width: 185, height: 32))
         let pages = [
             ("light", AnyView(Page(dark: false)), full), ("dark", AnyView(Page(dark: true)), full),
-            ("terminal", AnyView(Terminal()), short), ("white", AnyView(Page(dark: false)), short),
+            ("terminal", AnyView(Terminal()), short), ("white", AnyView(Page(dark: false)), short), ("desk", AnyView(Desk()), full),
         ]
         for (name, page, host) in pages {
             let back = window(page, level: .statusBar + 1)
@@ -99,6 +99,22 @@ struct IslandLookTests {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(10)
             .background(Color(white: 0.12))
+            .clipped()
+        }
+    }
+
+    /// A coloured desktop with a window on it.
+    private struct Desk: View {
+        var body: some View {
+            ZStack {
+                LinearGradient(colors: [.indigo, .pink, .orange, .teal], startPoint: .topLeading, endPoint: .bottomTrailing)
+                ForEach(0..<7, id: \.self) { index in
+                    Capsule().fill([Color.yellow, .mint, .purple, .blue][index % 4].opacity(0.8))
+                        .frame(width: 260, height: 34).rotationEffect(.degrees(-28))
+                        .offset(x: CGFloat(index * 97 % 460) - 230, y: CGFloat(index * 83) - 240)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
         }
     }

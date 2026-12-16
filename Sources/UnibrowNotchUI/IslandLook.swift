@@ -23,22 +23,22 @@ public enum IslandLook: String, CaseIterable, Sendable {
         mode == .expanded && hasGlass && !reduceTransparency ? chosen : .black
     }
 
-    /// How much warm black lies on the glass right under the camera band, and from there down.
-    var tint: (top: Double, rest: Double) {
+    /// How much warm black lies on the glass: right under the camera band, in the middle and at the bottom edge, however
+    /// long the list is.
+    var tint: (top: Double, middle: Double, bottom: Double) {
         switch self {
-        case .black: (1, 1)
-        case .smoke: (0.50, 0.30)
-        case .clear: (0.30, 0.06)
+        case .black: (1, 1, 1)
+        case .smoke: (0.84, 0.62, 0.48)
+        case .clear: (0.66, 0.40, 0.18)
         }
     }
 
-    /// How much more lies under a card, so that its words read over a white page (``GlassPlate``). The lighter the
-    /// glass, the darker the plate.
+    /// How much more lies under a card, so that its words read over a white page (``GlassPlate``).
     var plate: Double {
         switch self {
         case .black: 0
-        case .smoke: 0.38
-        case .clear: 0.72
+        case .smoke: 0.34
+        case .clear: 0.58
         }
     }
 
@@ -67,7 +67,8 @@ struct IslandGround: View {
     @ViewBuilder private var glass: some View {
         #if compiler(>=6.2)
         if #available(macOS 26, *) {
-            Color.clear.glassEffect(look == .clear ? .clear : .regular, in: shape)
+            // Clear: nothing is blurred between the cards; the cards themselves are the glass.
+            if look == .smoke { Color.clear.glassEffect(.clear, in: shape) } else { Color.clear }
         }
         #endif
     }
@@ -86,16 +87,17 @@ struct IslandGround: View {
         }
     }
 
-    /// Solid beside the camera, then thinner over a fixed way down, however long the list is.
+    /// Solid beside the camera, then thinner and thinner down to the bottom edge.
     private var shade: some View {
         GeometryReader { proxy in
-            let height = max(proxy.size.height, 1)
+            let band = min(bandHeight / max(proxy.size.height, 1), 0.9)
             let tint = look.tint
             LinearGradient(
                 stops: [
-                    .init(color: .black, location: min(bandHeight / height, 1)),
-                    .init(color: IslandLook.ink.opacity(tint.top), location: min((bandHeight + 14) / height, 1)),
-                    .init(color: IslandLook.ink.opacity(tint.rest), location: min((bandHeight + 40) / height, 1)),
+                    .init(color: .black, location: band),
+                    .init(color: IslandLook.ink.opacity(tint.top), location: band + (1 - band) * 0.12),
+                    .init(color: IslandLook.ink.opacity(tint.middle), location: band + (1 - band) * 0.5),
+                    .init(color: IslandLook.ink.opacity(tint.bottom), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
         }
     }
@@ -130,12 +132,26 @@ private struct GlassPlate: ViewModifier {
         content.background {
             if look != .black {
                 let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-                shape.fill(IslandLook.ink.opacity(look.plate))
+                lens(shape)
+                    .overlay { shape.fill(IslandLook.ink.opacity(look.plate)) }
                     .overlay { shape.strokeBorder(.white.opacity(0.09)) }
                     .padding(.horizontal, -outset.width)
                     .padding(.vertical, -outset.height)
             }
         }
+    }
+
+    /// Clear is glass card by card.
+    @ViewBuilder private func lens(_ shape: RoundedRectangle) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *), look == .clear {
+            Color.clear.glassEffect(.clear, in: shape)
+        } else {
+            Color.clear
+        }
+        #else
+        Color.clear
+        #endif
     }
 }
 
