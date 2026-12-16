@@ -55,6 +55,7 @@ struct NoticeFilterRowTests {
     func panelSize() {
         var off = SettingsPanel.Values(look: .clear)
         let size = size(panel(off, dark: true))
+        off.isPaused = true
         off.playsSound = false
         off.windowFocus = true
         off.marks.choose(NotchMark.all(.failed)[3])

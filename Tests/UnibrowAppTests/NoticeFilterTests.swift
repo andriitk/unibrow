@@ -126,8 +126,6 @@ struct NoticeFilterTests {
         let settings = try #require(items.firstIndex(of: .settings))
         #expect(items.filter { $0 == .settings }.count == 1)
         #expect(try #require(items.firstIndex(of: .activity)) > settings)
-        // Pausing is an action, so it stays one click away.
-        #expect(items.contains(.toggle(.pause, title: "Pause (ask in Terminal)", isOn: false)))
     }
 
     @Test("The menu calls the place what it is on this screen", arguments: [

@@ -33,7 +33,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     /// What a clicked item does.
     enum Action: Hashable {
-        case pause
         case connectClaude, disconnectClaude
         case section(String)
         case uninstall, checkForUpdates, installUpdate, about, quit
@@ -268,7 +267,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         }
         if state.hasProjects { items.append(.projects) }
         items += [
-            .toggle(.pause, title: "Pause (ask in Terminal)", isOn: state.isPaused),
             .settings,
             .separator,
             .header("Activity"),
@@ -388,7 +386,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func runAction(_ sender: NSMenuItem) {
         guard let action = (sender.representedObject as? ActionBox)?.action else { return }
         switch action {
-        case .pause: model.isPaused.toggle()
         case .connectClaude: model.connectClaude()
         case .disconnectClaude: model.disconnectClaude()
         case .section(let id): model.appExtension?.perform(id)

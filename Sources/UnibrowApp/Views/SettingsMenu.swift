@@ -55,6 +55,7 @@ final class SettingsMenu: NSObject, NSMenuDelegate {
 
     private func apply(_ change: SettingsPanel.Change) {
         switch change {
+        case .paused: model.isPaused.toggle()
         case .playsSound: model.playsSound.toggle()
         case .sound(let sound): model.pick(sound)
         case .notices(let kind): model.toggleNotices(kind)
@@ -73,10 +74,11 @@ final class SettingsMenu: NSObject, NSMenuDelegate {
     }
 }
 
-/// Everything there is to choose, in four groups.
+/// Everything there is to choose, in groups.
 struct SettingsPanel: View {
     /// What the panel shows, read once.
     struct Values: Equatable {
+        var isPaused = false
         var playsSound = true
         var sound = NotchSound.system
         var notices = NoticeFilter.all
@@ -90,7 +92,7 @@ struct SettingsPanel: View {
     }
 
     enum Change {
-        case playsSound, sound(NotchSound), notices(NoticeKind), look(IslandLook), mark(NotchMark), defaultMarks
+        case paused, playsSound, sound(NotchSound), notices(NoticeKind), look(IslandLook), mark(NotchMark), defaultMarks
         case windowFocus, launchAtLogin
     }
 
@@ -99,6 +101,9 @@ struct SettingsPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            group {
+                toggle("Pause", note: "Claude Code asks in the terminal", isOn: values.isPaused, .paused)
+            }
             group {
                 toggle("Play Sound", note: "When Claude Code needs you", isOn: values.playsSound, .playsSound)
                 SoundPickerRow(selected: values.sound) { onChange(.sound($0)) }
@@ -195,7 +200,7 @@ extension SettingsPanel.Values {
     @MainActor
     init(model: AppModel) {
         self.init(
-            playsSound: model.playsSound, sound: model.sound, notices: model.notices,
+            isPaused: model.isPaused, playsSound: model.playsSound, sound: model.sound, notices: model.notices,
             cutout: NotchGeometry.preferredCutout(), look: IslandLook.hasGlass ? model.islandLook : nil,
             marks: model.marks, windowFocus: model.windowFocusEnabled, launchAtLogin: LoginItem.isEnabled)
     }

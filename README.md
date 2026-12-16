@@ -249,15 +249,12 @@ Click the eyebrow in the menu bar:
 
   The list is made on your host from your Claude Code sessions. Nothing is
   sent anywhere.
-- **Pause (ask in Terminal)**: Unibrow steps aside. Every prompt and MCP
-  request goes to the terminal (including ones already waiting in the notch)
-  and nothing shows in the notch, alerts and finished notices included. The
-  eyebrow closes its eyes.
 - **Settings**: point at it for everything there is to choose. A click applies
   at once and the panel stays open.
 
   | Setting | Default | What it does |
   |---|---|---|
+  | Pause | off | Unibrow steps aside: every prompt and MCP request goes to the terminal (including ones already waiting in the notch) and nothing shows in the notch, alerts and finished notices included. The eyebrow closes its eyes. |
   | Play Sound | on | A short sound when Claude needs you. Pick it under the setting: Tink (the system's), Pop, Chime, Drop, HUD or Power Up; a click plays it. Updates and finished notices are always silent. |
   | Show in the Notch (“Show in the Island” on a MacBook with a Dynamic Island) | all on | Which notices show, by colour: orange “Needs input” (a background agent waits for you), red “Failed” (a turn stopped on an error), blue “Updates” (Claude replied, its agents or tasks still work) and green “Finished”. One kind always stays on. A kind that is off makes no sound either. Requests and questions always show: Claude waits for them. |
   | Open Notch (macOS 26 and later) | Default | What the open list is made of: black, **Smoke Liquid Glass** or **Clear Liquid Glass**. Closed, the notch is always black, like the camera's housing. |
@@ -374,7 +371,7 @@ the background and finish in milliseconds. A risky shell command (see
 <summary><b>Can I use it only in some projects?</b></summary>
 
 No. **Connect** covers every project of your user. To keep prompts in the
-terminal for a while, choose **Pause (ask in Terminal)** in the menu.
+terminal for a while, turn on **Pause** in the menu's **Settings**.
 
 </details>
 
