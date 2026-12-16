@@ -198,7 +198,15 @@
       : `<div class="p-well"><span class="p-well-cap">${ic('termfill')}${r.tool}</span><code class="p-pre">${esc(shown)}</code></div>`;
     return `<article class="p-card" data-req="${key}">${head}${labels}${well}
       <div class="p-card-acts"><button type="button" class="p-deny" data-deny="${key}">${r.kind === 'plan' ? 'Keep planning' : 'Deny'}</button><button type="button" class="p-approve" data-approve="${key}" data-how="allow">${ic('faceid')}Approve</button></div>
-      ${r.rule ? `<button type="button" class="p-again" data-approve="${key}" data-how="always"><b>Don’t ask again this session</b><code>${esc(r.rule)}</code></button>` : ''}</article>`;
+      ${again(r, key)}</article>`;
+  }
+  // The grant for the session, as the app words it (ApprovalFlow.SessionAllowance): a command's rules, all edits for an
+  // edit, nothing for a page.
+  function again(r, key) {
+    const rules = r.kind === 'command' ? r.allow || (r.rule ? [r.rule] : []) : [];
+    if (!rules.length && r.kind !== 'edit') return '';
+    return `<button type="button" class="p-again" data-approve="${key}" data-how="always"><b>${rules.length ? 'Don’t ask again this session' : 'Allow all edits this session'}</b>${
+      rules.length ? `<code>${esc(rules.join(', '))}</code>` : ''}</button>`;
   }
 
   // A step of the session: what was done, the file or command under it, and the lines it changed.
