@@ -175,7 +175,8 @@ public struct MarkView: View {
         Group {
             if let frames = MarkFrames.of(mark) {
                 if reduceMotion || !(frames.repeats ? isActive : arrival != nil) {
-                    Image(decorative: frames.still, scale: 1).interpolation(.none).resizable()
+                    Image(decorative: frames.still, scale: 1)
+                        .interpolation(frames.still.width > Int(NotchMark.side) ? .medium : .none).resizable()
                 } else {
                     MovingMark(mark: mark, isActive: isActive, arrival: arrival)
                 }
@@ -209,7 +210,8 @@ final class MarkLayerView: NSView {
         super.init(frame: frame)
         wantsLayer = true
         layer?.magnificationFilter = .nearest
-        layer?.minificationFilter = .nearest
+        // A fine drawing has a cell per Retina pixel: on a 1x display four cells blend into one.
+        layer?.minificationFilter = .linear
         layer?.contentsGravity = .resizeAspect
     }
 
