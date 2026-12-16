@@ -35,9 +35,16 @@ Unibrow comes to the iPhone.
   requests always show.
 - **Any curl command**: for `curl` and network lookups, **Always** can allow
   every call of the program, not only the exact line.
+- **Activity** counts tokens: the last half year's above the grid, a day's on
+  the card beside the pointer, subagents included. **Weekly** and
+  **Cumulative** show the same half year as a bar per week.
 
 ### Changed
 
+- **Activity** reads only what is new in Claude Code's history when the app
+  starts. Before, every start read all of it again, which took seconds of work
+  and a lot of memory with a long history. The first start of this version
+  reads it once more, for the tokens.
 - **Always** shows what it allows before you allow it: in words and as the
   rule, for this session or this project. Before, it could turn on "accept all
   edits" without saying so.

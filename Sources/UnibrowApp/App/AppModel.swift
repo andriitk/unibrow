@@ -83,6 +83,10 @@ final class AppModel: NotchHost {
 
     /// Day totals for the menu's activity grid; `nil` until the first count ends.
     private(set) var activity: ActivitySnapshot?
+    /// How the grid shows them; kept between launches.
+    var activityMode: ActivityGrid.Mode {
+        didSet { defaults.set(activityMode.rawValue, forKey: Keys.activityMode) }
+    }
 
     /// Counts Claude Code's activity from its transcripts (`ActivityCounter`): the projects folder next to the
     /// settings file, the totals in the app's own folder.
@@ -175,6 +179,7 @@ final class AppModel: NotchHost {
         static let removedDenyStopsTurn = "denyStopsTurn"
         static let playsSound = "playsSound"
         static let sound = "notchSound"
+        static let activityMode = "activityMode"
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
@@ -209,6 +214,7 @@ final class AppModel: NotchHost {
         defaults.removeObject(forKey: Keys.removedDenyStopsTurn)
         playsSound = defaults.bool(forKey: Keys.playsSound)
         sound = defaults.string(forKey: Keys.sound).flatMap(NotchSound.init(rawValue:)) ?? .system
+        activityMode = defaults.string(forKey: Keys.activityMode).flatMap(ActivityGrid.Mode.init(rawValue:)) ?? .daily
         inbox.filter = NoticeFilter(defaults: defaults)
         inbox.acceptsRequests = { [weak self] in self?.isPaused == false }
         inbox.onRequestClosed = { [weak self] in self?.clearPeek(ifShowing: $0) }

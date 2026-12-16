@@ -55,10 +55,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let noticesView = NSHostingView(rootView: NoticeFilterRow(filter: .all, cutout: .none, onToggle: { _ in }))
     /// The grid: one long-lived hosting view that redraws when the totals or the day change.
     private let activityItem = NSMenuItem()
-    private let activityView = NSHostingView(rootView: ActivityGridView(grid: nil))
+    private let activityView = NSHostingView(rootView: ActivityGridView(grids: [:], mode: .daily) { _ in })
     /// The day the grid was built for (a new day shifts it even without new activity).
     private var gridDay: ActivityDay?
     private var gridSnapshot: ActivitySnapshot?
+    private var grids: [ActivityGrid.Mode: ActivityGrid] = [:]
     /// Half a year: it fits the menu's width at 9 pt squares.
     static let weeks = 26
     private let projectsMenu: ProjectsMenu
@@ -186,14 +187,24 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// The grid follows the totals and the day (opening the menu checks the day); rebuilt only when one changed.
     private func renderGrid() {
         let snapshot = model.activity
+        let mode = model.activityMode
         let calendar = Calendar.autoupdatingCurrent
         let now = Date()
         let today = ActivityDay(now, calendar: calendar)
-        guard snapshot != gridSnapshot || today != gridDay || activityView.frame.isEmpty else { return }
-        gridSnapshot = snapshot
-        gridDay = today
-        let grid = snapshot.map { ActivityGrid(snapshot: $0, now: now, calendar: calendar, weeks: Self.weeks) }
-        activityView.rootView = ActivityGridView(grid: grid)
+        guard snapshot != gridSnapshot || today != gridDay || mode != activityView.rootView.mode || activityView.frame.isEmpty
+        else { return }
+        if snapshot != gridSnapshot || today != gridDay || grids.isEmpty {
+            gridSnapshot = snapshot
+            gridDay = today
+            grids = [:]
+            if let snapshot {
+                for mode in ActivityGrid.Mode.allCases {
+                    grids[mode] = ActivityGrid(
+                        snapshot: snapshot, now: now, calendar: calendar, weeks: Self.weeks, mode: mode)
+                }
+            }
+        }
+        activityView.rootView = ActivityGridView(grids: grids, mode: mode) { [weak self] in self?.model.activityMode = $0 }
         activityView.frame = NSRect(origin: .zero, size: activityView.fittingSize)
     }
 

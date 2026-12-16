@@ -1,18 +1,32 @@
 import UnibrowCore
 import SwiftUI
 
-/// The activity grid in the menu: GitHub-style squares, one per day, coloured by the day's prompts; pointing
-/// at a day shows its prompts, tool calls and sessions on the line below (and as its tooltip). It draws an
-/// `ActivityGrid`; the model is rebuilt only when the totals or the day change, not on hover.
+/// The activity grid in the menu: GitHub-style squares by day, or a bar a week, coloured by the prompts; pointing
+/// at one shows its tokens, prompts and tool calls on a card beside it. It draws `ActivityGrid`s; they are rebuilt only
+/// when the totals or the day change, not on hover.
 struct ActivityGridView: View {
-    let grid: ActivityGrid?
+    /// One per way to show it; empty until the first count ends.
+    let grids: [ActivityGrid.Mode: ActivityGrid]
+    let mode: ActivityGrid.Mode
+    let onPick: (ActivityGrid.Mode) -> Void
 
-    @State private var hovered: ActivityGrid.Cell?
+    /// The square the pointer is on.
+    struct Spot: Equatable {
+        let column: Int
+        let row: Int
+    }
+
+    @State private var hovered: Spot?
+    @State private var hoveredMode: ActivityGrid.Mode?
     @Environment(\.colorScheme) private var colorScheme
 
     static let cell: CGFloat = 9
     static let gap: CGFloat = 2
     private static let labelWidth: CGFloat = 26
+    private static let headerHeight: CGFloat = 20
+    private static let monthsHeight: CGFloat = 11
+    private static let spacing: CGFloat = 4
+    private static var pitch: CGFloat { cell + gap }
     /// The weekday labels start in the menu's title column (measured on macOS 27: 31 pt, after the checkmark column;
     /// the section headers sit there too), not at the menu's edge.
     private static let leading: CGFloat = {
@@ -20,27 +34,21 @@ struct ActivityGridView: View {
         return 14
     }()
 
+    /// `hovered` starts it with the pointer on a square (for a drawing).
+    init(
+        grids: [ActivityGrid.Mode: ActivityGrid], mode: ActivityGrid.Mode, hovered: Spot? = nil,
+        onPick: @escaping (ActivityGrid.Mode) -> Void
+    ) {
+        self.grids = grids
+        self.mode = mode
+        self.onPick = onPick
+        _hovered = State(initialValue: hovered)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let grid {
-                months(grid)
-                HStack(alignment: .top, spacing: Self.gap) {
-                    weekdays(grid)
-                    ForEach(Array(grid.weeks.enumerated()), id: \.offset) { _, week in
-                        VStack(spacing: Self.gap) {
-                            ForEach(0..<7, id: \.self) { row in square(week[row]) }
-                        }
-                    }
-                }
-                HStack(spacing: 6) {
-                    Text(hovered?.detail ?? grid.headline)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    legend
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        Group {
+            if let grid = grids[mode] {
+                content(grid)
             } else {
                 Text("Counting activity…").font(.caption).foregroundStyle(.secondary)
             }
@@ -48,13 +56,134 @@ struct ActivityGridView: View {
         .padding(.leading, Self.leading)
         .padding(.trailing, 14)
         .padding(.vertical, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(grid?.accessibilitySummary ?? "Counting activity")
+        // The menu keeps this view between openings: no card may wait there for the next one.
+        .onDisappear {
+            hovered = nil
+            hoveredMode = nil
+        }
     }
+
+    private func content(_ grid: ActivityGrid) -> some View {
+        VStack(alignment: .leading, spacing: Self.spacing) {
+            header(grid)
+            VStack(alignment: .leading, spacing: Self.spacing) {
+                months(grid)
+                HStack(alignment: .top, spacing: 0) {
+                    weekdays(grid)
+                    ForEach(Array(grid.weeks.enumerated()), id: \.offset) { column, week in
+                        VStack(spacing: 0) {
+                            ForEach(0..<7, id: \.self) { row in square(week[row], at: Spot(column: column, row: row)) }
+                        }
+                    }
+                }
+                HStack(spacing: 6) {
+                    Text(grid.headline)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // Hidden, not gone: the menu keeps its size whatever is picked.
+                    legend.opacity(mode == .daily ? 1 : 0)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(grid.accessibilitySummary)
+        }
+        .overlay(alignment: .topLeading) {
+            if let hovered, let detail = grid.weeks[hovered.column][hovered.row]?.detail {
+                card(detail, at: hovered, columns: grid.weeks.count)
+                    // The frame is what the card's guides move it in.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        }
+    }
+
+    // MARK: Header
+
+    private func header(_ grid: ActivityGrid) -> some View {
+        HStack(spacing: 8) {
+            Text(grid.tokens ?? "")
+                .font(.system(size: NSFont.menuFont(ofSize: 0).pointSize, weight: .semibold))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                ForEach(ActivityGrid.Mode.allCases, id: \.self) { pick($0) }
+            }
+            .background(Capsule().fill(.quaternary.opacity(0.6)))
+            .fixedSize()
+        }
+        .frame(height: Self.headerHeight)
+    }
+
+    private func pick(_ choice: ActivityGrid.Mode) -> some View {
+        let isOn = choice == mode
+        return Button {
+            hovered = nil
+            onPick(choice)
+        } label: {
+            Text(choice.title)
+                // One weight for on and off: the switch must not change its width under the pointer.
+                .font(.system(size: 11))
+                .foregroundStyle(isOn || hoveredMode == choice ? .primary : .secondary)
+                .padding(.horizontal, 8)
+                .frame(height: Self.headerHeight)
+                .background(Capsule().fill(.primary.opacity(isOn ? 0.16 : 0)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { inside in
+            if inside {
+                hoveredMode = choice
+            } else if hoveredMode == choice {
+                hoveredMode = nil
+            }
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    // MARK: Card
+
+    /// Beside the square, on the side with room, so that it never covers what it speaks about; inside the grid's
+    /// bounds, because the menu cuts off the rest.
+    private func card(_ detail: ActivityGrid.Detail, at spot: Spot, columns: Int) -> some View {
+        let left = Self.labelWidth + Self.gap + CGFloat(spot.column) * Self.pitch
+        let width = Self.labelWidth + Self.gap + CGFloat(columns) * Self.pitch
+        let gridTop = Self.headerHeight + Self.monthsHeight + 2 * Self.spacing
+        let middle = gridTop + (mode == .daily ? CGFloat(spot.row) * Self.pitch + Self.cell / 2 : 3.5 * Self.pitch)
+        let height = gridTop + 7 * Self.pitch + Self.spacing + 13
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(detail.title).font(.system(size: 10.5)).foregroundStyle(.secondary)
+            if let tokens = detail.tokens {
+                Text(tokens).font(.system(size: 14, weight: .semibold)).padding(.bottom, 2)
+            }
+            ForEach(detail.counts, id: \.self) { Text($0).font(.system(size: 11)) }
+        }
+        .monospacedDigit()
+        .fixedSize()
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+            shape.fill(colorScheme == .dark ? Color(white: 0.2) : .white)
+                .overlay(shape.strokeBorder(.primary.opacity(0.14), lineWidth: 1))
+                .compositingGroup()
+                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        }
+        .alignmentGuide(.leading) { card in
+            let right = left + Self.cell + 6
+            return -(right + card.width <= width ? right : max(0, left - 6 - card.width))
+        }
+        .alignmentGuide(.top) { card in -min(max(0, middle - card.height / 2), max(0, height - card.height)) }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Grid
 
     private func months(_ grid: ActivityGrid) -> some View {
         ZStack(alignment: .topLeading) {
-            Color.clear.frame(height: 11)
+            Color.clear.frame(height: Self.monthsHeight)
             ForEach(grid.months, id: \.column) { label in
                 Text(label.title)
                     .font(.system(size: 9))
@@ -74,29 +203,31 @@ struct ActivityGridView: View {
                     .frame(width: Self.labelWidth, height: Self.cell, alignment: .leading)
             }
         }
+        .padding(.trailing, Self.gap)
     }
 
-    @ViewBuilder private func square(_ cell: ActivityGrid.Cell?) -> some View {
-        if let cell {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(color(level: cell.level))
-                .overlay {
-                    if cell.isToday {
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.55), lineWidth: 1)
+    /// The square with the gap around it, so that the pointer never falls between two.
+    private func square(_ cell: ActivityGrid.Cell?, at spot: Spot) -> some View {
+        let isPointed = mode == .daily ? hovered == spot : hovered?.column == spot.column
+        return ZStack {
+            if let cell {
+                let shape = RoundedRectangle(cornerRadius: 2, style: .continuous)
+                shape.fill(color(level: cell.level))
+                    .overlay {
+                        shape.strokeBorder(
+                            Color.primary.opacity(isPointed ? 0.9 : cell.isToday ? 0.55 : 0), lineWidth: 1)
                     }
-                }
-                .frame(width: Self.cell, height: Self.cell)
-                .help(cell.detail)
-                .onHover { inside in
-                    if inside {
-                        hovered = cell
-                    } else if hovered == cell {
-                        hovered = nil
-                    }
-                }
-        } else {
-            Color.clear.frame(width: Self.cell, height: Self.cell)
+                    .frame(width: Self.cell, height: Self.cell)
+            }
+        }
+        .frame(width: Self.pitch, height: Self.pitch, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .onHover { inside in
+            if inside, cell != nil {
+                hovered = spot
+            } else if hovered == spot {
+                hovered = nil
+            }
         }
     }
 
@@ -133,4 +264,14 @@ struct ActivityGridView: View {
     }
 
     private static func mix(_ from: Double, _ to: Double, _ amount: Double) -> Double { from + (to - from) * amount }
+}
+
+extension ActivityGrid.Mode {
+    var title: String {
+        switch self {
+        case .daily: "Daily"
+        case .weekly: "Weekly"
+        case .cumulative: "Cumulative"
+        }
+    }
 }

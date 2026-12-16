@@ -1,19 +1,38 @@
 public import Foundation
 
-/// The Mac menu's activity grid as data: GitHub-style weeks of days, the newest week on the right, one row
-/// per weekday in the user's calendar order; a cell's level follows the day's prompts. The view only draws it.
+/// The Mac menu's activity grid as data: a column per week, the newest on the right, seven squares each. By day it is
+/// the GitHub-style calendar, one row per weekday in the user's calendar order. By week, or added up, a column is a
+/// bar that fills from the bottom. Squares and bars follow the prompts; tokens are said in words. The view only draws
+/// it.
 public struct ActivityGrid: Equatable, Sendable {
-    /// One day.
+    /// What a square stands for.
+    public enum Mode: String, CaseIterable, Sendable {
+        /// A day; its colour is the day's prompts.
+        case daily
+        /// A seventh of the busiest week; the column is the week.
+        case weekly
+        /// A seventh of everything in the span; the column is all weeks up to its own.
+        case cumulative
+    }
+
+    /// What pointing at a square says, for a small card.
+    public struct Detail: Equatable, Sendable {
+        /// "Thu, Nov 19", "Nov 16 – Nov 22", "Up to Nov 22".
+        public let title: String
+        /// "4.2M tokens"; `nil` when none are known.
+        public let tokens: String?
+        /// "47 prompts", "405 tool calls", "15 sessions"; more than a day says its active days in place of the sessions,
+        /// which would count a session once for every day it ran. Just "No activity" for an empty one.
+        public let counts: [String]
+    }
+
+    /// One square.
     public struct Cell: Equatable, Sendable {
-        /// The day.
-        public let day: ActivityDay
-        /// Its counts (zero when nothing happened).
-        public let totals: ActivityTotals
-        /// 0 (nothing) … 4 (the busiest day of the span): ``ActivityGrid/level(_:busiest:)`` of the prompts.
+        /// 0 (empty) … 4. By day ``ActivityGrid/level(_:busiest:)`` of the prompts; in a bar 4 or 0.
         public let level: Int
-        /// "Thu, Nov 19: 47 prompts · 405 tool calls · 15 sessions".
-        public let detail: String
-        /// Today's cell.
+        /// What it says; the same in a whole bar.
+        public let detail: Detail
+        /// Today's square (by day only).
         public let isToday: Bool
     }
 
@@ -28,20 +47,25 @@ public struct ActivityGrid: Equatable, Sendable {
     /// The highest level.
     public static let maxLevel = 4
 
-    /// Weeks, oldest first; each has seven slots in weekday order, `nil` for the days after today.
+    /// What the squares stand for.
+    public let mode: Mode
+    /// Weeks, oldest first; each has seven slots from the top: by day in weekday order, `nil` for the days after today.
     public let weeks: [[Cell?]]
     /// Month names, at least three columns apart.
     public let months: [MonthLabel]
-    /// One label per row: the short names of Monday, Wednesday and Friday, empty for the other rows.
+    /// One label per row: the short names of Monday, Wednesday and Friday, empty for the other rows (and for bars).
     public let weekdays: [String]
     /// "312 prompts in the last 26 weeks" (or "No prompts in the last 26 weeks").
     public let headline: String
+    /// "270M tokens", the span's; `nil` when none are known.
+    public let tokens: String?
     /// The whole grid in one sentence, for VoiceOver.
     public let accessibilitySummary: String
 
     /// The grid of the `weeks` weeks that end with the week of `now`.
     public init(
-        snapshot: ActivitySnapshot, now: Date, calendar: Calendar, weeks: Int, locale: Locale = .autoupdatingCurrent
+        snapshot: ActivitySnapshot, now: Date, calendar: Calendar, weeks: Int, mode: Mode = .daily,
+        locale: Locale = .autoupdatingCurrent
     ) {
         let weeks = max(1, min(weeks, ActivitySnapshot.maxDays / 7))
         var calendar = calendar
@@ -65,27 +89,27 @@ public struct ActivityGrid: Equatable, Sendable {
             days.append(week)
         }
         let shown = days.flatMap { $0.compactMap { $0 } }
-        let busiest = shown.map(\.1.prompts).max() ?? 0
         let format = Self.dayFormat(calendar: calendar, locale: locale)
-        self.weeks = days.map { week in
-            week.map { slot in
-                slot.map { day, totals in
-                    Cell(
-                        day: day, totals: totals, level: Self.level(totals.prompts, busiest: busiest),
-                        detail: Self.detail(day, totals, format: format, calendar: calendar), isToday: day == today)
-                }
+        let words = Words(format: format, calendar: calendar)
+        self.mode = mode
+        self.weeks =
+            switch mode {
+            case .daily: Self.calendarCells(days, today: today, words: words)
+            case .weekly: Self.bars(days.map { Sum($0) }, title: words.range)
+            case .cumulative: Self.bars(Sum.running(days.map { Sum($0) }), title: words.upTo)
             }
-        }
         months = Self.monthLabels(days.map { $0.compactMap { $0?.0 } }, calendar: calendar, locale: locale)
         weekdays = (0..<7).map { row in
             let weekday = (calendar.firstWeekday - 1 + row) % 7 + 1 // 1 = Sunday
-            return [2, 4, 6].contains(weekday) ? calendar.shortWeekdaySymbols[weekday - 1] : ""
+            return mode == .daily && [2, 4, 6].contains(weekday) ? calendar.shortWeekdaySymbols[weekday - 1] : ""
         }
 
-        let prompts = shown.reduce(0) { $0 + $1.1.prompts }
+        let all = Sum(shown)
+        let prompts = all.prompts
         let active = shown.count { $0.1.prompts > 0 }
         let span = weeks == 1 ? "the last week" : "the last \(weeks) weeks"
         headline = prompts == 0 ? "No prompts in \(span)" : "\(Self.count(prompts, "prompt")) in \(span)"
+        tokens = Self.tokens(all.tokens)
         var summary = "Activity, \(span): "
         if prompts == 0 {
             summary += "no prompts."
@@ -98,35 +122,123 @@ public struct ActivityGrid: Equatable, Sendable {
                 summary += " Busiest: \(date.formatted(format)), \(Self.count(top.1.prompts, "prompt"))."
             }
         }
+        if let tokens { summary += " \(tokens)." }
         if let today, let totals = shown.first(where: { $0.0 == today })?.1 {
             summary += " Today: \(Self.count(totals.prompts, "prompt"))."
         }
         accessibilitySummary = summary
     }
 
+    // MARK: Squares
+
+    /// Several days added up.
+    private struct Sum {
+        var first: ActivityDay?
+        var last: ActivityDay?
+        var prompts = 0
+        var toolCalls = 0
+        var tokens = 0
+        var activeDays = 0
+
+        init(_ days: [(ActivityDay, ActivityTotals)?]) {
+            for case let (day, totals)? in days {
+                first = first ?? day
+                last = day
+                prompts += totals.prompts
+                toolCalls += totals.toolCalls
+                tokens = tokens.addingReportingOverflow(totals.tokens).overflow ? .max : tokens + totals.tokens
+                if totals != ActivityTotals() { activeDays += 1 }
+            }
+        }
+
+        /// Each with everything before it.
+        static func running(_ sums: [Sum]) -> [Sum] {
+            var total = Sum([])
+            return sums.map { sum in
+                total.first = total.first ?? sum.first
+                total.last = sum.last ?? total.last
+                total.prompts += sum.prompts
+                total.toolCalls += sum.toolCalls
+                total.tokens = total.tokens.addingReportingOverflow(sum.tokens).overflow ? .max : total.tokens + sum.tokens
+                total.activeDays += sum.activeDays
+                return total
+            }
+        }
+
+        var counts: [String] {
+            guard activeDays > 0 else { return ["No activity"] }
+            return [count(prompts, "prompt"), count(toolCalls, "tool call"), count(activeDays, "active day")]
+        }
+    }
+
+    private static func calendarCells(
+        _ days: [[(ActivityDay, ActivityTotals)?]], today: ActivityDay?, words: Words
+    ) -> [[Cell?]] {
+        let busiest = days.lazy.joined().compactMap { $0?.1.prompts }.max() ?? 0
+        return days.map { week in
+            week.map { slot in
+                slot.map { day, totals in
+                    let counts = [
+                        count(totals.prompts, "prompt"), count(totals.toolCalls, "tool call"),
+                        count(totals.sessions, "session"),
+                    ]
+                    return Cell(
+                        level: level(totals.prompts, busiest: busiest),
+                        detail: Detail(
+                            title: words.day(day), tokens: tokens(totals.tokens),
+                            counts: totals == ActivityTotals() ? ["No activity"] : counts),
+                        isToday: day == today)
+                }
+            }
+        }
+    }
+
+    private static func bars(_ sums: [Sum], title: (ActivityDay, ActivityDay) -> String) -> [[Cell?]] {
+        let highest = sums.map(\.prompts).max() ?? 0
+        return sums.map { sum in
+            guard let first = sum.first, let last = sum.last else { return Array(repeating: nil, count: 7) }
+            let filled = step(sum.prompts, of: highest, steps: 7)
+            let detail = Detail(title: title(first, last), tokens: tokens(sum.tokens), counts: sum.counts)
+            return (0..<7).map { row in
+                Cell(level: row >= 7 - filled ? maxLevel : 0, detail: detail, isToday: false)
+            }
+        }
+    }
+
     /// 0 for no prompts; otherwise 1…4 in equal steps up to the busiest day of the span (which is 4).
-    public static func level(_ prompts: Int, busiest: Int) -> Int {
-        guard prompts > 0, busiest > 0 else { return 0 }
-        let scaled = (prompts * maxLevel + busiest - 1) / busiest // ceil(4 × prompts / busiest)
-        return min(maxLevel, max(1, scaled))
+    public static func level(_ prompts: Int, busiest: Int) -> Int { step(prompts, of: busiest, steps: maxLevel) }
+
+    /// 0 for nothing; otherwise 1…`steps` in equal steps up to `highest`.
+    private static func step(_ value: Int, of highest: Int, steps: Int) -> Int {
+        guard value > 0, highest > 0 else { return 0 }
+        return min(steps, (value * steps + highest - 1) / highest) // ceil(steps × value / highest)
     }
 
-    /// One day in words: "Thu, Nov 19: 47 prompts · 405 tool calls · 15 sessions", "… : No activity".
-    public static func detail(_ day: ActivityDay, _ totals: ActivityTotals, calendar: Calendar, locale: Locale)
-        -> String
-    {
-        detail(day, totals, format: dayFormat(calendar: calendar, locale: locale), calendar: calendar)
-    }
+    // MARK: Words
 
-    private static func detail(
-        _ day: ActivityDay, _ totals: ActivityTotals, format: Date.FormatStyle, calendar: Calendar
-    ) -> String {
-        let name = day.date(in: calendar)?.formatted(format) ?? day.description
-        guard totals != ActivityTotals() else { return "\(name): No activity" }
-        let parts = [
-            count(totals.prompts, "prompt"), count(totals.toolCalls, "tool call"), count(totals.sessions, "session"),
-        ]
-        return "\(name): " + parts.joined(separator: " · ")
+    /// Days in the user's own order and month names.
+    private struct Words {
+        let format: Date.FormatStyle
+        let calendar: Calendar
+
+        func day(_ day: ActivityDay) -> String { day.date(in: calendar)?.formatted(format) ?? day.description }
+
+        private func short(_ day: ActivityDay) -> String {
+            guard let date = day.date(in: calendar) else { return day.description }
+            var format = Date.FormatStyle.dateTime.month(.abbreviated).day()
+            format.calendar = calendar
+            format.timeZone = calendar.timeZone
+            format.locale = self.format.locale
+            return date.formatted(format)
+        }
+
+        /// Both months, always: the system's own short form of a range may order day and month another way than its
+        /// form of a day (English with a European region).
+        func range(_ first: ActivityDay, _ last: ActivityDay) -> String {
+            first == last ? short(last) : "\(short(first)) – \(short(last))"
+        }
+
+        func upTo(_ first: ActivityDay, _ last: ActivityDay) -> String { "Up to \(short(last))" }
     }
 
     private static func dayFormat(calendar: Calendar, locale: Locale) -> Date.FormatStyle {
@@ -139,6 +251,17 @@ public struct ActivityGrid: Equatable, Sendable {
 
     private static func count(_ value: Int, _ noun: String) -> String {
         "\(value.formatted()) \(noun)\(value == 1 ? "" : "s")"
+    }
+
+    /// "950 tokens", "4.2M tokens", "270M tokens"; `nil` for none. In English like the words around it: another
+    /// language's short form ("4,2 млн") would stand before an English word.
+    static func tokens(_ value: Int) -> String? {
+        guard value > 0 else { return nil }
+        let style = IntegerFormatStyle<Int>.number.notation(.compactName).locale(Locale(identifier: "en_US"))
+        let whole = value.formatted(style.precision(.fractionLength(0)))
+        // "4.2M" says more than "4M"; "27M" and "270M" are exact enough.
+        let short = whole.count(where: \.isNumber) > 1 ? whole : value.formatted(style.precision(.fractionLength(0...1)))
+        return "\(short) \(value == 1 ? "token" : "tokens")"
     }
 
     /// A label over each week that holds a month's first day, when it is at least three columns from the previous one

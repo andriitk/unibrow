@@ -27,7 +27,7 @@ struct NoticeFilterRowTests {
         }
         let grid = ActivityGrid(
             snapshot: ActivitySnapshot(days: [:], firstDay: nil), now: .now, calendar: .current, weeks: StatusMenu.weeks)
-        #expect(all.width <= size(ActivityGridView(grid: grid)).width)
+        #expect(all.width <= size(ActivityGridView(grids: [.daily: grid], mode: .daily) { _ in }).width)
     }
 
     /// A stand-in for the menu: the rows around the real one, on the colours measured in a real menu.
