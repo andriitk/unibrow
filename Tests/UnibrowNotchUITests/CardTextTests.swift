@@ -193,6 +193,46 @@ struct CardTextTests {
         try png.write(to: folder.appending(path: "46-session-rows.png"))
     }
 
+    /// With `UNIBROW_DIALOG_SHOTS` set to a folder, a session whose three agents failed is drawn there: its one row,
+    /// folded and unfolded, under a waiting agent of another session.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
+    func drawFailedAgents() throws {
+        let folder = URL(filePath: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] ?? "")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let host = RecordingHost()
+        for (id, description) in [("a", "Audit the notch"), ("b", "Write release notes")] {
+            host.subagents.handle(.subagentStart, payload: Requests.payload(
+                #"{"session_id":"c4dd0000","agent_id":"\#(id)","agent_type":"general-purpose"}"#))
+            host.subagents.handle(.postToolUse, payload: Requests.payload(
+                #"{"session_id":"c4dd0000","tool_name":"Agent","tool_response":{"agentId":"\#(id)","description":"\#(description)"}}"#))
+        }
+        let failures: [(String?, StopFailureKind)] = [(nil, .overloaded), ("b", .rateLimit), ("a", .rateLimit)]
+        for (agent, kind) in failures {
+            var alert = SessionAlert(sessionID: "c4dd0000", cwd: "/p/unibrow", kind: .stopFailure(kind, details: nil))
+            alert.agentID = agent
+            alert.agentType = agent.map { _ in "general-purpose" }
+            alert.branch = "main"
+            host.alerts.record(alert)
+        }
+        host.alerts.record(SessionAlert(sessionID: "e1cc0000", cwd: "/p/notes", kind: .needsInput(title: nil, message: "Which clip?")))
+        let failed = host.alerts.items(sessionID: "c4dd0000")
+        let label = { (alert: SessionAlert) in
+            host.subagents.label(sessionID: alert.sessionID, agentID: alert.agentID, agentType: alert.agentType)
+        }
+        let view = VStack(alignment: .leading, spacing: 14) {
+            AlertSection(model: host)
+            FailedAgentsRow(alerts: failed, agents: nil, label: label, expanded: true, onOpen: { _ in }, onDismiss: { _ in })
+        }
+        .frame(width: 440)
+        .padding(16)
+        .background(Color.black)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let tiff = try #require(renderer.nsImage?.tiffRepresentation)
+        let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+        try png.write(to: folder.appending(path: "47-failed-agents.png"))
+    }
+
     @Test("Show full … names what the tool would change")
     func noun() {
         #expect(RequestCard.noun(for: "Bash") == "command")

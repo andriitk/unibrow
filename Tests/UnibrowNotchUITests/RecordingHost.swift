@@ -32,8 +32,8 @@ final class RecordingHost: NotchHost {
     func openElicitationLink(_ request: PendingRequest) { calls.append(.openLink(request.id)) }
     func sendToTerminal(_ request: PendingRequest) { calls.append(.sendToTerminal(request.id)) }
     func bringToFront(_ request: PendingRequest) { calls.append(.bringToFront(request.id)) }
-    func open(_ alert: SessionAlert) {}
-    func dismiss(_ alert: SessionAlert) {}
+    func open(_ alerts: [SessionAlert]) {}
+    func dismiss(_ alerts: [SessionAlert]) {}
     func open(_ notice: FinishedSession) {}
     func dismiss(_ notice: FinishedSession) {}
     func clearFinished() {}

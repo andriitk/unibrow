@@ -654,15 +654,16 @@ final class AppModel: NotchHost {
         clearPeek(ifShowing: notice)
     }
 
-    /// Opens the session an alert is about and clears the alert.
-    func open(_ alert: SessionAlert) {
+    /// Opens the session the alerts are about (all of one session, from one row) and clears them.
+    func open(_ alerts: [SessionAlert]) {
+        guard let alert = alerts.first(where: { $0.hostPID != nil }) ?? alerts.first else { return }
         bringToFront(hostPID: alert.hostPID, projectRoot: alert.projectRoot, cwd: alert.cwd)
-        dismiss(alert)
+        dismiss(alerts)
     }
 
-    func dismiss(_ alert: SessionAlert) {
-        inbox.dismiss(alert)
-        clearPeek(ifShowing: alert)
+    func dismiss(_ alerts: [SessionAlert]) {
+        inbox.dismiss(alerts)
+        for alert in alerts { clearPeek(ifShowing: alert) }
     }
 
     /// Hands every waiting request back to the terminal and clears the notch.

@@ -37,8 +37,11 @@ public protocol NotchHost: AnyObject, Observable {
     /// The host-app chip on a card, or focus handed back after typing an answer.
     func bringToFront(_ request: PendingRequest)
 
-    func open(_ alert: SessionAlert)
-    func dismiss(_ alert: SessionAlert)
+    /// A row of alerts was clicked: open their session and clear them. A
+    /// session's failures share a row, so a click may stand for several.
+    func open(_ alerts: [SessionAlert])
+    /// Clears these alerts; another agent's in the same session stay.
+    func dismiss(_ alerts: [SessionAlert])
     func open(_ notice: FinishedSession)
     func dismiss(_ notice: FinishedSession)
     func clearFinished()
