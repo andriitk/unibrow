@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/icon.png" width="128" alt="Unibrow icon">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/icon.png">
+  <img src="docs/icon-animated.webp" width="128" alt="Unibrow icon">
+</picture>
 
 # Unibrow
 
