@@ -194,6 +194,8 @@ final class AppModel: NotchHost {
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
+        /// A version that connects again after `brew upgrade` (``HomebrewReconnect``) has started on this Mac.
+        static let startedWithHomebrewReconnect = "startedWithHomebrewReconnect"
         /// The one-time note that Claude Code was not found was shown.
         static let toldClaudeNotFound = "toldClaudeNotFound"
         /// The other copies of the app the user was last asked about.
@@ -246,6 +248,9 @@ final class AppModel: NotchHost {
         defer { appExtension?.start() }
         if let mirror = appExtension?.mirror { inbox.connect(mirror) }
         hookStatus = HookLinker.link()
+        asksToConnectAgain = !defaults.bool(forKey: Keys.startedWithHomebrewReconnect)
+        defaults.set(true, forKey: Keys.startedWithHomebrewReconnect)
+        reconnectAfterHomebrew()
         hooksConnected = ClaudeHooks.isConnected(file: Self.claudeSettings)
         refreshActivity()
         projects.refresh()
@@ -407,14 +412,16 @@ final class AppModel: NotchHost {
     /// to connect opens by itself, once; "Not Now" leaves the menu's Connect item. A Mac without Claude Code gets a
     /// note instead, once, and nothing is written (``ClaudeSetup``).
     private func offerSetupIfDue() async {
-        let shown = ClaudeSetup.Shown(
-            connectOffer: defaults.bool(forKey: Keys.offeredConnect),
-            claudeNotFound: defaults.bool(forKey: Keys.toldClaudeNotFound))
+        let shown = ClaudeSetup.shown(
+            offeredConnect: defaults.bool(forKey: Keys.offeredConnect),
+            toldClaudeNotFound: defaults.bool(forKey: Keys.toldClaudeNotFound),
+            firstStartWithReconnect: asksToConnectAgain)
         switch ClaudeSetup.offer(status: pluginStatus, hooksConnected: hooksConnected, shown: shown) {
         case .none:
             return
         case .connect:
             defaults.set(true, forKey: Keys.offeredConnect)
+            asksToConnectAgain = false
             let file = (Self.claudeSettings.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
             let choice = await dialogs.present(AppDialogs.connectOffer(settingsFile: file, cutout: NotchGeometry.preferredCutout()), id: AppDialogs.ID.setup)
             if choice == .primary { connectClaude() }
@@ -467,9 +474,15 @@ final class AppModel: NotchHost {
         }
     }
 
+    /// The first start of this version after an older one: the offer to connect may be made once more
+    /// (``ClaudeSetup/shown(offeredConnect:toldClaudeNotFound:firstStartWithReconnect:)``), until it is made or the
+    /// user connects or disconnects.
+    @ObservationIgnored private var asksToConnectAgain = false
+
     /// Writes the hooks into Claude Code's settings. Sessions started after this show their prompts in the notch.
     /// Does nothing on a Mac without Claude Code: no file, no folder (``ClaudeSetup/mayConnect(status:)``).
     func connectClaude() {
+        asksToConnectAgain = false
         guard ClaudeSetup.mayConnect(status: pluginStatus) else { return }
         let problem = ClaudeHooks.connect(file: Self.claudeSettings)
         connectionProblem = problem?.text
@@ -481,8 +494,26 @@ final class AppModel: NotchHost {
         }
     }
 
+    /// Homebrew's uninstall step, which it runs on every upgrade too, took the hooks out and left a note
+    /// (``HomebrewReconnect``): this start puts them back. A failure shows in the menu.
+    private func reconnectAfterHomebrew() {
+        let outcome = HomebrewReconnect.reconnect(
+            settingsFile: Self.claudeSettings, supportDirectory: Paths.supportDirectory())
+        switch outcome {
+        case .nothing:
+            break
+        case .reconnected:
+            logger.info("Connected to Claude Code again after Homebrew's upgrade")
+        case .failed(let problem):
+            connectionProblem = problem.text
+            logger.error("Could not connect again after Homebrew's upgrade: \(problem.text, privacy: .public)")
+        }
+    }
+
     /// `announcingProblem: false` when the app disconnects on its own: a failure then shows in the menu only.
     func disconnectClaude(announcingProblem: Bool = true) {
+        asksToConnectAgain = false
+        HomebrewReconnect.removeNote(supportDirectory: Paths.supportDirectory())
         let problem = ClaudeHooks.disconnect(file: Self.claudeSettings)
         connectionProblem = problem?.text
         hooksConnected = ClaudeHooks.isConnected(file: Self.claudeSettings)

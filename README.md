@@ -438,9 +438,9 @@ signed by the same developer as the app you run and be accepted by macOS
 (notarized); otherwise nothing changes.
 
 From a terminal, `unibrow update` does the same: it checks, installs and, if
-Unibrow was running, restarts it. Prefer it to `brew upgrade --cask unibrow`:
-Homebrew runs the cask's uninstall step on an upgrade, which disconnects
-Claude Code; after a Homebrew upgrade run `unibrow connect` again.
+Unibrow was running, restarts it. `brew upgrade --cask unibrow` works too:
+Homebrew runs the cask's uninstall step on an upgrade, which takes the hooks
+out, and Unibrow connects again when it starts (Homebrew reopens it).
 
 **Uninstall.** `unibrow uninstall` (or **Uninstall Unibrow…** in the menu)
 removes everything Unibrow keeps: its hooks in Claude Code's settings, its

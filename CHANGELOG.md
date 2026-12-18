@@ -20,6 +20,12 @@ All notable changes to this project are documented here. The format follows
   waiting for input no longer replaces a red notice.
 - A subagent's failure no longer closes the main agent's requests, or the
   session's update about the agents still working.
+- `brew upgrade --cask unibrow` no longer leaves Unibrow disconnected from
+  Claude Code. Homebrew runs the cask's uninstall step on upgrades too, and
+  that step takes the hooks out; run by Homebrew, it now leaves a note, and
+  Unibrow connects again when it starts. Your own Disconnect stays as it is.
+  Coming from 1.0.0 with Homebrew, the first start offers to connect once
+  more, since 1.0.0 left no note.
 - Hovering a red row's drawing says whose failure it is: "An agent of this
   session stopped on an error" for a subagent, "3 agents of this session
   stopped on errors" for the row that holds several. Before, every red row

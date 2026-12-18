@@ -49,6 +49,11 @@ from before Unibrow (it may be the only copy, and may hold secrets from
 
 Homebrew's cask never runs `unibrow uninstall`: Homebrew runs a cask's
 uninstall script on every upgrade and reinstall. Its script runs `disconnect`.
+Run by Homebrew (`HOMEBREW_COMMAND_DEPTH` is set in its environment),
+`disconnect` also leaves a note in the app's folder, and the app's next start
+connects again: Homebrew opens the app again after an upgrade, and an app that
+was removed never starts, so its hooks stay out. Your own `disconnect`, from a
+terminal or the menu, removes the note.
 
 ## Getting it into PATH
 

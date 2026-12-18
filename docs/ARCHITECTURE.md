@@ -73,6 +73,15 @@ and exits with 4 (1 is a failed write, 3 is `status` answering "not
 connected"). `disconnect` never looks for Claude Code, so Homebrew's
 uninstall is unaffected.
 
+**Homebrew upgrades.** Homebrew runs the cask's uninstall step, `disconnect`,
+on every upgrade and reinstall too, and the step cannot tell which it runs
+for. Run by Homebrew, `disconnect` leaves a note (`HomebrewReconnect`), and
+the app's next start takes it and connects the same settings file again; an
+app that was removed never starts. The decision is the running binary's, so it
+also holds under a cask written before it. A version from before 1.0.1 left
+no note: the first start of 1.0.1 or later offers to connect once more when
+the hooks are out (`ClaudeSetup.shown`).
+
 ## Self-update
 
 Once a day (`UpdateCheck.isAutomaticCheckDue`, the last answer's time in

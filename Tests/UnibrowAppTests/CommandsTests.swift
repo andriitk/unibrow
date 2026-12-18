@@ -100,6 +100,56 @@ struct CommandsTests {
         #expect(FileManager.default.fileExists(atPath: world.home.appending(path: ".claude/settings.json.before-unibrow").path))
     }
 
+    /// `brew upgrade` runs the cask's uninstall step, `disconnect`: the hooks go out, and the app's next start (Homebrew
+    /// reopens it after the upgrade) puts them back.
+    @Test func disconnectRunByHomebrewLeavesANoteThatTheNextStartTakes() async throws {
+        let world = try CommandWorld(running: .running())
+        defer { world.remove() }
+        let note = HomebrewReconnect.noteFile(supportDirectory: world.supportDirectory).path(percentEncoded: false)
+        #expect(ClaudeHooks.connect(file: world.settingsFile) == nil)
+        let brew = world.context(environment: ["HOMEBREW_COMMAND_DEPTH": "1"])
+        #expect(await Commands.run(.disconnect, in: brew) == ExitCode.success)
+        #expect(!ClaudeHooks.isConnected(file: world.settingsFile))
+        #expect(FileManager.default.fileExists(atPath: note))
+        #expect(world.output.out.contains("Unibrow connects again when it starts next"))
+        #expect(world.control.commands.contains(.refresh))
+
+        #expect(
+            HomebrewReconnect.reconnect(settingsFile: world.settingsFile, supportDirectory: world.supportDirectory)
+                == .reconnected)
+        #expect(ClaudeHooks.isConnected(file: world.settingsFile))
+    }
+
+    /// The user's own `disconnect` stays: it takes back a note Homebrew left, and leaves none.
+    @Test func theUsersOwnDisconnectRemovesTheNote() async throws {
+        let world = try CommandWorld()
+        defer { world.remove() }
+        let note = HomebrewReconnect.noteFile(supportDirectory: world.supportDirectory).path(percentEncoded: false)
+        #expect(ClaudeHooks.connect(file: world.settingsFile) == nil)
+        #expect(await Commands.run(.disconnect, in: world.context()) == ExitCode.success)
+        #expect(!FileManager.default.fileExists(atPath: note))
+
+        #expect(
+            HomebrewReconnect.leaveNote(settingsFile: world.settingsFile, supportDirectory: world.supportDirectory)
+                == nil)
+        #expect(await Commands.run(.disconnect, in: world.context()) == ExitCode.success)
+        #expect(!FileManager.default.fileExists(atPath: note))
+        #expect(
+            HomebrewReconnect.reconnect(settingsFile: world.settingsFile, supportDirectory: world.supportDirectory)
+                == .nothing)
+        #expect(!ClaudeHooks.isConnected(file: world.settingsFile))
+    }
+
+    /// A user who disconnected before the upgrade stays disconnected after it.
+    @Test func homebrewLeavesNoNoteWhenNothingWasConnected() async throws {
+        let world = try CommandWorld()
+        defer { world.remove() }
+        let note = HomebrewReconnect.noteFile(supportDirectory: world.supportDirectory).path(percentEncoded: false)
+        let brew = world.context(environment: ["HOMEBREW_COMMAND_DEPTH": "1"])
+        #expect(await Commands.run(.disconnect, in: brew) == ExitCode.success)
+        #expect(!FileManager.default.fileExists(atPath: note))
+    }
+
     @Test func connectNamesTheFileClaudeConfigDirPointsAt() async throws {
         let world = try CommandWorld()
         defer { world.remove() }

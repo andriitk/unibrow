@@ -16,6 +16,19 @@ struct ClaudeSetupTests {
         #expect(ClaudeSetup.mayConnect(status: .notInstalled))
     }
 
+    /// Until 1.0.1 `brew upgrade` took the hooks out for good and the offer had been made already: the first start of a
+    /// version that puts them back asks once more on a Mac that is not connected, and never disturbs one that is.
+    @Test func theFirstStartAfterAnOlderVersionOffersToConnectOnceMore() {
+        let upgraded = ClaudeSetup.shown(offeredConnect: true, toldClaudeNotFound: false, firstStartWithReconnect: true)
+        #expect(ClaudeSetup.offer(status: .notInstalled, hooksConnected: false, shown: upgraded) == .connect)
+        #expect(ClaudeSetup.offer(status: .notInstalled, hooksConnected: true, shown: upgraded) == .none)
+        let later = ClaudeSetup.shown(offeredConnect: true, toldClaudeNotFound: false, firstStartWithReconnect: false)
+        #expect(ClaudeSetup.offer(status: .notInstalled, hooksConnected: false, shown: later) == .none)
+        // The note about a missing Claude Code is not repeated.
+        let missing = ClaudeSetup.shown(offeredConnect: true, toldClaudeNotFound: true, firstStartWithReconnect: true)
+        #expect(ClaudeSetup.offer(status: .claudeMissing, hooksConnected: false, shown: missing) == .none)
+    }
+
     @Test func aMacWithoutClaudeCodeGetsANoteOnceAndNothingIsWritten() {
         #expect(ClaudeSetup.offer(status: .claudeMissing, hooksConnected: false, shown: fresh) == .claudeNotFound)
         let shown = ClaudeSetup.Shown(claudeNotFound: true)
