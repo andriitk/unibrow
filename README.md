@@ -21,7 +21,7 @@ You follow all of it without leaving your editor. In the notch. On your iPhone.
 
 </div>
 
-https://github.com/user-attachments/assets/50be8118-053c-4f11-8b4f-fcb0d2ed718f
+https://github.com/user-attachments/assets/93995ae1-0a53-4fec-9dd0-84e3dba63662
 
 ## Why
 
