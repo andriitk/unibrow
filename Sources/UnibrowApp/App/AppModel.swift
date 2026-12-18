@@ -745,12 +745,12 @@ final class AppModel: NotchHost {
         notePluginWorks()
         let message = arrival.message
         if let notice = arrival.retiredFinished { clearPeek(ifShowing: notice) }
-        if let alert = arrival.retiredAlert { clearPeek(ifShowing: alert) }
+        for alert in arrival.retiredAlerts { clearPeek(ifShowing: alert) }
         if message.event == .stop {
             recordFinished(arrival.payload, message: message, hookPID: arrival.hookPID)
         }
-        if let alert = SessionAlert(event: message.event, payload: arrival.payload) {
-            recordAlert(alert, message: message, hookPID: arrival.hookPID)
+        if let alert = arrival.alert {
+            announce(alert, shown: arrival.showsAlert, message: message, hookPID: arrival.hookPID)
         }
         if let request = arrival.request {
             if playsSound { soundPlayer.play(sound) }
@@ -783,21 +783,17 @@ final class AppModel: NotchHost {
         }
     }
 
-    private func recordAlert(_ alert: SessionAlert, message: HookMessage, hookPID: pid_t?) {
-        guard !isPaused else { return }
-        var alert = alert
-        alert.branch = message.branch
-        alert.projectRoot = message.projectRoot
-        alert.startFolder = inbox.origins.folder(sessionID: alert.sessionID)
+    /// The inbox recorded `alert` already; this adds its host app, then its sound and peek.
+    private func announce(_ alert: SessionAlert, shown: Bool, message: HookMessage, hookPID: pid_t?) {
         Task {
-            let app = await Self.hostApp(for: message, hookPID: hookPID)
-            alert.hostPID = app?.processIdentifier
-            // Paused, or the session moved on, while the host app was looked up.
-            guard !isPaused, !queue.requests.contains(where: { $0.sessionID == alert.sessionID }) else { return }
-            // A kind the notch does not show makes no sound either.
-            guard inbox.record(alert) else { return }
+            if let app = await Self.hostApp(for: message, hookPID: hookPID) {
+                inbox.setHostPID(app.processIdentifier, ofAlert: alert.key)
+            }
+            // A kind the notch does not show makes no sound either. Paused, or the alert retired, while the host app
+            // was looked up: nothing to announce.
+            guard shown, !isPaused, let current = inbox.alerts.items.first(where: { $0.key == alert.key }) else { return }
             if playsSound { soundPlayer.play(sound) }
-            showPeek(.alert(alert))
+            showPeek(.alert(current))
         }
     }
 
@@ -822,7 +818,7 @@ final class AppModel: NotchHost {
 
     private func dropStaleNoticePeek() {
         if case .finished(let notice) = peek, !finished.items.contains(notice) { peek = nil }
-        if case .alert(let alert) = peek, !alerts.items.contains(alert) { peek = nil }
+        if case .alert(let alert) = peek, !alerts.items.contains(where: { $0.key == alert.key }) { peek = nil }
     }
 
     // MARK: - Peek
@@ -848,7 +844,7 @@ final class AppModel: NotchHost {
     }
 
     private func clearPeek(ifShowing alert: SessionAlert) {
-        if case .alert(let shown) = peek, shown.sessionID == alert.sessionID { peek = nil }
+        if case .alert(let shown) = peek, shown.key == alert.key { peek = nil }
     }
 
     private func clearPeek(ifShowing notice: FinishedSession) {

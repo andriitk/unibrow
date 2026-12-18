@@ -396,11 +396,18 @@ public struct FinishedSessions: Sendable, Equatable {
         return finished
     }
 
-    /// Clears a session's notice when it becomes active again.
-    public mutating func handle(_ event: HookEvent, sessionID: String) {
+    /// Clears a session's notice when it becomes active again. `agentID` is
+    /// the agent that fired `event`; `nil` for the main agent.
+    public mutating func handle(_ event: HookEvent, sessionID: String, agentID: String?) {
         switch event {
-        case .userPromptSubmit, .permissionRequest, .elicitation, .stopFailure, .sessionEnd:
+        case .userPromptSubmit, .permissionRequest, .elicitation, .sessionEnd:
             remove(sessionID: sessionID)
+        case .stopFailure:
+            // The main agent's turn failed: what it said it finished is over.
+            // A subagent's failure leaves the session's notice alone: the
+            // update still counts the agents that work, and that one leaves
+            // it with its `SubagentStop`.
+            if agentID == nil { remove(sessionID: sessionID) }
         case .postToolUse, .postToolUseFailure, .permissionDenied, .postToolBatch, .stop, .notification,
              .subagentStart, .subagentStop:
             break

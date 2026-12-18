@@ -51,14 +51,24 @@ struct FinishedSessionsTests {
     @Test("Activity in the session clears its notice", arguments: [HookEvent.userPromptSubmit, .permissionRequest, .elicitation, .stopFailure, .sessionEnd])
     func activityClears(event: HookEvent) {
         var feed = FinishedSessions(items: [FinishedSession(sessionID: "a", cwd: "/p")])
-        feed.handle(event, sessionID: "a")
+        feed.handle(event, sessionID: "a", agentID: nil)
+        #expect(feed.isEmpty)
+    }
+
+    @Test("A subagent's failure leaves the session's notice: only the main agent's ends it")
+    func subagentFailureKeeps() {
+        let update = FinishedSession(sessionID: "a", cwd: "/p", kind: .update(BackgroundWork(agents: 2)))
+        var feed = FinishedSessions(items: [update])
+        feed.handle(.stopFailure, sessionID: "a", agentID: "agent-1")
+        #expect(feed.items == [update])
+        feed.handle(.stopFailure, sessionID: "a", agentID: nil)
         #expect(feed.isEmpty)
     }
 
     @Test("Tool events do not clear a notice")
     func toolEventsKeep() {
         var feed = FinishedSessions(items: [FinishedSession(sessionID: "a", cwd: "/p")])
-        feed.handle(.postToolUse, sessionID: "a")
+        feed.handle(.postToolUse, sessionID: "a", agentID: nil)
         #expect(feed.count == 1)
     }
 
@@ -280,7 +290,7 @@ struct FinishedSessionsTests {
     func promptClearsUpdate() throws {
         var feed = FinishedSessions()
         feed.record(try #require(FinishedSession(stopPayload: Self.stop(tasks: "[\(Self.backgroundShell)]"))))
-        feed.handle(.userPromptSubmit, sessionID: "s1")
+        feed.handle(.userPromptSubmit, sessionID: "s1", agentID: nil)
         #expect(feed.isEmpty)
     }
 }

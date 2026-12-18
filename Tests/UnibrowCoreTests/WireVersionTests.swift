@@ -102,12 +102,12 @@ struct WireVersionTests {
             payload: Fixtures.payload(#"{"session_id":"s1","notification_type":"agent_needs_input","message":"m"}"#)
         ))
         var alerts = SessionAlerts(items: [waiting])
-        #expect(alerts.handle(event, sessionID: "s1") == nil)
+        #expect(alerts.handle(event, sessionID: "s1", agentID: nil).isEmpty)
         #expect(alerts.items.count == 1)
         #expect(SessionAlert(event: event, payload: payload) == nil)
 
         var finished = FinishedSessions(items: [FinishedSession(sessionID: "s1", cwd: "/p")])
-        finished.handle(event, sessionID: "s1")
+        finished.handle(event, sessionID: "s1", agentID: nil)
         #expect(finished.count == 1)
     }
 

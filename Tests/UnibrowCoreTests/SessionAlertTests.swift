@@ -73,14 +73,15 @@ struct SessionAlertTests {
         )
     }
 
-    @Test("One alert per session, newest first")
+    @Test("One alert per agent and kind, newest first: a waiting agent never takes a failure's place")
     func recordReplaces() {
         var alerts = SessionAlerts()
         alerts.record(alert("a"))
         alerts.record(alert("b"))
         alerts.record(alert("a", failure: false))
-        #expect(alerts.items.map(\.sessionID) == ["a", "b"])
-        #expect(alerts.items.first?.isFailure == false)
+        alerts.record(alert("a"))
+        #expect(alerts.items.map(\.sessionID) == ["a", "a", "b"])
+        #expect(alerts.items.map(\.isFailure) == [true, false, true])
     }
 
     @Test("The session moving on clears its alert", arguments: [
@@ -88,15 +89,15 @@ struct SessionAlertTests {
     ])
     func movingOnClears(event: HookEvent) {
         var alerts = SessionAlerts(items: [alert("a"), alert("b")])
-        #expect(alerts.handle(event, sessionID: "a")?.sessionID == "a")
+        #expect(alerts.handle(event, sessionID: "a", agentID: nil).map(\.sessionID) == ["a"])
         #expect(alerts.items.map(\.sessionID) == ["b"])
     }
 
     @Test("Tool activity clears a waiting agent, not a failure")
     func toolActivity() {
         var alerts = SessionAlerts(items: [alert("fail"), alert("wait", failure: false)])
-        #expect(alerts.handle(.postToolUse, sessionID: "fail") == nil)
-        #expect(alerts.handle(.postToolUse, sessionID: "wait")?.sessionID == "wait")
+        #expect(alerts.handle(.postToolUse, sessionID: "fail", agentID: nil).isEmpty)
+        #expect(alerts.handle(.postToolUse, sessionID: "wait", agentID: nil).map(\.sessionID) == ["wait"])
         #expect(alerts.items.map(\.sessionID) == ["fail"])
     }
 

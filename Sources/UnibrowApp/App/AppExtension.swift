@@ -116,10 +116,15 @@ public protocol NotchMirror: AnyObject {
     /// waits on, as the notch lists it; empty for a finished session.
     func recorded(_ notice: FinishedSession, rows: [RunningSubagents.Row])
 
-    /// An alert appeared; replaces the session's earlier one.
-    func recorded(_ alert: SessionAlert)
+    /// The session's alerts changed: `alerts` is every one it has now, newest first, at most one per agent and kind
+    /// (``SessionAlert/Key``); empty when none is left. Told after each change: a new alert, one the session's events
+    /// retired, one dismissed here or in the mirror, one expired. A mirror that keeps one notice per session merges
+    /// them; while any failure is left, the session's notice is a failure.
+    func alertsChanged(sessionID: String, alerts: [SessionAlert])
 
-    /// The session's notices of `kinds` are over: dismissed on the notch, or the session moved on.
+    /// The session's notices of `kinds` are over: dismissed on the notch, or the session moved on. Told for every
+    /// event that ends a kind, even when the notch had none of it, for a copy the mirror keeps longer. `.turnFailed`
+    /// and `.needsInput` come only when the session has no alert of that kind left.
     func retired(sessionID: String, kinds: Set<NoticeKind>)
 
     /// The notch was paused: nothing it showed stays.

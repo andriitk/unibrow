@@ -340,12 +340,12 @@ struct NotchInboxTests {
 
         try await rig.post(Self.event(.subagentStart))
         #expect(rig.inbox.finished.items.count == 1 && rig.inbox.alerts.items.count == 1)
-        #expect(rig.arrivals.last?.retiredFinished == nil && rig.arrivals.last?.retiredAlert == nil)
+        #expect(rig.arrivals.last?.retiredFinished == nil && rig.arrivals.last?.retiredAlerts.isEmpty == true)
 
         try await rig.post(Self.event(.userPromptSubmit))
         #expect(rig.inbox.finished.items.isEmpty && rig.inbox.alerts.items.isEmpty)
         #expect(rig.arrivals.last?.retiredFinished == notice)
-        #expect(rig.arrivals.last?.retiredAlert?.sessionID == "s1")
+        #expect(rig.arrivals.last?.retiredAlerts.map(\.sessionID) == ["s1"])
     }
 
     @Test("A subagent's request arrives with the task the inbox learned from the Agent call")

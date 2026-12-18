@@ -31,8 +31,11 @@ final class NotchInbox {
         let hookPID: pid_t?
         /// The "finished" or "update" notice this message took off the notch.
         fileprivate(set) var retiredFinished: FinishedSession?
-        /// The alert this message retired.
-        fileprivate(set) var retiredAlert: SessionAlert?
+        /// The alerts this message retired.
+        fileprivate(set) var retiredAlerts: [SessionAlert] = []
+        /// The alert this message added (a failed turn, an agent waiting for input), and whether the notch shows it.
+        fileprivate(set) var alert: SessionAlert?
+        fileprivate(set) var showsAlert = false
         /// The request this message added to the list.
         fileprivate(set) var request: PendingRequest?
     }
@@ -166,8 +169,13 @@ final class NotchInbox {
     }
 
     func dismiss(_ alert: SessionAlert) {
-        alerts.remove(sessionID: alert.sessionID)
-        mirror?.retired(sessionID: alert.sessionID, kinds: [NoticeKind(alert)])
+        dismiss([alert])
+    }
+
+    /// Dismisses these alerts, and only these: another agent's in the same session stays.
+    func dismiss(_ alerts: [SessionAlert]) {
+        for alert in alerts { self.alerts.remove(alert.key) }
+        alertsChanged(in: alerts.map(\.sessionID))
     }
 
     /// Dismisses every "finished" and "update" notice the notch shows. One it does not show was not seen here, so it
@@ -184,12 +192,22 @@ final class NotchInbox {
         return filter.contains(NoticeKind(notice))
     }
 
-    /// Adds an alert; replaces the session's earlier one. Returns whether the notch shows it.
+    /// Adds an alert; replaces the earlier one of the same agent and kind (``SessionAlert/Key``). Returns whether the
+    /// notch shows it.
     @discardableResult
     func record(_ alert: SessionAlert) -> Bool {
         alerts.record(alert)
-        mirror?.recorded(alert)
+        alertsChanged(in: [alert.sessionID])
         return filter.contains(NoticeKind(alert))
+    }
+
+    /// Tells the mirror what alerts each of `sessions` has now.
+    private func alertsChanged(in sessions: some Sequence<String>) {
+        guard let mirror else { return }
+        var told: Set<String> = []
+        for session in sessions where told.insert(session).inserted {
+            mirror.alertsChanged(sessionID: session, alerts: alerts.items(sessionID: session))
+        }
     }
 
     // MARK: - Server events
@@ -220,19 +238,30 @@ final class NotchInbox {
             if let sessionID = payload.sessionID {
                 // Any sign of life in a session retires its "finished" notice.
                 if let notice = finished.items.first(where: { $0.sessionID == sessionID }) {
-                    finished.handle(message.event, sessionID: sessionID)
+                    finished.handle(message.event, sessionID: sessionID, agentID: payload.agentID)
                     if finished.items.first(where: { $0.sessionID == sessionID }) == nil {
                         arrival.retiredFinished = notice
                     }
                 }
-                // The session moved on: its alert is stale.
-                arrival.retiredAlert = alerts.handle(message.event, sessionID: sessionID)
+                // The agent moved on: its alerts are stale (``SessionAlerts/handle(_:sessionID:agentID:)``).
+                arrival.retiredAlerts = alerts.handle(message.event, sessionID: sessionID, agentID: payload.agentID)
+                if !arrival.retiredAlerts.isEmpty { alertsChanged(in: [sessionID]) }
                 // Told for every such event, not only while the notch still shows a notice: a mirror may keep its
                 // copy longer than the notch does.
                 if let mirror {
-                    let retired = Self.kindsRetired(by: message.event)
+                    let retired = kindsRetired(by: message.event, sessionID: sessionID, agentID: payload.agentID)
                     if !retired.isEmpty { mirror.retired(sessionID: sessionID, kinds: retired) }
                 }
+            }
+            // Recorded here, at once and whatever requests are open: an alert of one agent says nothing about
+            // another's request, and an event that comes next must find it. Its host app is added later
+            // (``setHostPID(_:ofAlert:)``).
+            if accepting, var alert = SessionAlert(event: message.event, payload: payload) {
+                alert.branch = message.branch
+                alert.projectRoot = message.projectRoot
+                alert.startFolder = origins.folder(sessionID: alert.sessionID)
+                arrival.alert = alert
+                arrival.showsAlert = record(alert)
             }
             if message.event.expectsDecision {
                 arrival.request = enqueue(message, connection: id, accepting: accepting)
@@ -250,11 +279,16 @@ final class NotchInbox {
         queue.update(id: id) { $0.hostPID = pid }
     }
 
+    /// Records the terminal or IDE app an alert's session runs in.
+    func setHostPID(_ pid: Int32, ofAlert key: SessionAlert.Key) {
+        alerts.update(key) { $0.hostPID = pid }
+    }
+
     /// Removes whatever is too old at `date`.
     func sweep(now date: Date) {
         subagents.removeExpired(now: date)
         finished.removeExpired(now: date)
-        alerts.removeExpired(now: date)
+        alertsChanged(in: alerts.removeExpired(now: date).map(\.sessionID))
         for request in queue.removeExpired(now: date, maxAge: Self.maxRequestAge) {
             finish(request, .drop, reporting: .expired)
         }
@@ -312,8 +346,11 @@ final class NotchInbox {
         mirror?.answered(id, answer)
     }
 
-    /// Which notices `event` ends, by the notch's own rules applied to one sample of each kind.
-    private static func kindsRetired(by event: HookEvent) -> Set<NoticeKind> {
+    /// Which notices of `sessionID` `event`, fired by `agentID`, ends, by the notch's own rules applied to one sample
+    /// of each kind. An alert's sample is the main agent's, the only one events retire besides a waiting agent's; a
+    /// kind of alert counts as ended only when none of it is left in the session, so another agent's failure keeps
+    /// the session's red notice in the mirror.
+    private func kindsRetired(by event: HookEvent, sessionID: String, agentID: String?) -> Set<NoticeKind> {
         let session = "s"
         var kinds: Set<NoticeKind> = []
         let finishedSamples: [(NoticeKind, FinishedSession.Kind)] = [
@@ -321,16 +358,17 @@ final class NotchInbox {
         ]
         for (kind, sample) in finishedSamples {
             var finished = FinishedSessions(items: [FinishedSession(sessionID: session, cwd: "", kind: sample)])
-            finished.handle(event, sessionID: session)
+            finished.handle(event, sessionID: session, agentID: agentID)
             if finished.isEmpty { kinds.insert(kind) }
         }
         let samples: [(NoticeKind, SessionAlert.Kind)] = [
             (.turnFailed, .stopFailure(.other(""), details: nil)),
             (.needsInput, .needsInput(title: nil, message: "")),
         ]
-        for (kind, sample) in samples {
+        let left = Set(alerts.items(sessionID: sessionID).map(NoticeKind.init))
+        for (kind, sample) in samples where !left.contains(kind) {
             var alerts = SessionAlerts(items: [SessionAlert(sessionID: session, cwd: "", kind: sample)])
-            if alerts.handle(event, sessionID: session) != nil { kinds.insert(kind) }
+            if !alerts.handle(event, sessionID: session, agentID: agentID).isEmpty { kinds.insert(kind) }
         }
         return kinds
     }
@@ -415,10 +453,12 @@ extension NotchInbox: NotchMirrorEndpoint {
         {
             finished.remove(sessionID: sessionID)
         }
-        if let alert = alerts.items.first(where: { $0.sessionID == sessionID }),
-            NoticeKind.generation(of: alert.receivedAt) == generation
-        {
-            alerts.remove(sessionID: sessionID)
+        // The mirror shows a session's alerts as one notice of its newest one's generation: those it saw go, a newer
+        // one stays. It hears what is left.
+        let seen = alerts.items(sessionID: sessionID).filter { NoticeKind.generation(of: $0.receivedAt) <= generation }
+        if !seen.isEmpty {
+            for alert in seen { alerts.remove(alert.key) }
+            alertsChanged(in: [sessionID])
         }
         onNoticeDismissedElsewhere?()
     }

@@ -18,7 +18,8 @@ struct NotchMirrorTests {
         var notices: [FinishedSession] = []
         /// The rows that came with each of `notices`.
         var rows: [[RunningSubagents.Row]] = []
-        var alerts: [SessionAlert] = []
+        /// Every `alertsChanged`, in order.
+        var alertChanges: [(sessionID: String, alerts: [SessionAlert])] = []
         var retired: [(String, Set<NoticeKind>)] = []
         var retiredAllCount = 0
         var answers: [(UUID, MirrorAnswer)] = []
@@ -32,7 +33,24 @@ struct NotchMirrorTests {
             notices.append(notice)
             self.rows.append(rows)
         }
-        func recorded(_ alert: SessionAlert) { alerts.append(alert) }
+        func alertsChanged(sessionID: String, alerts: [SessionAlert]) { alertChanges.append((sessionID, alerts)) }
+
+        /// The alerts the mirror heard of, in the order they came: each one once, when it first showed up in a
+        /// session's list.
+        var alerts: [SessionAlert] {
+            var held: [String: [SessionAlert]] = [:]
+            var heard: [SessionAlert] = []
+            for (session, alerts) in alertChanges {
+                heard += alerts.reversed().filter { !(held[session] ?? []).contains($0) }
+                held[session] = alerts
+            }
+            return heard
+        }
+
+        /// What the mirror holds for `session` now.
+        func current(_ session: String) -> [SessionAlert] {
+            alertChanges.last { $0.sessionID == session }?.alerts ?? []
+        }
         func retired(sessionID: String, kinds: Set<NoticeKind>) { retired.append((sessionID, kinds)) }
         func retiredAll() { retiredAllCount += 1 }
         func answered(_ id: UUID, _ answer: MirrorAnswer) { answers.append((id, answer)) }
