@@ -200,8 +200,11 @@ Claude Code's own dialog.
 
 **Alerts.** A red row when a turn stops on an API error (rate limit,
 overload, sign-in, billing…), with the error details one click away, and an
-orange row when a background agent needs your input. Click to jump to the
-session; the row goes away once the session moves on.
+orange row when a background agent needs your input. When several agents of
+a session fail, one row says how many (**3 agents failed**) and unfolds to a
+line per agent. Click to jump to the session. A subagent's failure stays until
+you open or dismiss it, the session ends or 30 minutes pass; the main agent's
+goes away with your next prompt, and an orange row once the agent goes on.
 
 **Updates.** Claude Code ends a turn whenever Claude replies, also while
 background agents or background shells it started are still running. Such a

@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.0.1] - Unreleased
 
+### Fixed
+
+- Red notices pile up: when several agents of a session fail, the notch
+  shows one row, "3 agents failed", that unfolds to a line per agent, and the
+  strip counts each of them. Before, each failure replaced the last, and the
+  next thing the session did took the red row away, often within seconds.
+- A subagent's failure stays until you open or dismiss it, the session ends
+  or 30 minutes pass. The main agent's next turn, including the one Claude
+  Code starts by itself when a background agent ends, no longer takes it.
+  The main agent's own failure still ends with its next prompt.
+- A failure shows even while another agent's request waits, and an agent
+  waiting for input no longer replaces a red notice.
+- A subagent's failure no longer closes the main agent's requests, or the
+  session's update about the agents still working.
+
 ### Changed
 
 - On the iPhone, an update names every background task, not only how many there
