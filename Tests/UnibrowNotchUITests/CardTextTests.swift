@@ -71,6 +71,26 @@ struct CardTextTests {
         #expect(NotchArtwork.Slot.request(Requests.bash).hoverText == "Claude Code is waiting for your answer")
     }
 
+    /// The red row's drawing says whose failure it is: the session's own, one agent's, or several agents'.
+    @Test("A red row's drawing names the session, an agent or several agents")
+    func failureHoverLabels() {
+        func failure(agent: String?) -> SessionAlert {
+            var alert = SessionAlert(sessionID: "s1", cwd: "/p/shop", kind: .stopFailure(.rateLimit, details: nil))
+            alert.agentID = agent
+            return alert
+        }
+        let main = failure(agent: nil)
+        let first = failure(agent: "a")
+        let second = failure(agent: "b")
+        let agent = "An agent of this session stopped on an error"
+        typealias Slot = NotchArtwork.Slot
+        #expect(Slot(main).hoverText == "This session stopped on an error")
+        #expect(Slot(first).hoverText == agent)
+        #expect(Slot.hoverText(failures: [first]) == agent)
+        #expect(Slot.hoverText(failures: [second, first]) == "2 agents of this session stopped on errors")
+        #expect(Slot.hoverText(failures: [second, first, main]) == "3 agents of this session stopped on errors")
+    }
+
     @Test("Hovering a subagent's name shows its whole task with type and number")
     func subagentTask() {
         #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))

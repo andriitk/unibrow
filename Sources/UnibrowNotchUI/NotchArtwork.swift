@@ -42,10 +42,18 @@ public struct NotchArtwork {
             case .wing: nil
             case .request: "Claude Code is waiting for your answer"
             case .needsInput: "A background agent is waiting for your input"
-            case .failure: "This session stopped on an error"
+            case .failure(let alert) where alert.agentID == nil: "This session stopped on an error"
+            case .failure: "An agent of this session stopped on an error"
             case .finished: "Claude Code finished its turn"
             case .update: "Claude Code replied; work still runs in the background"
             }
+        }
+
+        /// The hover label of a session's failures in one row ("3 agents failed"): one failure is labelled as
+        /// itself, several as that many agents.
+        static func hoverText(failures: [SessionAlert]) -> String? {
+            guard failures.count > 1 else { return failures.first.flatMap { Slot.failure($0).hoverText } }
+            return "\(failures.count) agents of this session stopped on errors"
         }
     }
 
@@ -97,10 +105,12 @@ extension NotchHost {
 /// A row's leading mark: the artwork's drawing for `slot`.
 struct RowMark: View {
     let slot: NotchArtwork.Slot
+    /// The hover label; the slot's own when `nil`.
+    var hoverText: String?
     @Environment(\.notchArtwork) private var artwork
 
     var body: some View {
-        if let text = slot.hoverText {
+        if let text = hoverText ?? slot.hoverText {
             drawing.hoverLabel(text)
         } else {
             drawing

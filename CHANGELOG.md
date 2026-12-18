@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows
   waiting for input no longer replaces a red notice.
 - A subagent's failure no longer closes the main agent's requests, or the
   session's update about the agents still working.
+- Hovering a red row's drawing says whose failure it is: "An agent of this
+  session stopped on an error" for a subagent, "3 agents of this session
+  stopped on errors" for the row that holds several. Before, every red row
+  said the session stopped.
 
 ### Changed
 

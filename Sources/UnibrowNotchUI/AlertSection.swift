@@ -83,7 +83,7 @@ struct FailedAgentsRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            RowMark(slot: NotchArtwork.Slot(newest))
+            RowMark(slot: NotchArtwork.Slot(newest), hoverText: NotchArtwork.Slot.hoverText(failures: alerts))
                 .padding(.top, 2)
 
             VStack(alignment: .leading, spacing: 4) {
