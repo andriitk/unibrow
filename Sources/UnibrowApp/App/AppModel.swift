@@ -194,6 +194,8 @@ final class AppModel: NotchHost {
         static let windowFocusHintDismissed = "windowFocusHintDismissed"
         /// The one-time offer to connect Claude Code was shown (the stored name is older than the offer's wording).
         static let offeredConnect = "offeredPlugin"
+        /// A version that connects again after `brew upgrade` (``HomebrewReconnect``) has started on this Mac.
+        static let startedWithHomebrewReconnect = "startedWithHomebrewReconnect"
         /// The one-time note that Claude Code was not found was shown.
         static let toldClaudeNotFound = "toldClaudeNotFound"
         /// The other copies of the app the user was last asked about.
@@ -246,6 +248,9 @@ final class AppModel: NotchHost {
         defer { appExtension?.start() }
         if let mirror = appExtension?.mirror { inbox.connect(mirror) }
         hookStatus = HookLinker.link()
+        asksToConnectAgain = !defaults.bool(forKey: Keys.startedWithHomebrewReconnect)
+        defaults.set(true, forKey: Keys.startedWithHomebrewReconnect)
+        reconnectAfterHomebrew()
         hooksConnected = ClaudeHooks.isConnected(file: Self.claudeSettings)
         refreshActivity()
         projects.refresh()
@@ -407,14 +412,16 @@ final class AppModel: NotchHost {
     /// to connect opens by itself, once; "Not Now" leaves the menu's Connect item. A Mac without Claude Code gets a
     /// note instead, once, and nothing is written (``ClaudeSetup``).
     private func offerSetupIfDue() async {
-        let shown = ClaudeSetup.Shown(
-            connectOffer: defaults.bool(forKey: Keys.offeredConnect),
-            claudeNotFound: defaults.bool(forKey: Keys.toldClaudeNotFound))
+        let shown = ClaudeSetup.shown(
+            offeredConnect: defaults.bool(forKey: Keys.offeredConnect),
+            toldClaudeNotFound: defaults.bool(forKey: Keys.toldClaudeNotFound),
+            firstStartWithReconnect: asksToConnectAgain)
         switch ClaudeSetup.offer(status: pluginStatus, hooksConnected: hooksConnected, shown: shown) {
         case .none:
             return
         case .connect:
             defaults.set(true, forKey: Keys.offeredConnect)
+            asksToConnectAgain = false
             let file = (Self.claudeSettings.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
             let choice = await dialogs.present(AppDialogs.connectOffer(settingsFile: file, cutout: NotchGeometry.preferredCutout()), id: AppDialogs.ID.setup)
             if choice == .primary { connectClaude() }
@@ -467,9 +474,15 @@ final class AppModel: NotchHost {
         }
     }
 
+    /// The first start of this version after an older one: the offer to connect may be made once more
+    /// (``ClaudeSetup/shown(offeredConnect:toldClaudeNotFound:firstStartWithReconnect:)``), until it is made or the
+    /// user connects or disconnects.
+    @ObservationIgnored private var asksToConnectAgain = false
+
     /// Writes the hooks into Claude Code's settings. Sessions started after this show their prompts in the notch.
     /// Does nothing on a Mac without Claude Code: no file, no folder (``ClaudeSetup/mayConnect(status:)``).
     func connectClaude() {
+        asksToConnectAgain = false
         guard ClaudeSetup.mayConnect(status: pluginStatus) else { return }
         let problem = ClaudeHooks.connect(file: Self.claudeSettings)
         connectionProblem = problem?.text
@@ -481,8 +494,26 @@ final class AppModel: NotchHost {
         }
     }
 
+    /// Homebrew's uninstall step, which it runs on every upgrade too, took the hooks out and left a note
+    /// (``HomebrewReconnect``): this start puts them back. A failure shows in the menu.
+    private func reconnectAfterHomebrew() {
+        let outcome = HomebrewReconnect.reconnect(
+            settingsFile: Self.claudeSettings, supportDirectory: Paths.supportDirectory())
+        switch outcome {
+        case .nothing:
+            break
+        case .reconnected:
+            logger.info("Connected to Claude Code again after Homebrew's upgrade")
+        case .failed(let problem):
+            connectionProblem = problem.text
+            logger.error("Could not connect again after Homebrew's upgrade: \(problem.text, privacy: .public)")
+        }
+    }
+
     /// `announcingProblem: false` when the app disconnects on its own: a failure then shows in the menu only.
     func disconnectClaude(announcingProblem: Bool = true) {
+        asksToConnectAgain = false
+        HomebrewReconnect.removeNote(supportDirectory: Paths.supportDirectory())
         let problem = ClaudeHooks.disconnect(file: Self.claudeSettings)
         connectionProblem = problem?.text
         hooksConnected = ClaudeHooks.isConnected(file: Self.claudeSettings)
@@ -654,15 +685,16 @@ final class AppModel: NotchHost {
         clearPeek(ifShowing: notice)
     }
 
-    /// Opens the session an alert is about and clears the alert.
-    func open(_ alert: SessionAlert) {
+    /// Opens the session the alerts are about (all of one session, from one row) and clears them.
+    func open(_ alerts: [SessionAlert]) {
+        guard let alert = alerts.first(where: { $0.hostPID != nil }) ?? alerts.first else { return }
         bringToFront(hostPID: alert.hostPID, projectRoot: alert.projectRoot, cwd: alert.cwd)
-        dismiss(alert)
+        dismiss(alerts)
     }
 
-    func dismiss(_ alert: SessionAlert) {
-        inbox.dismiss(alert)
-        clearPeek(ifShowing: alert)
+    func dismiss(_ alerts: [SessionAlert]) {
+        inbox.dismiss(alerts)
+        for alert in alerts { clearPeek(ifShowing: alert) }
     }
 
     /// Hands every waiting request back to the terminal and clears the notch.
@@ -745,12 +777,12 @@ final class AppModel: NotchHost {
         notePluginWorks()
         let message = arrival.message
         if let notice = arrival.retiredFinished { clearPeek(ifShowing: notice) }
-        if let alert = arrival.retiredAlert { clearPeek(ifShowing: alert) }
+        for alert in arrival.retiredAlerts { clearPeek(ifShowing: alert) }
         if message.event == .stop {
             recordFinished(arrival.payload, message: message, hookPID: arrival.hookPID)
         }
-        if let alert = SessionAlert(event: message.event, payload: arrival.payload) {
-            recordAlert(alert, message: message, hookPID: arrival.hookPID)
+        if let alert = arrival.alert {
+            announce(alert, shown: arrival.showsAlert, message: message, hookPID: arrival.hookPID)
         }
         if let request = arrival.request {
             if playsSound { soundPlayer.play(sound) }
@@ -783,21 +815,17 @@ final class AppModel: NotchHost {
         }
     }
 
-    private func recordAlert(_ alert: SessionAlert, message: HookMessage, hookPID: pid_t?) {
-        guard !isPaused else { return }
-        var alert = alert
-        alert.branch = message.branch
-        alert.projectRoot = message.projectRoot
-        alert.startFolder = inbox.origins.folder(sessionID: alert.sessionID)
+    /// The inbox recorded `alert` already; this adds its host app, then its sound and peek.
+    private func announce(_ alert: SessionAlert, shown: Bool, message: HookMessage, hookPID: pid_t?) {
         Task {
-            let app = await Self.hostApp(for: message, hookPID: hookPID)
-            alert.hostPID = app?.processIdentifier
-            // Paused, or the session moved on, while the host app was looked up.
-            guard !isPaused, !queue.requests.contains(where: { $0.sessionID == alert.sessionID }) else { return }
-            // A kind the notch does not show makes no sound either.
-            guard inbox.record(alert) else { return }
+            if let app = await Self.hostApp(for: message, hookPID: hookPID) {
+                inbox.setHostPID(app.processIdentifier, ofAlert: alert.key)
+            }
+            // A kind the notch does not show makes no sound either. Paused, or the alert retired, while the host app
+            // was looked up: nothing to announce.
+            guard shown, !isPaused, let current = inbox.alerts.items.first(where: { $0.key == alert.key }) else { return }
             if playsSound { soundPlayer.play(sound) }
-            showPeek(.alert(alert))
+            showPeek(.alert(current))
         }
     }
 
@@ -822,7 +850,7 @@ final class AppModel: NotchHost {
 
     private func dropStaleNoticePeek() {
         if case .finished(let notice) = peek, !finished.items.contains(notice) { peek = nil }
-        if case .alert(let alert) = peek, !alerts.items.contains(alert) { peek = nil }
+        if case .alert(let alert) = peek, !alerts.items.contains(where: { $0.key == alert.key }) { peek = nil }
     }
 
     // MARK: - Peek
@@ -848,7 +876,7 @@ final class AppModel: NotchHost {
     }
 
     private func clearPeek(ifShowing alert: SessionAlert) {
-        if case .alert(let shown) = peek, shown.sessionID == alert.sessionID { peek = nil }
+        if case .alert(let shown) = peek, shown.key == alert.key { peek = nil }
     }
 
     private func clearPeek(ifShowing notice: FinishedSession) {

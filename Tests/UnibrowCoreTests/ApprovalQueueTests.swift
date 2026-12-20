@@ -86,6 +86,18 @@ struct ApprovalQueueTests {
         #expect(queue.requests.map(\.id) == [sub.id])
     }
 
+    @Test("A subagent's failure takes only its own requests; the main agent's and other subagents' wait on")
+    func subagentFailureKeepsOthers() throws {
+        let main = Fixtures.request(session: "s1", tool: "Edit")
+        let failed = try #require(PendingRequest(payload: Self.subagentRequest(agent: "a1", command: "touch a.txt")))
+        let other = try #require(PendingRequest(payload: Self.subagentRequest(agent: "a2", command: "touch b.txt")))
+        var queue = ApprovalQueue(requests: [main, failed, other])
+        let failure = Fixtures.payload(#"{"session_id":"s1","agent_id":"a1","error":"rate_limit"}"#)
+
+        #expect(queue.resolve(after: .stopFailure, payload: failure).map(\.id) == [failed.id])
+        #expect(queue.requests.map(\.id) == [main.id, other.id])
+    }
+
     @Test("Two subagents of one session wait on two cards; each one's end takes only its own")
     func subagentStopClearsOnlyThatAgent() throws {
         let first = try #require(PendingRequest(payload: Self.subagentRequest(agent: "a1", command: "touch a.txt")))

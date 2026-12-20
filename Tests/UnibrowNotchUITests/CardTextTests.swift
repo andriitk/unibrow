@@ -71,6 +71,26 @@ struct CardTextTests {
         #expect(NotchArtwork.Slot.request(Requests.bash).hoverText == "Claude Code is waiting for your answer")
     }
 
+    /// The red row's drawing says whose failure it is: the session's own, one agent's, or several agents'.
+    @Test("A red row's drawing names the session, an agent or several agents")
+    func failureHoverLabels() {
+        func failure(agent: String?) -> SessionAlert {
+            var alert = SessionAlert(sessionID: "s1", cwd: "/p/shop", kind: .stopFailure(.rateLimit, details: nil))
+            alert.agentID = agent
+            return alert
+        }
+        let main = failure(agent: nil)
+        let first = failure(agent: "a")
+        let second = failure(agent: "b")
+        let agent = "An agent of this session stopped on an error"
+        typealias Slot = NotchArtwork.Slot
+        #expect(Slot(main).hoverText == "This session stopped on an error")
+        #expect(Slot(first).hoverText == agent)
+        #expect(Slot.hoverText(failures: [first]) == agent)
+        #expect(Slot.hoverText(failures: [second, first]) == "2 agents of this session stopped on errors")
+        #expect(Slot.hoverText(failures: [second, first, main]) == "3 agents of this session stopped on errors")
+    }
+
     @Test("Hovering a subagent's name shows its whole task with type and number")
     func subagentTask() {
         #expect(SubagentAttribution.task(.init(type: "Explore", number: 2, description: "Notch test subagent 2"))
@@ -191,6 +211,46 @@ struct CardTextTests {
         let tiff = try #require(renderer.nsImage?.tiffRepresentation)
         let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
         try png.write(to: folder.appending(path: "46-session-rows.png"))
+    }
+
+    /// With `UNIBROW_DIALOG_SHOTS` set to a folder, a session whose three agents failed is drawn there: its one row,
+    /// folded and unfolded, under a waiting agent of another session.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] != nil))
+    func drawFailedAgents() throws {
+        let folder = URL(filePath: ProcessInfo.processInfo.environment["UNIBROW_DIALOG_SHOTS"] ?? "")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let host = RecordingHost()
+        for (id, description) in [("a", "Audit the notch"), ("b", "Write release notes")] {
+            host.subagents.handle(.subagentStart, payload: Requests.payload(
+                #"{"session_id":"c4dd0000","agent_id":"\#(id)","agent_type":"general-purpose"}"#))
+            host.subagents.handle(.postToolUse, payload: Requests.payload(
+                #"{"session_id":"c4dd0000","tool_name":"Agent","tool_response":{"agentId":"\#(id)","description":"\#(description)"}}"#))
+        }
+        let failures: [(String?, StopFailureKind)] = [(nil, .overloaded), ("b", .rateLimit), ("a", .rateLimit)]
+        for (agent, kind) in failures {
+            var alert = SessionAlert(sessionID: "c4dd0000", cwd: "/p/unibrow", kind: .stopFailure(kind, details: nil))
+            alert.agentID = agent
+            alert.agentType = agent.map { _ in "general-purpose" }
+            alert.branch = "main"
+            host.alerts.record(alert)
+        }
+        host.alerts.record(SessionAlert(sessionID: "e1cc0000", cwd: "/p/notes", kind: .needsInput(title: nil, message: "Which clip?")))
+        let failed = host.alerts.items(sessionID: "c4dd0000")
+        let label = { (alert: SessionAlert) in
+            host.subagents.label(sessionID: alert.sessionID, agentID: alert.agentID, agentType: alert.agentType)
+        }
+        let view = VStack(alignment: .leading, spacing: 14) {
+            AlertSection(model: host)
+            FailedAgentsRow(alerts: failed, agents: nil, label: label, expanded: true, onOpen: { _ in }, onDismiss: { _ in })
+        }
+        .frame(width: 440)
+        .padding(16)
+        .background(Color.black)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let tiff = try #require(renderer.nsImage?.tiffRepresentation)
+        let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+        try png.write(to: folder.appending(path: "47-failed-agents.png"))
     }
 
     @Test("Show full … names what the tool would change")

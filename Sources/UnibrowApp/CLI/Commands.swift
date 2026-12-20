@@ -193,10 +193,14 @@ enum Commands {
         return ExitCode.success
     }
 
-    /// Never looks for Claude Code and never asks: Homebrew's uninstall runs it, whatever is installed.
+    /// Never looks for Claude Code and never asks: Homebrew's uninstall runs it, whatever is installed. Homebrew runs
+    /// that step on upgrades too, so then it leaves a note for the app's next start to connect again
+    /// (``HomebrewReconnect``). The user's own disconnect removes such a note.
     static func disconnect(_ context: CommandContext) -> Int32 {
         let console = context.console
         let file = context.shown(context.settingsFile)
+        let byHomebrew = HomebrewReconnect.isRunByHomebrew(environment: context.environment)
+        if !byHomebrew { HomebrewReconnect.removeNote(supportDirectory: context.supportDirectory) }
         guard ClaudeHooks.isConnected(file: context.settingsFile) else {
             console.finish("Not connected to Claude Code: no hooks of Unibrow in \(file). Nothing changed.", mark: .skipped)
             return ExitCode.success
@@ -205,6 +209,16 @@ enum Commands {
         if let problem = ClaudeHooks.disconnect(file: context.settingsFile) {
             console.problem(text(of: problem, context))
             return ExitCode.failure
+        }
+        if byHomebrew {
+            if let reason = HomebrewReconnect.leaveNote(
+                settingsFile: context.settingsFile, supportDirectory: context.supportDirectory)
+            {
+                console.mark(.fact, "Could not leave the note to connect again after an upgrade: \(reason)")
+            } else {
+                console.mark(
+                    .fact, "Homebrew runs this on upgrades too: Unibrow connects again when it starts next.")
+            }
         }
         tellApp(context)
         console.finish("Disconnected from Claude Code: Unibrow's hooks are out of \(file).")

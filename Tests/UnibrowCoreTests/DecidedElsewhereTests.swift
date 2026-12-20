@@ -189,9 +189,9 @@ struct DecidedElsewhereTests {
             payload: Fixtures.payload(#"{"session_id":"s1","error":"rate_limit"}"#)
         ))
         var alerts = SessionAlerts(items: [failure])
-        #expect(alerts.handle(.postToolBatch, sessionID: "s1") == nil)
+        #expect(alerts.handle(.postToolBatch, sessionID: "s1", agentID: nil).isEmpty)
         var finished = FinishedSessions(items: [FinishedSession(sessionID: "s1", cwd: "/p")])
-        finished.handle(.postToolBatch, sessionID: "s1")
+        finished.handle(.postToolBatch, sessionID: "s1", agentID: nil)
         #expect(finished.count == 1)
     }
 }

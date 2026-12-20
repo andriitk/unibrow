@@ -216,8 +216,11 @@ Claude Code's own dialog.
 
 **Alerts.** A red row when a turn stops on an API error (rate limit,
 overload, sign-in, billing…), with the error details one click away, and an
-orange row when a background agent needs your input. Click to jump to the
-session; the row goes away once the session moves on.
+orange row when a background agent needs your input. When several agents of
+a session fail, one row says how many (**3 agents failed**) and unfolds to a
+line per agent. Click to jump to the session. A subagent's failure stays until
+you open or dismiss it, the session ends or 30 minutes pass; the main agent's
+goes away with your next prompt, and an orange row once the agent goes on.
 
 **Updates.** Claude Code ends a turn whenever Claude replies, also while
 background agents or background shells it started are still running. Such a
@@ -471,9 +474,9 @@ signed by the same developer as the app you run and be accepted by macOS
 (notarized); otherwise nothing changes.
 
 From a terminal, `unibrow update` does the same: it checks, installs and, if
-Unibrow was running, restarts it. Prefer it to `brew upgrade --cask unibrow`:
-Homebrew runs the cask's uninstall step on an upgrade, which disconnects
-Claude Code; after a Homebrew upgrade run `unibrow connect` again.
+Unibrow was running, restarts it. `brew upgrade --cask unibrow` works too:
+Homebrew runs the cask's uninstall step on an upgrade, which takes the hooks
+out, and Unibrow connects again when it starts (Homebrew reopens it).
 
 **Uninstall.** `unibrow uninstall` (or **Uninstall Unibrow…** in the menu)
 removes everything Unibrow keeps: its hooks in Claude Code's settings, its

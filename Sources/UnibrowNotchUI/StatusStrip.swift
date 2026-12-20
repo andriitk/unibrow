@@ -55,10 +55,11 @@ extension NotchStatus {
 
 extension NotchHost {
     /// How many of each kind the island holds: requests and agents waiting
-    /// for input need you, failed sessions failed, finished sessions
+    /// for input need you, failed agents failed, finished sessions
     /// finished, and working is what the updates' blue lines count, agents
     /// and background tasks summed, so "3 working" matches "2 agents still
-    /// working" plus "1 agent still working".
+    /// working" plus "1 agent still working". Failed counts agents for the
+    /// same reason: "3 failed" matches the row "3 agents failed".
     public var statusCounts: [NotchStatus: Int] {
         let failed = alerts.items.filter(\.isFailure).count
         return [

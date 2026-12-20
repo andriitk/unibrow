@@ -16,7 +16,10 @@ struct NotchMirrorTests {
         var opened: [(request: PendingRequest, deliver: @MainActor (Decision) -> Bool)] = []
         var closed: [(UUID, MirrorClose)] = []
         var notices: [FinishedSession] = []
-        var alerts: [SessionAlert] = []
+        /// The rows that came with each of `notices`.
+        var rows: [[RunningSubagents.Row]] = []
+        /// Every `alertsChanged`, in order.
+        var alertChanges: [(sessionID: String, alerts: [SessionAlert])] = []
         var retired: [(String, Set<NoticeKind>)] = []
         var retiredAllCount = 0
         var answers: [(UUID, MirrorAnswer)] = []
@@ -26,8 +29,28 @@ struct NotchMirrorTests {
             opened.append((request, deliver))
         }
         func closed(_ id: UUID, _ how: MirrorClose) { closed.append((id, how)) }
-        func recorded(_ notice: FinishedSession) { notices.append(notice) }
-        func recorded(_ alert: SessionAlert) { alerts.append(alert) }
+        func recorded(_ notice: FinishedSession, rows: [RunningSubagents.Row]) {
+            notices.append(notice)
+            self.rows.append(rows)
+        }
+        func alertsChanged(sessionID: String, alerts: [SessionAlert]) { alertChanges.append((sessionID, alerts)) }
+
+        /// The alerts the mirror heard of, in the order they came: each one once, when it first showed up in a
+        /// session's list.
+        var alerts: [SessionAlert] {
+            var held: [String: [SessionAlert]] = [:]
+            var heard: [SessionAlert] = []
+            for (session, alerts) in alertChanges {
+                heard += alerts.reversed().filter { !(held[session] ?? []).contains($0) }
+                held[session] = alerts
+            }
+            return heard
+        }
+
+        /// What the mirror holds for `session` now.
+        func current(_ session: String) -> [SessionAlert] {
+            alertChanges.last { $0.sessionID == session }?.alerts ?? []
+        }
         func retired(sessionID: String, kinds: Set<NoticeKind>) { retired.append((sessionID, kinds)) }
         func retiredAll() { retiredAllCount += 1 }
         func answered(_ id: UUID, _ answer: MirrorAnswer) { answers.append((id, answer)) }
@@ -130,6 +153,32 @@ struct NotchMirrorTests {
 
         rig.inbox.stepAside()
         #expect(mirror.retiredAllCount == 1)
+    }
+
+    @Test("An update reaches the mirror with the notch's rows, once; a finished session has none")
+    func updateRows() async throws {
+        let (rig, mirror) = try Self.rig()
+        defer { rig.tearDown() }
+        try await rig.post(NotchInboxTests.event(
+            .subagentStart, extra: ["agent_id": .string("a1"), "agent_type": .string("Explore")]))
+        let running = HookPayload(raw: .object([
+            "session_id": .string("s1"), "cwd": .string("/tmp/repo"),
+            "background_tasks": .array([
+                .object(["id": .string("a1"), "type": .string("subagent"), "agent_type": .string("Explore")]),
+                .object([
+                    "id": .string("b1"), "type": .string("shell"), "description": .string("Wait for CI"),
+                    "command": .string("gh run watch"),
+                ]),
+            ]),
+        ]))
+        let update = try #require(FinishedSession(stopPayload: running, subagents: rig.inbox.subagents))
+        rig.inbox.record(update)
+        #expect(mirror.rows == [rig.inbox.subagents.rows(for: update)])
+        #expect(mirror.rows.last?.map(\.kind) == [.agent, .task])
+
+        rig.inbox.record(try #require(
+            FinishedSession(stopPayload: HookPayload(raw: NotchInboxTests.event(.stop).payload))))
+        #expect(mirror.notices.count == 2 && mirror.rows.last?.isEmpty == true)
     }
 
     @Test("A dismissal in the mirror removes only the generation it saw")

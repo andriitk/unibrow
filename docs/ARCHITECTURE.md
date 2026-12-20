@@ -73,6 +73,15 @@ and exits with 4 (1 is a failed write, 3 is `status` answering "not
 connected"). `disconnect` never looks for Claude Code, so Homebrew's
 uninstall is unaffected.
 
+**Homebrew upgrades.** Homebrew runs the cask's uninstall step, `disconnect`,
+on every upgrade and reinstall too, and the step cannot tell which it runs
+for. Run by Homebrew, `disconnect` leaves a note (`HomebrewReconnect`), and
+the app's next start takes it and connects the same settings file again; an
+app that was removed never starts. The decision is the running binary's, so it
+also holds under a cask written before it. A version from before 1.0.1 left
+no note: the first start of 1.0.1 or later offers to connect once more when
+the hooks are out (`ClaudeSetup.shown`).
+
 ## Self-update
 
 Once a day (`UpdateCheck.isAutomaticCheckDue`, the last answer's time in
@@ -466,12 +475,37 @@ sound.
 `SessionAlert` covers what needs the user without a request to answer:
 `StopFailure` (the error type mapped to a readable title and a hint, the
 escaped `error_details` and API error text behind **Details**) and
-`agent_needs_input` notifications. One alert per session; a new one replaces
-the old. It goes away when the user opens or dismisses it, when the session
-moves on (`UserPromptSubmit`, `Stop`, `SessionEnd`, a new request; tool
-activity also clears an "agent needs input" alert), or after 30 minutes.
-Pause hides alerts like everything else. They play the request sound when
-sounds are on.
+`agent_needs_input` notifications. A subagent's hooks carry its session's
+`session_id` and its own `agent_id`, so an alert's key is the session, the
+agent (`nil` for the main agent) and whether it is a failure
+(`SessionAlert.Key`): three subagents that fail are three alerts, and a
+waiting agent never takes a failure's place. A new alert replaces only the
+one with its key; a session keeps at most 8.
+
+How each one ends:
+
+- A **subagent's failure**: when the user opens or dismisses it (on the notch
+  or in a mirror), at `SessionEnd`, or after 30 minutes. Nothing else: the
+  main agent's turns say nothing about whether the user saw it, and Claude
+  Code starts one by itself (`UserPromptSubmit`, then `Stop`) each time a
+  background subagent ends, the failed one included.
+- The **main agent's failure**: as above, and when the main agent itself
+  moves on: its `UserPromptSubmit`, `Stop` or a request of its own. Another
+  agent's events never end it.
+- An **agent waiting for input**: when the session moves on in any way
+  (`UserPromptSubmit`, `Stop`, `SessionEnd`, a new request, tool activity),
+  or the same ways as a failure.
+
+A subagent's `StopFailure` ends only that agent's own requests, and leaves
+the session's finished or update notice alone. `NotchInbox.receive` records
+an alert at once, whatever requests are open; the model then looks up the
+session's app (`setHostPID(_:ofAlert:)`), plays the sound and shows the peek.
+
+The notch shows a session's failures as one row, "3 agents failed" with
+their reasons, which unfolds to a line per agent with its own open and
+dismiss (`SessionAlerts.rows`); the row's own open and dismiss take them all.
+The strip's "failed" counts agents, as "working" does. Pause hides alerts
+like everything else. They play the request sound when sounds are on.
 
 ## Which notices show
 
@@ -799,7 +833,13 @@ app running) and of `logs`, and whether `update` may install.
 
 A `NotchMirror` is told about every request (`opened`, with a `deliver`
 closure) and how it ended without the mirror (`closed`, with a
-`MirrorClose`), and about notices (`recorded`, `retired`, `retiredAll`). Its
+`MirrorClose`), and about notices (`recorded`, `retired`, `retiredAll`). A
+session's alerts come as one list after every change (`alertsChanged`: every
+alert the session has now, empty when none is left), so a mirror that keeps
+one notice per session merges them; `retired` names `.turnFailed` or
+`.needsInput` only when none of that kind is left. An
+update comes with the rows the notch lists for it (`RunningSubagents.Row`); a
+mirror takes a task's `purpose`, which is never its command. The mirror's
 answer counts only when it is first: `NotchInbox` takes a request off the
 list in one place, so the notch, the hook going away, the tool ending and
 the mirror can never all answer. Through `NotchMirrorEndpoint` the mirror may

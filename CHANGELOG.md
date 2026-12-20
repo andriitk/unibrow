@@ -4,6 +4,39 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - Unreleased
+
+### Fixed
+
+- Red notices pile up: when several agents of a session fail, the notch
+  shows one row, "3 agents failed", that unfolds to a line per agent, and the
+  strip counts each of them. Before, each failure replaced the last, and the
+  next thing the session did took the red row away, often within seconds.
+- A subagent's failure stays until you open or dismiss it, the session ends
+  or 30 minutes pass. The main agent's next turn, including the one Claude
+  Code starts by itself when a background agent ends, no longer takes it.
+  The main agent's own failure still ends with its next prompt.
+- A failure shows even while another agent's request waits, and an agent
+  waiting for input no longer replaces a red notice.
+- A subagent's failure no longer closes the main agent's requests, or the
+  session's update about the agents still working.
+- `brew upgrade --cask unibrow` no longer leaves Unibrow disconnected from
+  Claude Code. Homebrew runs the cask's uninstall step on upgrades too, and
+  that step takes the hooks out; run by Homebrew, it now leaves a note, and
+  Unibrow connects again when it starts. Your own Disconnect stays as it is.
+  Coming from 1.0.0 with Homebrew, the first start offers to connect once
+  more, since 1.0.0 left no note.
+- Hovering a red row's drawing says whose failure it is: "An agent of this
+  session stopped on an error" for a subagent, "3 agents of this session
+  stopped on errors" for the row that holds several. Before, every red row
+  said the session stopped.
+
+### Changed
+
+- On the iPhone, an update names every background task, not only how many there
+  are, and says how long each agent and task has been running, as the notch
+  does. It needs Unibrow 1.0.1 on the host and on the iPhone.
+
 ## [1.0.0] - 2026-12-18
 
 Unibrow comes to the iPhone.

@@ -20,6 +20,14 @@ enum ClaudeSetup {
         var claudeNotFound = false
     }
 
+    /// What was shown, from what is stored. Until 1.0.1 nothing put the hooks back after `brew upgrade` took them out
+    /// (``HomebrewReconnect``), and the offer had been made already, so the upgraded app stayed disconnected without
+    /// a word. On the first start of a version that puts them back the offer counts as not made: a Mac that is not
+    /// connected is asked once more.
+    static func shown(offeredConnect: Bool, toldClaudeNotFound: Bool, firstStartWithReconnect: Bool) -> Shown {
+        Shown(connectOffer: offeredConnect && !firstStartWithReconnect, claudeNotFound: toldClaudeNotFound)
+    }
+
     static func offer(status: ClaudePlugin.Status, hooksConnected: Bool, shown: Shown) -> Offer {
         // Connected: the hooks are there and may well work (the check sees only the login shell's PATH).
         guard !hooksConnected else { return .none }

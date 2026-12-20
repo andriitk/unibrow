@@ -109,11 +109,27 @@ struct RunningSubagentsTests {
         #expect(rows.map(\.name) == ["designer", "Bash", "Bash", "monitor"])
         #expect(rows.map(\.description) == [nil, "Wait two minutes", "tail -f log", "watch the deploy"])
         #expect(rows[1].command == "sleep 120")
+        // Without a description the row shows the command; its purpose stays unknown.
+        #expect(rows.map(\.purpose) == [nil, "Wait two minutes", nil, "watch the deploy"])
         #expect(rows[1].startedAt == start + 3)
         #expect(rows[2].startedAt == nil)
         let allRunning = rows.allSatisfy { $0.isRunning }
         #expect(allRunning)
         #expect(notice.backgroundWork?.total == rows.count)
+    }
+
+    @Test("A task's purpose is never its command, also not the first line of it", arguments: [
+        (#""description":"make test","command":"make test""#, nil),
+        (#""description":"export TOKEN=x\nmake test","command":"export TOKEN=x\nmake test""#, nil),
+        (#""command":"make test""#, nil),
+        (#""description":"Run the tests","command":"make test""#, "Run the tests"),
+        (#""description":"Run the tests""#, "Run the tests"),
+    ] as [(String, String?)])
+    func taskPurpose(fields: String, purpose: String?) throws {
+        let stop = try HookPayload(data: Data(
+            #"{"session_id":"s1","cwd":"/p","hook_event_name":"Stop","background_tasks":[{"id":"b1","type":"shell",\#(fields)}]}"#.utf8))
+        let rows = RunningSubagents().rows(for: try #require(FinishedSession(stopPayload: stop)))
+        #expect(rows.map(\.purpose) == [purpose])
     }
 
     @Test("A card names the subagent's type; a number appears once a second of that type starts")

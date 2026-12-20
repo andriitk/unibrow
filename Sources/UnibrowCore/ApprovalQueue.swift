@@ -230,6 +230,11 @@ public struct ApprovalQueue: Sendable, Equatable {
                 return resolve(call, sessionID: sessionID, agentID: payload.agentID)
             }
 
+        case .stopFailure where payload.agentID != nil:
+            // A subagent failed: nothing it asked can still be waiting. The
+            // main agent's requests, and other subagents', can.
+            return removeAll { $0.sessionID == sessionID && $0.agentID == payload.agentID }
+
         case .userPromptSubmit, .stop, .stopFailure:
             // The main agent's turn is over (or a new one started): nothing
             // the main agent asked can still be waiting. A subagent's request

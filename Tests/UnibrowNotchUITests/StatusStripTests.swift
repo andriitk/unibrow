@@ -58,6 +58,19 @@ struct StatusStripTests {
         #expect(host.statusStrip.map(\.text) == ["2 need you", "1 failed"])
     }
 
+    @Test("Failed counts agents, as working does: three failed agents of one session are 3 failed")
+    func failedCountsAgents() {
+        let host = RecordingHost()
+        for agent in ["a", "b", "c"] {
+            var alert = SessionAlert(sessionID: "s1", cwd: "/p", kind: .stopFailure(.rateLimit, details: nil))
+            alert.agentID = agent
+            host.alerts.record(alert)
+        }
+        #expect(host.alerts.rows.count == 1)
+        #expect(host.statusStrip == [.init(status: .failed, count: 3)])
+        #expect(host.indicator == .failure)
+    }
+
     @Test("Nothing is blue or still working once no work is left: the last agent's end is a finish")
     func nothingWorkingIsNeverBlue() {
         let host = RecordingHost()
