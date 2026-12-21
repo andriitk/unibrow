@@ -188,6 +188,8 @@
       blocks.push([b.left - 8, b.top + scrollY - 6, b.right + 8, b.bottom + scrollY + 6]);
       if (thin && main.contains(e)) { a = Math.min(a, b.left); z = Math.max(z, b.right); }
     }
+    // The Geezers who stand on the page itself: a flake beside a pixel drawing looks like a part of it.
+    document.querySelectorAll('.askers .mascot, .gz-art .mascot, .rel-gz .mascot, .nf-notch').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) blocks.push([b.left - 14, b.top + scrollY - 24, b.right + 14, b.bottom + scrollY + 8]); });
     const was = beyond; beyond = thin && a + W - z > 160 ? [Math.max(0, a - 34), Math.min(W, z + 34), main.offsetTop + main.offsetHeight] : null;
     if (beyond && !was) field.forEach(f => { f.x = across(f.y); });
   }

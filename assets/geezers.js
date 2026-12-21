@@ -46,8 +46,8 @@ window.UnibrowGeezers = (() => {
     el.i = 0; el.scene = el.role; el.plays++; draw(el);
     el.due = t + (el.role.startsWith('p-') ? some(300, 1600) : some(1600, 4200));
     if (el.extras && el.hasAttribute('turns') && el.plays > 1 && t > busy) {
-      const x = el.extras[el.turn++ % el.extras.length], s = sheet(x);
-      if (s.ok) { el.scene = x; el.plays = 0; el.due = t + some(200, 700); busy = el.due + s.long + 1800; }
+      const x = el.extras[el.turn % el.extras.length], s = sheet(x);   // the first time it is only fetched, and played after his next rest
+      if (s.ok) { el.turn++; el.scene = x; el.plays = 0; el.due = t + some(200, 700); busy = el.due + s.long + 1800; }
     }
   }
   let timer = 0;
@@ -68,7 +68,6 @@ window.UnibrowGeezers = (() => {
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); sheet(e.target.scene); } }), { rootMargin: '600px' });
   const io = new IntersectionObserver(es => es.forEach(e => {
     const el = e.target; el.seen = e.isIntersecting; start(el);
-    if (el.seen && el.extras && !mq.matches) el.extras.forEach(sheet);
     if (el.seen && el.closest('#stage, .phone')) warm();
   }));
   // The demo changes its scenes quickly: once it is in view, the rest of its sheets follow one by one.
@@ -84,8 +83,9 @@ window.UnibrowGeezers = (() => {
   addEventListener('resize', () => all.forEach(el => { measure(el); draw(el); }));   // also a zoom, or a window moved to another screen
   document.addEventListener('pointerover', e => {
     const place = e.target.closest && e.target.closest('[data-geezer]'), el = place && place.querySelector('ub-geezer');
-    if (!el || place.contains(e.relatedTarget) || !live.has(el) || !el.extras || el.scene !== el.role || !sheet(el.extras[0]).ok) return;
-    el.scene = el.extras[0]; el.i = 0; el.due = 0; busy = performance.now() + sheet(el.scene).long + 1800; wake();
+    if (!el || place.contains(e.relatedTarget) || !live.has(el) || !el.extras || el.scene !== el.role) return;
+    const s = sheet(el.extras[0]), go = () => { if (el.scene === el.role) { el.scene = el.extras[0]; el.i = 0; el.due = 0; busy = performance.now() + s.long + 1800; wake(); } };
+    if (s.ok) go(); else s.img.addEventListener('load', go, { once: true });
   });
 
   customElements.define('ub-geezer', class extends HTMLElement {

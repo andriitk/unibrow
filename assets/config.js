@@ -15,12 +15,15 @@
      "Last updated" date of the privacy policy and the terms and the date of the newest
      changelog entry. `gen.py --release` refuses to build while it is empty; a plain
      `gen.py` is a local preview and uses today's date.
-   - prelaunchDate: needed in 'launch' only: the day the prelaunch release was published. */
+   - prelaunchDate: needed in 'launch' only: the day the prelaunch release was published.
+   - updateDate: the date of the newest changelog entry when it came after the launch (1.0.1). RELEASE DAY: write the
+     day here, like 'December 28, 2026', and run gen.py --release. 'December 2026' stands until then. */
 window.UNIBROW = {
   stage: 'launch',
   appStoreUrl: 'https://apps.apple.com/app/unibrow-agent-remote/id6841695711',
-  versions: { prelaunch: '0.5.0', launch: '1.0.0' },
-  iphoneVersion: '1.0.0',
+  versions: { prelaunch: '0.5.0', launch: '1.0.1' },
+  iphoneVersion: '1.0.1',
   publicationDate: 'December 18, 2026',
-  prelaunchDate: 'December 9, 2026'
+  prelaunchDate: 'December 9, 2026',
+  updateDate: 'December 2026'
 };
