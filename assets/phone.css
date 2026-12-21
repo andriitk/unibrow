@@ -273,6 +273,8 @@
 .p-lock-clock span { font-size: 21px; font-weight: 600; } .p-lock-clock b { font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
 .p-live { display: grid; gap: 4px; padding: 16px 18px 18px; border-radius: 34px; background: #000; color: #fff; }
 .p-live.p-lockcard { position: absolute !important; left: 14px; right: 14px; bottom: 96px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); animation: p-arrive .5s var(--ease-out); }
+/* The card has the system's height: a Geezer's empty head room goes over the padding. */
+.p-live-top .mascot { margin-top: -10px; }
 .p-live-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
 .p-count { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #f89a22; color: #000; font-size: 14px; font-weight: 700; }
 .p-live small { font-size: 13px; font-weight: 600; color: #A89A8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

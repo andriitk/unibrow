@@ -903,7 +903,10 @@ footer a:hover, footer a[aria-current] { color: var(--text); }
 .wrap { width: min(1240px, 100% - 40px); }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 60; padding: 11px 18px; border-radius: 999px; background: var(--brand); color: #1c0e00; font-weight: 600; }
 .skip:focus { top: 66px; }
-.mascot { display: block; flex: none; shape-rendering: crispEdges; }
+/* A Geezer (geezers.js). His place: 26 x 24 old cells of --k px, feet on the bottom line; the drawing, 32 x 32 of them, is larger. */
+.mascot { --k: 1; position: relative; display: block; flex: none; width: calc(26px * var(--k)); height: calc(24px * var(--k)); }
+.mascot > canvas { position: absolute; max-width: none; pointer-events: none; }
+.mascot img { position: absolute; left: calc(-3px * var(--k)); bottom: calc(-2px * var(--k)); width: calc(32px * var(--k)); height: calc(32px * var(--k)); max-width: none; object-fit: cover; object-position: 0 0; image-rendering: pixelated; }
 .tlink, .fine a, .pdemo-cta p a, .prose a, .rel a, .term-more a, .reading a, .tbl a, .sample a, details p a, .num a {
   color: var(--text); text-decoration: underline; text-decoration-color: rgba(248,154,34,.6); text-underline-offset: 4px; transition: text-decoration-color .2s;
 }
@@ -1085,7 +1088,8 @@ html:not(.js) .moments button { cursor: default; }
 .mail { grid-column: 1 / -1; display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius); overflow: hidden; background: linear-gradient(rgba(0,0,0,.3) 30px, transparent 30px), var(--wall); box-shadow: inset 0 0 0 1px var(--line); }
 .mail-island { align-self: center; width: min(100% - 28px, 500px); padding: 0 12px 12px; background: #000; border-radius: 0 0 24px 24px; box-shadow: 0 30px 60px -10px rgba(0,0,0,.6); transition: translate .6s var(--ease-spring), border-radius .5s var(--ease-out); }
 [data-cutout="island"] .mail-island { translate: 0 12px; margin-bottom: 12px; border-radius: 24px; }
-.mail-wings { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
+.mail-wings { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
+.mail-wings .mascot { margin-top: 8px; }
 .mail-field { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; background: rgba(255,255,255,.07); border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 .mail-field a { flex: 1; min-width: 0; padding: 8px 0; font: 17px/1.4 var(--mono); color: var(--text); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: rgba(255,236,214,.3); text-underline-offset: 4px; transition: text-decoration-color .2s; }
 .mail-field a:hover { text-decoration-color: var(--brand); }
@@ -1446,15 +1450,6 @@ main { overflow-x: clip; }
 /* The drawings are alive wherever they stand (the loops themselves are generated, above). Drawings that are on
    screen together start at different points of their loops, so they never move in step. Without the script,
    and under reduced motion, each one rests on its first frame. */
-.phone .mascot use { animation-delay: -1300ms; }
-.phone .p-scr .mascot use { animation-delay: -700ms; }
-.req .mascot use, .ex-island .req .mascot use { animation-delay: -450ms; }
-.slot + .slot .req .mascot use { animation-delay: -1700ms; }
-.peek .mascot use { animation-delay: -1000ms; }
-.phone .p-card + .p-card .mascot use { animation-delay: -1900ms; }
-.shown .show:nth-child(2) .mascot use { animation-delay: -1100ms; }
-.shown .show:nth-child(3) .mascot use { animation-delay: -2000ms; }
-html:not(.js) .mascot use { animation: none; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   html.rv .hero .pos { animation: rv-hero .8s var(--ease-out) 60ms backwards; }
@@ -1495,15 +1490,13 @@ html:not(.js) .mascot use { animation: none; }
 .gz-txt p:last-child { margin: 12px 0 0; max-width: 34em; color: var(--text-2); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 .gz-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 10px; margin: 0; padding: 0; list-style: none; }
 .gz-row li { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; }
-.gz-art { display: grid; place-items: end center; height: 66px; margin-bottom: 6px; }
+.gz-art { display: grid; place-items: end center; margin-bottom: 8px; }
+@media (max-width: 1100px) { .gz-art .mascot { --k: 2.6667 !important; } }
 .gz-row b { font-size: 15px; font-weight: 650; }
 .gz-row small { font-size: 12.5px; line-height: 1.3; color: var(--text-3); text-wrap: balance; }
-.gz-row li:nth-child(2n) .mascot use { animation-delay: -900ms; }
-.gz-row li:nth-child(3n) .mascot use { animation-delay: -1700ms; }
 @media (max-width: 900px) { .gz { grid-template-columns: 1fr; padding: 26px 20px; margin-top: 40px; } }
 @media (max-width: 420px) { .gz-row { gap: 20px 4px; } .gz-row small { font-size: 12px; } }
 @media (max-width: 480px) { .sig-notch .mascot { scale: none; } }   /* whole pixels: two per cell, as on wide screens */
-@media (prefers-reduced-motion: reduce) { .mascot use { animation: none; } }
 /* "Get the iPhone app": the outlined partner of the orange download button, one component everywhere. */
 .btn-get { min-height: 58px; gap: 10px; padding: 0 26px 0 20px; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; color: var(--text); background: rgba(248,154,34,.09); box-shadow: inset 0 0 0 1.5px rgba(248,154,34,.55); }
 .btn-get:hover { background: rgba(248,154,34,.17); box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 5px rgba(248,154,34,.13); }
@@ -1703,11 +1696,9 @@ html:not(.js) .try { display: none; }
 @media (max-width: 900px) { .phone.duo > .try { display: inline-flex; } }
 
 /* FAQ: the family above the headline. No tile: the drawings stand on the page, feet on one line. On phones the cell
-   is 2 px (whole pixels), so five still fit in one row. Each drawing plays its own loop (geezers.css). */
-.askers { display: flex; justify-content: center; align-items: flex-end; gap: 30px; height: 72px; margin: 0 auto 28px; }
-.askers .mascot:nth-child(2) use { animation-delay: -600ms; } .askers .mascot:nth-child(3) use { animation-delay: -1400ms; }
-.askers .mascot:nth-child(4) use { animation-delay: -300ms; } .askers .mascot:nth-child(5) use { animation-delay: -1900ms; }
-@media (max-width: 560px) { .askers { gap: 16px; height: 48px; } .askers .mascot { width: calc(var(--mw) * 2px); height: calc(var(--mh) * 2px); } }
+   is smaller (whole pixels), so five still fit in one row. */
+.askers { display: flex; justify-content: center; align-items: flex-end; gap: 34px; margin: 0 auto 28px; }
+@media (max-width: 700px) { .askers { gap: 10px; } .askers .mascot { --k: 2 !important; } }
 
 /* ---------- The app's icon, with a face (face.js), on every page ---------- */
 .final .face { display: block; width: 128px; height: 128px; margin: 0 auto 10px; filter: drop-shadow(0 18px 34px rgba(248,154,34,.3)); -webkit-tap-highlight-color: transparent; }
@@ -1743,7 +1734,6 @@ footer.snowed { padding-bottom: clamp(40px, 4.6vw, 66px); }
 .drift { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; z-index: -1; overflow: hidden; pointer-events: none; }
 .drift > * { position: absolute; bottom: 0; }
 .drift canvas { left: 0; image-rendering: pixelated; }
-.drift svg { width: 100%; height: auto; }
 :is(#snow, .snow-bank, .snow-drift, .snow-hat, .snow-screen, .snow-sw, .snow-page, .drift)[hidden] { display: none; }
 /* The switch: on Home beside the glass, on every page in the footer. Shown by the script, as long as there is snow. */
 .snow-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
@@ -1753,77 +1743,3 @@ footer.snowed { padding-bottom: clamp(40px, 4.6vw, 66px); }
 .snow-sw input:checked::after { transform: translateX(16px); }
 .foot-bar .snow-sw { margin: -12px 0 -12px auto; } .foot-bar .snow-sw + .built { margin-left: 10px; }
 @media (max-width: 640px) { .foot-bar .snow-sw { margin: 0; } .foot-bar .snow-sw + .built { margin-left: 0; } }
-
-/* Geezers in motion: generated by geezers.py, do not edit by hand */
-.mascot use[href="#m-ask"] { animation: m-ask 2400ms step-end infinite; }
-@keyframes m-ask { 0% { transform: translateX(0px); } 19.167% { transform: translateX(-20px); } 30% { transform: translateX(0px); } 36.667% { transform: translateX(-20px); } 47.5% { transform: translateX(0px); } 65.833% { transform: translateX(-40px); } 71.25% { transform: translateX(0px); } 86.667% { transform: translateX(-60px); } }
-.mascot use[href="#m-done"] { animation: m-done 2450ms step-end infinite; }
-@keyframes m-done { 0% { transform: translateX(0px); } 18.776% { transform: translateX(-20px); } 30.204% { transform: translateX(0px); } 36.735% { transform: translateX(-20px); } 48.163% { transform: translateX(0px); } 70.612% { transform: translateX(-40px); } 81.224% { transform: translateX(0px); } 94.694% { transform: translateX(-60px); } }
-.mascot use[href="#m-error"] { animation: m-error 2700ms step-end infinite; }
-@keyframes m-error { 0% { transform: translateX(0px); } 12.963% { transform: translateX(-30px); } 21.852% { transform: translateX(0px); } 28.519% { transform: translateX(-30px); } 37.407% { transform: translateX(0px); } 61.852% { transform: translateX(-60px); } 78.889% { transform: translateX(0px); } 95.185% { transform: translateX(-90px); } }
-.mascot use[href="#m-update"] { animation: m-update 2500ms step-end infinite; }
-@keyframes m-update { 0% { transform: translateX(0px); } 27.2% { transform: translateX(-28px); } 34% { transform: translateX(-56px); } 40.8% { transform: translateX(-84px); } 47.6% { transform: translateX(-112px); } 54.4% { transform: translateX(0px); } 76% { transform: translateX(-140px); } 81.6% { transform: translateX(0px); } 94.4% { transform: translateX(-140px); } }
-.mascot use[href="#m-question"] { animation: m-question 2750ms step-end infinite; }
-@keyframes m-question { 0% { transform: translateX(0px); } 25.091% { transform: translateX(-26px); } 32.364% { transform: translateX(-52px); } 39.636% { transform: translateX(-78px); } 46.909% { transform: translateX(0px); } 72% { transform: translateX(-104px); } 86.545% { transform: translateX(0px); } 95.273% { transform: translateX(-130px); } }
-.mascot use[href="#m-run"] { animation: m-run 2800ms step-end infinite; }
-@keyframes m-run { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-56px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-56px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-28px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-56px); } }
-.mascot use[href="#m-test"] { animation: m-test 2450ms step-end infinite; }
-@keyframes m-test { 0% { transform: translateX(0px); } 24.898% { transform: translateX(-27px); } 32.653% { transform: translateX(-54px); } 40.408% { transform: translateX(-81px); } 48.163% { transform: translateX(0px); } 72.653% { transform: translateX(-108px); } 84.082% { transform: translateX(0px); } 94.694% { transform: translateX(-135px); } }
-.mascot use[href="#m-gate"] { animation: m-gate 2800ms step-end infinite; }
-@keyframes m-gate { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-40px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-40px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-20px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-40px); } }
-.mascot use[href="#m-gate2"] { animation: m-gate2 2800ms step-end infinite; }
-@keyframes m-gate2 { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-56px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-56px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-28px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-56px); } }
-.mascot use[href="#m-grow"] { animation: m-grow 2800ms step-end infinite; }
-@keyframes m-grow { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-46px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-46px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-23px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-46px); } }
-.mascot use[href="#m-write"] { animation: m-write 2600ms step-end infinite; }
-@keyframes m-write { 0% { transform: translateX(0px); } 29.231% { transform: translateX(-20px); } 39.231% { transform: translateX(-40px); } 49.231% { transform: translateX(-60px); } 59.231% { transform: translateX(0px); } 78.462% { transform: translateX(-80px); } 83.462% { transform: translateX(0px); } 95% { transform: translateX(-80px); } }
-.mascot use[href="#m-write2"] { animation: m-write2 2800ms step-end infinite; }
-@keyframes m-write2 { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-50px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-50px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-25px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-50px); } }
-.mascot use[href="#m-git"] { animation: m-git 2600ms step-end infinite; }
-@keyframes m-git { 0% { transform: translateX(0px); } 21.923% { transform: translateX(-27px); } 31.154% { transform: translateX(-54px); } 40.385% { transform: translateX(-27px); } 49.615% { transform: translateX(0px); } 71.154% { transform: translateX(-81px); } 87.308% { transform: translateX(0px); } 95% { transform: translateX(-108px); } }
-.mascot use[href="#m-web"] { animation: m-web 2750ms step-end infinite; }
-@keyframes m-web { 0% { transform: translateX(0px); } 14.545% { transform: translateX(-24px); } 25.455% { transform: translateX(0px); } 33.455% { transform: translateX(-24px); } 44.364% { transform: translateX(0px); } 62.909% { transform: translateX(-48px); } 71.636% { transform: translateX(0px); } 85.455% { transform: translateX(-72px); } }
-.mascot use[href="#m-plan"] { animation: m-plan 2800ms step-end infinite; }
-@keyframes m-plan { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-54px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-54px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-27px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-54px); } }
-.mascot use[href="#m-done2"] { animation: m-done2 2750ms step-end infinite; }
-@keyframes m-done2 { 0% { transform: translateX(0px); } 24.727% { transform: translateX(-26px); } 32.727% { transform: translateX(-52px); } 42.182% { transform: translateX(-26px); } 50.182% { transform: translateX(0px); } 74.909% { transform: translateX(-78px); } 79.636% { transform: translateX(0px); } 91.273% { transform: translateX(-26px); } }
-.mascot use[href="#m-done3"] { animation: m-done3 2400ms step-end infinite; }
-@keyframes m-done3 { 0% { transform: translateX(0px); } 20% { transform: translateX(-25px); } 30% { transform: translateX(0px); } 36.25% { transform: translateX(-25px); } 46.25% { transform: translateX(0px); } 71.25% { transform: translateX(-50px); } 84.583% { transform: translateX(0px); } 94.583% { transform: translateX(-75px); } }
-.mascot use[href="#m-error2"] { animation: m-error2 2500ms step-end infinite; }
-@keyframes m-error2 { 0% { transform: translateX(0px); } 24.8% { transform: translateX(-20px); } 35.2% { transform: translateX(0px); } 43.2% { transform: translateX(-20px); } 53.6% { transform: translateX(0px); } 72.8% { transform: translateX(-40px); } 84% { transform: translateX(0px); } 94.4% { transform: translateX(-60px); } }
-.mascot use[href="#m-error3"] { animation: m-error3 2400ms step-end infinite; }
-@keyframes m-error3 { 0% { transform: translateX(0px); } 20.833% { transform: translateX(-26px); } 31.667% { transform: translateX(-52px); } 42.5% { transform: translateX(0px); } 73.333% { transform: translateX(-26px); } 84.167% { transform: translateX(0px); } 94.167% { transform: translateX(-78px); } }
-.mascot use[href="#m-update2"] { animation: m-update2 3100ms step-end infinite; }
-@keyframes m-update2 { 0% { transform: translateX(0px); } 21.935% { transform: translateX(-27px); } 27.742% { transform: translateX(-54px); } 33.548% { transform: translateX(-81px); } 39.355% { transform: translateX(-108px); } 45.161% { transform: translateX(0px); } 77.742% { transform: translateX(-135px); } 89.355% { transform: translateX(0px); } 95.806% { transform: translateX(-162px); } }
-.mascot use[href="#m-row-bash"] { animation: m-row-bash 2800ms step-end infinite; }
-@keyframes m-row-bash { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-40px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-40px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-20px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-40px); } }
-.mascot use[href="#m-row-plan"] { animation: m-row-plan 2550ms step-end infinite; }
-@keyframes m-row-plan { 0% { transform: translateX(0px); } 16.863% { transform: translateX(-25px); } 27.059% { transform: translateX(-50px); } 37.255% { transform: translateX(0px); } 70.588% { transform: translateX(-75px); } 86.275% { transform: translateX(0px); } 94.902% { transform: translateX(-100px); } }
-.mascot use[href="#m-faq"] { animation: m-faq 2800ms step-end infinite; }
-@keyframes m-faq { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-46px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-46px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-23px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-46px); } }
-.mascot use[href="#m-faq-kut"] { animation: m-faq-kut 2800ms step-end infinite; }
-@keyframes m-faq-kut { 0% { transform: translateX(0px); } 12.857% { transform: translateX(-29px); } 31.429% { transform: translateX(0px); } 56.429% { transform: translateX(-58px); } 64.286% { transform: translateX(0px); } 70.714% { transform: translateX(-58px); } 78.571% { transform: translateX(0px); } 95.357% { transform: translateX(-87px); } }
-.mascot use[href="#m-faq-dyak"] { animation: m-faq-dyak 2800ms step-end infinite; }
-@keyframes m-faq-dyak { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-54px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-54px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-27px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-54px); } }
-.mascot use[href="#m-faq-zhar"] { animation: m-faq-zhar 2550ms step-end infinite; }
-@keyframes m-faq-zhar { 0% { transform: translateX(0px); } 28.627% { transform: translateX(-26px); } 34.902% { transform: translateX(-52px); } 41.176% { transform: translateX(-78px); } 47.451% { transform: translateX(-104px); } 53.725% { transform: translateX(-130px); } 60% { transform: translateX(-156px); } 66.275% { transform: translateX(0px); } 94.902% { transform: translateX(-182px); } }
-.mascot use[href="#m-hug"] { animation: m-hug 2800ms step-end infinite; }
-@keyframes m-hug { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-54px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-54px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-27px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-54px); } }
-.mascot use[href="#m-lost"] { animation: m-lost 2800ms step-end infinite; }
-@keyframes m-lost { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-34px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-34px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-17px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-34px); } }
-.mascot use[href="#m-p-kut"] { animation: m-p-kut 2800ms step-end infinite; }
-@keyframes m-p-kut { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-40px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-40px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-20px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-40px); } }
-.mascot use[href="#m-p-zhar"] { animation: m-p-zhar 2800ms step-end infinite; }
-@keyframes m-p-zhar { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-40px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-40px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-20px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-40px); } }
-.mascot use[href="#m-p-bublik"] { animation: m-p-bublik 2800ms step-end infinite; }
-@keyframes m-p-bublik { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-32px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-32px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-16px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-32px); } }
-.mascot use[href="#m-p-vershok"] { animation: m-p-vershok 2800ms step-end infinite; }
-@keyframes m-p-vershok { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-34px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-34px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-17px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-34px); } }
-.mascot use[href="#m-p-mokh"] { animation: m-p-mokh 2800ms step-end infinite; }
-@keyframes m-p-mokh { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-38px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-38px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-19px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-38px); } }
-.mascot use[href="#m-p-zhito"] { animation: m-p-zhito 2800ms step-end infinite; }
-@keyframes m-p-zhito { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-38px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-38px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-19px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-38px); } }
-.mascot use[href="#m-p-dyak"] { animation: m-p-dyak 2800ms step-end infinite; }
-@keyframes m-p-dyak { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-32px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-32px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-16px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-32px); } }
-.mascot use[href="#m-p-par"] { animation: m-p-par 2800ms step-end infinite; }
-@keyframes m-p-par { 0% { transform: translateX(0px); } 18.571% { transform: translateX(-36px); } 30% { transform: translateX(0px); } 40.714% { transform: translateX(-36px); } 52.143% { transform: translateX(0px); } 72.143% { transform: translateX(-18px); } 77.143% { transform: translateX(0px); } 87.857% { transform: translateX(-36px); } }

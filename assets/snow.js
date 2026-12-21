@@ -215,8 +215,8 @@
   // ---------- The snowdrift in the footer ----------
   // Two rows of hills in whole cells, the name of the app standing in them, two Geezers who were snowed in and, around New Year, a few small firs.
   const GROUND = 300, MORE = 5, bed = document.createElement('div'), hills = document.createElement('canvas'), slope = document.createElement('canvas');
-  const geezer = (id, w, h) => { const e = document.createElement('span'); e.innerHTML = `<svg class="mascot" viewBox="0 0 ${w} ${h}" aria-hidden="true"><use href="#m-${id}"/></svg>`; return { e, w, h }; };
-  const folk = [{ ...geezer('p-bublik', 20, 19), x: [.215, .2], deep: 6 }, { ...geezer('p-vershok', 17, 19), x: [.8, .77], deep: 6 }];
+  const geezer = role => { const e = document.createElement('span'); e.innerHTML = window.UnibrowGeezers.html(role); return { e, w: 26 }; };
+  const folk = [{ ...geezer('p-bublik'), x: [.215, .2], deep: 6 }, { ...geezer('p-vershok'), x: [.8, .77], deep: 6 }];
   bed.className = 'drift'; bed.append(hills, ...folk.map(f => f.e), slope); if (footer) footer.append(own(bed));
   let unit = 4, hill = [], back = [], most = [];
   const mound = (x, at, tall, wide) => tall * Math.exp(-(((x - at) / wide) ** 2));
@@ -252,7 +252,7 @@
     const x = hills.getContext('2d'); back.forEach((_, i) => column(x, back, i, FAR, 4.2));
     if (newYear) (small ? [[.46, 3], [.62, 4]] : [[.395, 5], [.435, 3], [.655, 5]]).forEach(([a, t]) => fir(x, Math.floor(a * n), t));
     hill.forEach((_, i) => paint(i));
-    folk.forEach(f => { const i = Math.floor(f.x[small ? 1 : 0] * n), s = f.e.style; s.width = f.w * unit + 'px'; s.left = (i - Math.floor(f.w / 2)) * unit + 'px'; const top = Math.max(...hill.slice(i - 5, i + 6)); s.bottom = (Math.round(top) - f.deep) * unit + 'px'; 
+    folk.forEach(f => { const i = Math.floor(f.x[small ? 1 : 0] * n), s = f.e.style; f.e.firstChild.scale(unit); s.left = (i - Math.floor(f.w / 2)) * unit + 'px'; const top = Math.max(...hill.slice(i - 5, i + 6)); s.bottom = (Math.round(top) - f.deep) * unit + 'px'; 
       most = most.map((m, j) => Math.min(m, Math.max(base[j], top + 1 + Math.max(0, Math.abs(j - i) - 8) * .3))); // they never go under
     });
   }
