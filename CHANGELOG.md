@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.1] - Unreleased
+## [1.0.1] - 2026-12-22
 
 ### Fixed
 
@@ -36,6 +36,9 @@ All notable changes to this project are documented here. The format follows
 - On the iPhone, an update names every background task, not only how many there
   are, and says how long each agent and task has been running, as the notch
   does. It needs Unibrow 1.0.1 on the host and on the iPhone.
+- The released app's drawings are drawn again with twice the detail. Each
+  plays its scene once when it appears, then rests, and moves only while
+  you can see it.
 
 ## [1.0.0] - 2026-12-18
 
