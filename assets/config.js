@@ -25,5 +25,5 @@ window.UNIBROW = {
   iphoneVersion: '1.0.1',
   publicationDate: 'December 18, 2026',
   prelaunchDate: 'December 9, 2026',
-  updateDate: 'December 2026'
+  updateDate: 'December 22, 2026'
 };
