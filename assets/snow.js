@@ -91,12 +91,13 @@
     hat.style.width = hat.width * 2 + 'px'; first.append(own(hat));
   }
 
-  // The large icons wear the same hat, drawn again for their size. It is a part of the drawing (face.svg) and stands out of its box.
+  // The large icons wear the same hat, drawn again for their size. It is a part of the drawing (face.svg), on its body, so it hops
+  // with it (face.js), and stands out of its box.
   const BIGHAT = '..............hhhhhhhhhhh/............rhhhhhhhhhhhhhh/..........rrrhhrrrrrhhhhhhhhh/.........rrrrrrrrrrrrrrhhhhhhh/........rrrrrrrrrrrrrrrrrhhhhhh/.......rrrrrrrrrrrrrrrrrrrrhhhhhh/......rrrrrrrrrrrrrrrrrrrrrrhhhhhh/.....rrrrrrrrrrrrrrrrrrrrrrrrhhhhh/.....rrrrrrdddrrrrrrrrrrrrrrrrhhhhh/....rrrrdddddddrrrrrrrrrrrrrrrrhhh/....rrrdddddddddrrrrrrrrrrrrrrrr.wwwwww/....rrdddd...dddrrrrrrrrrrrrrwwwwwwwwwww/...rrddd.....ddddrrrrrrrrrrwwwwwwwwwwwww/...rddd.......ddddrrrrrrrwwwwwwwwwwwwwws/...rddd.......ddddrrrrrwwwwwwwwwwwwssss/...ddd.........ddddrrrwwwwwwwwwssss/...ddd.........ddddrwwwwwwwwsss/.wwwww..........dddwwwwwwwws/wwwwwww.........d.wwwwwwwss/wwwwwww..........wwwwwwws/wwwwwwws.........wwwwwws/wwwwwww.........wwwwwws/swwwwws........wwwwwws/.sssss.........swwwws/................swws/.................ss';
   if (newYear) document.querySelectorAll('.face:not(.face-o)').forEach(icon => {
     const hat = document.createElementNS('http://www.w3.org/2000/svg', 'g'), d = {};
     BIGHAT.split('/').forEach((row, y) => row.replace(/([rhdws])\1*/g, (run, c, x) => { d[c] = (d[c] || '') + `M${(x + -9) * 4} ${(y + -7) * 4}h${run.length * 4}v4h-${run.length * 4}z`; }));
-    hat.setAttribute('class', 'fc-hat'); hat.innerHTML = Object.keys(d).map(c => `<path fill="${INK[c]}" d="${d[c]}"/>`).join(''); icon.append(hat);
+    hat.setAttribute('class', 'fc-hat'); hat.innerHTML = Object.keys(d).map(c => `<path fill="${INK[c]}" d="${d[c]}"/>`).join(''); (icon.querySelector('.fc-body') || icon).append(hat);
   });
 
   // ---------- The iPhone ----------

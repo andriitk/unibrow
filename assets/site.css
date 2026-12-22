@@ -1709,26 +1709,19 @@ html:not(.js) .try { display: none; }
 .final .face { display: block; width: 128px; height: 128px; margin: 0 auto 10px; filter: drop-shadow(0 18px 34px rgba(248,154,34,.3)); -webkit-tap-highlight-color: transparent; }
 .face .fc-open { transform-box: fill-box; transform-origin: center; }
 .face .fc-b { transform-box: view-box; transform-origin: 128px 114px; }
+/* The drawing hops as one body, standing on its bottom edge; its shadow stays on the floor (face.js moves both). */
+.face .fc-body { transform-box: view-box; transform-origin: 128px 231px; }
+.face .fc-floor { fill: #000; filter: url(#fc-b1); transform-box: view-box; transform-origin: 128px 236px; }
 .fc-lid { fill: none; stroke: #f7f7f7; stroke-width: 4.4; stroke-linecap: round; opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .face.blink .fc-open { animation: fc-blink .24s ease-in-out; }
-  .face.wink .fc-el .fc-open { animation: fc-shut .76s ease-in-out; }
-  .face.wink .fc-el .fc-lid { animation: fc-lid .76s linear; }
-  .face.wink .fc-b { animation: fc-lift .76s cubic-bezier(.3, .1, .3, 1); }
-}
-@keyframes fc-blink { 45%, 60% { transform: scaleY(.1); } }
-@keyframes fc-shut { 13% { transform: scaleY(.2); opacity: 1; } 14%, 76% { transform: scaleY(.2); opacity: 0; } 77% { transform: scaleY(.2); opacity: 1; } 92% { transform: none; opacity: 1; } }
-@keyframes fc-lid { 0%, 13% { opacity: 0; } 14%, 76% { opacity: 1; } 77%, 100% { opacity: 0; } }
-@keyframes fc-lift { 30%, 68% { transform: translateY(var(--lift, -3.5px)) rotate(var(--tilt, -4deg)); } }
-/* The large icon's winter hat: a part of the drawing that stands out of its box. It tips a little with the lifted brow. */
+/* The large icon's winter hat: a part of the drawing that stands out of its box. It sits on the body, so it hops with it, and lags a
+   little behind (face.js). */
 svg.face { overflow: visible; }
 .fc-hat { pointer-events: none; shape-rendering: crispEdges; transform-box: view-box; transform-origin: 84px 62px; }
 .no-snow .fc-hat { display: none; }
-@media (prefers-reduced-motion: no-preference) { .face.wink .fc-hat { animation: fc-tip .76s cubic-bezier(.3, .1, .3, 1); } }
 @media (prefers-reduced-motion: reduce) { .fc-hat { display: none; } }
-@keyframes fc-tip { 30%, 68% { transform: translateY(-4px) rotate(-5deg); } }
-/* A small icon is a picture. While it blinks or winks the same face lies over the picture's; then it is the picture again. */
-.face-o { position: absolute; pointer-events: none; max-width: none; margin: 0; --lift: -9px; --tilt: -6deg; }
+/* A small icon is a picture. For the moment of a beat the same face lies over the picture's (it and the picture hop together); then
+   it is the picture again. */
+.face-o { position: absolute; pointer-events: none; max-width: none; margin: 0; }
 .face-o .fc-lid { stroke-width: 9; }
 
 /* ---------- Winter (snow.js) ----------
