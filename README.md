@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/icon.png">
-  <img src="docs/icon-animated.webp" width="128" alt="Unibrow icon">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/icon-still.png">
+  <img src="docs/icon-animated.webp" width="192" alt="Unibrow icon">
 </picture>
 
 # Unibrow
@@ -24,7 +24,7 @@ You follow all of it without leaving your editor. In the notch. On your iPhone.
 
 </div>
 
-https://github.com/user-attachments/assets/1590fb2e-330b-4e3e-b2dd-454fe8dca805
+https://github.com/user-attachments/assets/143653e5-1c75-4239-b6e4-a3e7783c7ffd
 
 ## Why
 
