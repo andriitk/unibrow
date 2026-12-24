@@ -120,16 +120,24 @@
   // Never the address as typed: an unknown one is the 404 page.
   const page = !first ? 'home' : ['iphone', 'cli', 'faq', 'changelog', 'privacy', 'terms', 'support'].includes(first) ? first : '404';
   // Only the address of the site the visitor came from, without its path; only the campaign words of our own links.
-  let from = '';
-  try { const u = new URL(document.referrer); if (u.hostname !== location.hostname) from = u.origin; } catch {}
+  // On the second page of a visit those words are still in the address of the page before it: nothing has to be stored.
+  let from = '', link = location.search;
+  try {
+    const u = new URL(document.referrer);
+    if (u.hostname !== location.hostname) from = u.origin;
+    else if (!/[?&]utm_/.test(link)) link = u.search;
+  } catch {}
   const utm = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => /^utm_(source|medium|campaign)$/.test(k))).toString();
+  // GoatCounter reads campaign words for page views only. A click names its campaign as its source: linkedin/20260112-li-hero.
+  const word = k => (new URLSearchParams(link).get(k) || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 60);
+  const campaign = [word('utm_source'), word('utm_campaign')].filter(Boolean).join('/');
   const sent = new Set();
   const count = (path, title, event = true) => {
     if (sent.has(path)) return;
     sent.add(path);
-    const q = new URLSearchParams({ p: path, t: title, r: from });
+    const q = new URLSearchParams({ p: path, t: title, r: (event && campaign) || from });
     if (event) q.set('e', 'true');
-    if (utm) q.set('q', '?' + utm);
+    else if (utm) q.set('q', '?' + utm);
     navigator.sendBeacon('https://unibrow.goatcounter.com/count?' + q);
   };
 
