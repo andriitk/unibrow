@@ -379,12 +379,17 @@ gets its own card.
 <details>
 <summary><b>Is my code sent anywhere?</b></summary>
 
-No. The app has no analytics and no account.
-Requests stay in a private local socket that only your user can open. The
-app asks the network for a newer version of itself, from GitHub: once a day,
-and when you choose **Check for Updates…**. If you pair an iPhone, the two
-talk through your own private iCloud database, not a server of ours. See the
-[privacy policy](PRIVACY.md).
+Not to us: we have no server, no analytics and no account.
+
+- **Without an iPhone**, requests stay on your host, in a private local socket
+  that only your user can open. The app only asks GitHub for a newer version of
+  itself: once a day, and when you choose **Check for Updates…**.
+- **With a paired iPhone**, what you see there goes through your own private
+  iCloud database.
+
+Claude Code itself still talks to Anthropic, or to the provider you set up. See
+the [full privacy policy](https://getunibrow.app/privacy/); [PRIVACY.md](PRIVACY.md)
+covers the macOS app in detail.
 
 </details>
 

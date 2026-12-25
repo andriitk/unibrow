@@ -1,9 +1,13 @@
 # Privacy policy
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-25_
 
 Unibrow (the macOS app and the hooks it adds to Claude Code) is built to keep
-everything on your Mac.
+everything on your Mac, unless you pair an iPhone. Then the two sync through your
+own private iCloud: see [If you pair an iPhone](#if-you-pair-an-iphone).
+
+This page covers the macOS app. The
+[full privacy policy](https://getunibrow.app/privacy/) also covers the iPhone app.
 
 ## What it collects
 
@@ -54,7 +58,24 @@ separate and counts visits and clicks: see [This website](#this-website).
   GitHub; a project in those places only when you open it. Nothing else is
   kept, and the list lives only in the app’s memory.
 
+## If you pair an iPhone
+
+Pairing is optional. Without it, nothing in this section happens, and the rest
+of this page is the whole story.
+
+With it, your Mac puts what the phone shows into your own private iCloud
+database: your projects and sessions, session content, requests that wait for
+an answer, and your plan’s usage limits. Until the purchase is confirmed, only
+the pairing records and the list of your projects go there. The iPhone puts
+there the messages and files you send, and your answers.
+
+That database belongs to your Apple Account. Apple stores it; the author has no
+access to it and no copy of it. What exactly is stored, for how long and how to
+remove it: [What goes through iCloud](https://getunibrow.app/privacy/).
+
 ## Retention
+
+This section is about your Mac.
 
 Requests live in the app’s memory until they are answered, or for at most one
 hour. Running-subagent entries are dropped when the agent or session ends, or
@@ -86,7 +107,8 @@ defaults). Nothing else outside the app’s own folder
 
 ## Network
 
-The app makes one kind of request on its own: once a day it asks GitHub’s
+Apart from the iCloud sync with a paired iPhone, the app makes one kind of
+request on its own: once a day it asks GitHub’s
 public API for the latest release of this project, to show an orange dot when
 a newer version is out. **Check for Updates…** in the menu asks the same right
 away. Only when you choose **Install Update** or **Update to 0.x.y** is that
