@@ -134,7 +134,9 @@ nothing on the site.
 
 The site also counts, with GoatCounter, page views and a few clicks: the
 download, iPhone app and Copy buttons, links to this repository, whether a demo
-or the video was used, and which FAQ questions were opened. Each report holds
+or the video was used, and which FAQ questions were opened. The download and
+iPhone buttons in the README, and its QR code, go through a short page of the
+site that counts the press the same way and takes you on. Each report holds
 the name of the page or button, the address of the site you came from, and the
 campaign name if the project’s own link carried one. As with any web request,
 GoatCounter also receives your IP address and browser type, and derives the
