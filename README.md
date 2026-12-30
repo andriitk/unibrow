@@ -12,8 +12,11 @@
 Sessions, approvals, plans and MCPs for Claude Code at the top of your screen.
 You follow all of it without leaving your editor. In the notch. On your iPhone.
 
+<a href="https://getunibrow.app/get/mac/?utm_source=github&utm_campaign=readme"><img src="docs/get-mac.webp" width="256" align="middle" alt="Download for macOS"></a>
+<a href="https://getunibrow.app/get/iphone/?utm_source=github&utm_campaign=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/get-iphone-dark.webp"><img src="docs/get-iphone-light.webp" width="256" align="middle" alt="Get the iPhone app"></picture></a>
+<a href="https://getunibrow.app/get/iphone/?utm_source=github&utm_campaign=readme"><img src="docs/get-qr.png" width="155" align="middle" alt="QR code that opens the iPhone app on the App Store"></a>
+
 [![Release](https://img.shields.io/github/v/release/andriitk/unibrow?label=release&color=F28C28)](https://github.com/andriitk/unibrow/releases/latest)
-[![Download for macOS](https://img.shields.io/badge/Download-for%20macOS-F28C28?logo=apple&logoColor=white)](https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg)
 [![Homebrew](https://img.shields.io/badge/Homebrew-cask-FBB040?logo=homebrew&logoColor=white)](#install)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
@@ -59,7 +62,7 @@ what, and answer right there. The terminal keeps working exactly as before.
 
 ## Install
 
-**[Download for macOS](https://github.com/andriitk/unibrow/releases/latest/download/Unibrow.dmg)**: open the disk image and drag
+**[Download for macOS](https://getunibrow.app/get/mac/?utm_source=github&utm_campaign=readme)**: open the disk image and drag
 **Unibrow** to Applications.
 
 Or with [Homebrew](https://brew.sh):
@@ -299,13 +302,13 @@ Click the eyebrow in the menu bar:
   also checks by itself once a day; when a new version is out, an orange dot
   appears on the menu bar icon and the item becomes **Update to x.y.z ●**.
 - **Pair iPhone…**: pairs the iPhone app
-  [Unibrow: Agent Remote](https://apps.apple.com/app/unibrow-agent-remote/id6841695711)
+  [Unibrow: Agent Remote](https://getunibrow.app/get/iphone/?utm_source=github&utm_campaign=readme)
   with this macOS host. Only the released app has it; a build from source has
   no iPhone link and no such item.
 
 ### iPhone app
 
-[Unibrow: Agent Remote](https://apps.apple.com/app/unibrow-agent-remote/id6841695711)
+[Unibrow: Agent Remote](https://getunibrow.app/get/iphone/?utm_source=github&utm_campaign=readme)
 shows your hosts and their Claude Code sessions as chats. Read replies, send
 messages, and approve or deny requests with Face ID. Choose **Pair iPhone…** in
 the menu, type the 6-digit code on the iPhone and compare the check value on
