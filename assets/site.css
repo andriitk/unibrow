@@ -1237,7 +1237,7 @@ summary { padding: 12px 0; line-height: 1.3; }
 
 /* ---------- Scroll reveal: the entrances of the pages that have no hero ---------- */
 @media screen and (prefers-reduced-motion: no-preference) {
-  html.rv .hero :is(.over, .name, .store-box, .ihero .moments), html.rv .host :is(.host-label, .devs, .rig-wrap), html.rv .page-top :is(h1, .lede, .ways, .jump, .code, .term-stage, .nf-notch, .cta-row) { animation: rv-hero .8s var(--ease-out) backwards; }
+  html.rv .hero :is(.over, .name, .store-box, .ihero .moments), html.rv .host :is(.host-label, .devs, .rig-wrap), html.rv .page-top :is(h1, .lede, .ways, .jump, .code, .term-stage, .nf-notch, .gm-ded, .cta-row) { animation: rv-hero .8s var(--ease-out) backwards; }
   html.rv .page-top .lede { animation-delay: 70ms; }
   html.rv .page-top :is(.ways, .jump, .code, .cta-row) { animation-delay: 150ms; }
   html.rv .page-top .term-stage { animation-delay: 230ms; }
@@ -1741,3 +1741,39 @@ footer.snowed { padding-bottom: clamp(40px, 4.6vw, 66px); }
 .snow-sw input:checked::after { transform: translateX(16px); }
 .foot-bar .snow-sw { margin: -12px 0 -12px auto; } .foot-bar .snow-sw + .built { margin-left: 10px; }
 @media (max-width: 640px) { .foot-bar .snow-sw { margin: 0; } .foot-bar .snow-sw + .built { margin-left: 0; } }
+
+/* ---------- /get/mac/: the page beside a running download (pages.py, get_mac) ----------
+   Zhito with his sprout, standing free, the steps of the iPhone page, and the iPhone app as the second offer in one quiet band. */
+.getmac { padding-bottom: clamp(72px, 8vw, 112px); }
+.gm-ded { display: inline-flex; margin: 0 auto 22px; }
+/* The one link that matters if nothing arrived: 44 px high to a finger, without moving the line. */
+.getmac .lede .tlink { display: inline-block; margin: -10px -8px; padding: 10px 8px; }
+.getmac .steps { max-width: 1080px; margin: clamp(44px, 4.6vw, 64px) auto 0; }
+/* The steps are the page's point: brighter and larger than on the iPhone page, and than the offer under them. */
+.getmac .steps p { max-width: 17em; font-size: 21px; line-height: 1.4; letter-spacing: -.008em; color: var(--text); text-wrap: pretty; }
+.getmac .steps b { font-weight: 700; }
+.gm-phone { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px clamp(32px, 5vw, 80px); max-width: 1080px; margin: clamp(48px, 5vw, 72px) auto 0; padding: 32px 40px;
+  border-radius: var(--radius); background: radial-gradient(120% 140% at 100% 0%, rgba(248,154,34,.065), transparent 60%), rgba(255,236,214,.03); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+.gm-phone h2 { max-width: 13em; font-size: clamp(24px, 2.1vw, 28px); line-height: 1.18; letter-spacing: -.018em; }
+.gm-phone .store-box { margin: 0; }
+.gm-phone .store-box i { font-style: normal; }
+/* On near black the code gets its four modules of white (3 px each); the button and its line stand beside the tile's middle. */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .gm-phone .qr-still { width: 124px; }
+  .gm-phone .qr-still svg { padding: 6px; background: #fff; border-radius: 12px; }
+  .gm-phone .store-box:has(.qr-still) { grid-template: 74px auto / 124px auto; gap: 14px 26px; }
+  .gm-phone .store-box:has(.qr-still) > .btn-get { align-self: end; }
+}
+@media (max-width: 959px) { .gm-phone { grid-template-columns: minmax(0, 1fr); } .gm-phone h2 { max-width: 17em; } }
+@media (max-width: 760px) {
+  .getmac .steps { gap: 0; }
+  .getmac .steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; padding: 16px 0 18px; }
+  .getmac .steps li::before { margin: 0; font-size: 26px; }
+  .getmac .steps p { max-width: none; font-size: 19px; }
+  .gm-phone { padding: 26px 22px 24px; }
+}
+@media (max-width: 480px) { .gm-phone .btn-get { width: 100%; } .gm-phone .store-box span:not(.qr) { display: block; } .gm-phone .store-box i { display: none; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.rv .getmac :is(.steps, .gm-phone) { animation: rv-hero .8s var(--ease-out) 150ms backwards; }
+  html.rv .getmac .gm-phone { animation-delay: 230ms; }
+}

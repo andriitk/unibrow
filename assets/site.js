@@ -118,7 +118,7 @@
   if (location.hostname !== 'getunibrow.app' || navigator.webdriver || !navigator.sendBeacon || window.top !== window) return;
   const first = location.pathname.split('/')[1].replace('index.html', '');
   // Never the address as typed: an unknown one is the 404 page.
-  const page = !first ? 'home' : ['iphone', 'cli', 'faq', 'changelog', 'privacy', 'terms', 'support'].includes(first) ? first : '404';
+  const page = !first ? 'home' : ['iphone', 'cli', 'faq', 'changelog', 'privacy', 'terms', 'support', 'get'].includes(first) ? first : '404';
   // Only the address of the site the visitor came from, without its path; only the campaign words of our own links.
   // On the second page of a visit those words are still in the address of the page before it: nothing has to be stored.
   let from = '', link = location.search;
@@ -146,8 +146,8 @@
     document.removeEventListener('visibilitychange', view);
     count(page === 'home' ? '/' : '/' + page + '/', document.title, false);
   };
-  document.addEventListener('visibilitychange', view);
-  view();
+  // /get/… is a button on another site, not a page to read: get.js counts it as a press.
+  if (page !== 'get') { document.addEventListener('visibilitychange', view); view(); }
 
   const onClick = e => {
     // The demos press their own buttons: only a person's click counts. Not the right mouse button.
